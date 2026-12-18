@@ -1,0 +1,2680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Unidad III: Juntas, Resortes y Elásticos — Diseño de Elementos de Máquinas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #ffd7d9;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Semantic tokens */
+      --positive: #198038;
+      --warning: #7d5700;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      /* Technical diagram fills */
+      --diagram-steel: #c6c6c6;
+      --diagram-steel-dark: #6f6f6f;
+      --diagram-elastomer: #393939;
+      --diagram-fluid: #d0e2ff;
+      --diagram-brass: #b28600;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.25rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Carbon Typography & Treatments */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.15;
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+
+    .display-title {
+      font-size: var(--display-size);
+      margin-top: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+      margin-top: var(--space-xs);
+      margin-bottom: var(--space-sm);
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 65ch;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .prose-wide {
+      max-width: 78ch;
+      margin: 0 0 var(--space-md) 0;
+    }
+    .helper-text {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-xs) 0;
+    }
+
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    .key-tile {
+      border-bottom: var(--indicator);
+    }
+
+    .section-block {
+      padding-top: var(--space-lg);
+      border-top: var(--rule);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    /* Header & Index Strip */
+    .unit-header {
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--rule);
+    }
+    .lede {
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0 0 var(--space-lg) 0;
+    }
+
+    .index-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+      padding: var(--space-xs) 0;
+      margin-bottom: var(--space-lg);
+    }
+    .index-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .index-link:hover {
+      color: var(--primary);
+      background: var(--surface-container);
+    }
+    .index-link.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Asymmetric grids */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .grid-asym-8-4 {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .grid-asym-5-7 {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Notification / Engineering Principle Strips */
+    .notification {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+    .notification.is-positive { border-left-color: var(--tertiary); }
+    .notification.is-warning { border-left-color: var(--warning); }
+    .notification.is-error { border-left-color: var(--error); }
+    .notification-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--primary);
+    }
+    .notification.is-positive .notification-icon { color: var(--tertiary); }
+    .notification.is-warning .notification-icon { color: var(--warning); }
+    .notification.is-error .notification-icon { color: var(--error); }
+
+    /* Tags (only elements with --rounded-full) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag.is-positive { background: var(--tertiary-container); color: var(--on-surface); }
+    .tag.is-warning { background: var(--warning-container); color: var(--on-surface); }
+    .tag.is-error { background: var(--error-container); color: var(--on-surface); }
+    .tag.is-neutral { background: var(--surface-container-high); color: var(--on-surface); }
+
+    /* Buttons (Carbon square corners, left-aligned, >=44px touch target) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-right: var(--space-md);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Interactive Selector Lists & Tabs */
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .side-nav-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: 0;
+      border-left: 2px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .side-nav-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .side-nav-btn.is-active {
+      background: var(--background);
+      border-left: var(--indicator);
+      font-weight: 600;
+    }
+    .side-nav-meta {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Inputs & Controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .input-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .field-input, .field-select {
+      height: 40px;
+      width: 100%;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .field-select {
+      font-family: var(--font-body);
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .field-input:focus-visible, .field-select:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .range-slider {
+      width: 100%;
+      height: 40px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Tables (Carbon: zebra striping gray 10, gray 20 header, no vertical lines) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    .carbon-table thead tr {
+      background: var(--surface-container-high);
+      border-bottom: var(--rule);
+    }
+    .carbon-table th {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    .carbon-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .carbon-table tbody tr.is-highlighted {
+      background: var(--primary-container);
+    }
+    .num-cell {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Formula Blocks */
+    .formula-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 2px solid var(--on-surface);
+      margin: var(--space-md) 0;
+      overflow-x: auto;
+    }
+    .formula-title {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Diagram Canvases */
+    .svg-stage {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .svg-caption {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Progress / Stress Bars */
+    .stress-meter {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .stress-track {
+      height: 10px;
+      background: var(--surface-container-high);
+      width: 100%;
+      position: relative;
+    }
+    .stress-fill {
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .stress-fill.is-secondary {
+      background: var(--data-2);
+    }
+    .stress-fill.is-danger {
+      background: var(--error);
+    }
+    .stress-fill.is-safe {
+      background: var(--tertiary);
+    }
+
+    /* Hairline List */
+    .rule-list > * + * {
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    /* Filter bar for materials */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+
+    /* Quiz section */
+    .quiz-option {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--rule);
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .quiz-option.is-correct {
+      background: var(--tertiary-container);
+      border-color: var(--tertiary);
+      font-weight: 600;
+    }
+    .quiz-option.is-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+    }
+
+    .footer-sources {
+      border-top: var(--rule);
+      padding: var(--space-lg) 0 var(--space-2xl) 0;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Container queries for internal cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (min-width: 480px) {
+      .card-split { grid-template-columns: 1fr 1fr; }
+    }
+    @container (max-width: 479px) {
+      .card-split { grid-template-columns: 1fr; }
+    }
+
+    /* Responsive mobile breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .grid-asym-8-4,
+      .grid-asym-5-7 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .input-pair {
+        grid-template-columns: minmax(0, 1fr) 80px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HEADER & UNIT OVERVIEW -->
+    <header class="unit-header">
+      <span class="label">Diseño de Elementos de Máquinas · Unidad III</span>
+      <h1 class="headline display-title">Juntas, <strong>Resortes y Elásticos</strong></h1>
+      <p class="lede">
+        Guía técnica e interactiva para reconocer sistemas de estanqueidad estáticos y dinámicos, clasificar resortes mecánicos, determinar constantes elásticas, evaluar tensiones por fatiga bajo el criterio de Wahl y seleccionar aceros, elásticos de ballesta y aisladores elastoméricos o neumáticos.
+      </p>
+
+      <nav class="index-nav" aria-label="Índice de la Unidad III">
+        <a class="index-link is-active" href="#sec-juntas" onclick="setActiveNav(this)">01 · Juntas y retenes</a>
+        <a class="index-link" href="#sec-generalidades" onclick="setActiveNav(this)">02 · Tipos de resortes</a>
+        <a class="index-link" href="#sec-wahl" onclick="setActiveNav(this)">03 · Rigidez k y Wahl</a>
+        <a class="index-link" href="#sec-materiales" onclick="setActiveNav(this)">04 · Materiales</a>
+        <a class="index-link" href="#sec-ballestas" onclick="setActiveNav(this)">05 · Ballestas y pretensado</a>
+        <a class="index-link" href="#sec-diversos" onclick="setActiveNav(this)">06 · Silent block y neumáticos</a>
+        <a class="index-link" href="#sec-evaluacion" onclick="setActiveNav(this)">07 · Verificación</a>
+      </nav>
+
+      <div class="grid-4">
+        <div class="layer key-tile">
+          <span class="label">Estanqueidad</span>
+          <div class="key-value">Estática / Dinámica</div>
+          <p class="helper-text">Separación entre uniones fijas y ejes con movimiento giratorio o rectilíneo.</p>
+        </div>
+        <div class="layer">
+          <span class="label">Índice recomendado C</span>
+          <div class="key-value">5 ≤ D/d ≤ 12</div>
+          <p class="helper-text">Evita grietas por curvatura extrema (C &lt; 5) y pandeo excesivo (C &gt; 12).</p>
+        </div>
+        <div class="layer">
+          <span class="label">Criterio de Wahl</span>
+          <div class="key-value">Kw = Kc · Ks</div>
+          <p class="helper-text">Unifica la concentración por curvatura de espira y el esfuerzo cortante directo.</p>
+        </div>
+        <div class="layer">
+          <span class="label">Capacidad energética</span>
+          <div class="key-value">~10× goma/acero</div>
+          <p class="helper-text">El caucho almacena diez veces más energía elástica por kg que el acero de resortes.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: JUNTAS Y RETENES -->
+    <section id="sec-juntas" class="section-block">
+      <div class="section-head">
+        <span class="label">Sección 01 · Estanqueidad y sellado</span>
+        <h2 class="headline section-title">Juntas estáticas y dinámicas: <strong>retener lubricantes y aislar contaminantes</strong></h2>
+      </div>
+
+      <div class="grid-asym-8-4">
+        <div>
+          <p class="prose">
+            Los elementos de estanqueidad cumplen una doble función en las máquinas: mantener el lubricante o fluido presurizado dentro de la cámara de trabajo y bloquear el ingreso de partículas abrasivas, humedad o agentes externos. La clasificación fundamental parte de si existe movimiento relativo entre las superficies selladas.
+          </p>
+          <p class="prose">
+            En las <strong>juntas estáticas</strong>, las piezas acopladas permanecen fijas entre sí (por ejemplo, tapas de recipientes a presión o la unión entre el bloque del motor y la culata). Al no existir deslizamiento continuo, el elemento sellante no requiere resistencia al desgaste por fricción, aunque su <strong>rigidez estructural</strong> influye directamente en la unión empernada: cuando se interpone una junta blanda (como elastómero o materiales muy compresibles), se anula el efecto beneficioso del pretensado y el perno termina soportando prácticamente toda la carga externa; en cambio, una junta rígida (o una unión metal-metal sin empaquetadura suave, donde los elementos sujetados son unas tres veces más rígidos que el perno) preserva la fuerza de sujeción.
+          </p>
+          <p class="prose">
+            En las <strong>juntas dinámicas</strong>, una cara del sello desliza o roza contra una superficie con <strong>movimiento giratorio</strong> (árboles de transmisión, husillos, rodamientos) o <strong>movimiento rectilíneo</strong> (vástagos de cilindros y válvulas). Por ello deben combinar elasticidad radial, baja fricción, estabilidad térmica y resistencia al desgaste y a la degradación química por el lubricante.
+          </p>
+        </div>
+
+        <aside class="rule-list">
+          <div class="notification">
+            <i data-lucide="shield-check" class="notification-icon" aria-hidden="true"></i>
+            <div>
+              <strong style="font-size: 0.9375rem;">Regla de diseño en juntas empernadas</strong>
+              <p class="helper-text" style="margin-top: 4px;">
+                Si la unión usa una junta blanda, su baja constante de rigidez hace que la carga externa recaiga casi íntegra sobre los pernos. Para conservar el pretensado bajo carga variable se emplean juntas rígidas o alojamientos metal-metal con junta tórica confinada en ranura.
+              </p>
+            </div>
+          </div>
+          <div class="notification is-warning">
+            <i data-lucide="alert-triangle" class="notification-icon" aria-hidden="true"></i>
+            <div>
+              <strong style="font-size: 0.9375rem;">Criterio térmico y superficial</strong>
+              <p class="helper-text" style="margin-top: 4px;">
+                En retenes dinámicos, el alojamiento y el asiento del eje deben mecanizarse con tolerancias y rugosidad controladas para evitar fugas o desgaste prematuro del labio elastomérico.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Interactive Seal Inspector -->
+      <div class="layer" style="margin-top: var(--space-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <span class="label">Inspector interactivo de geometría</span>
+            <h3 class="subhead" style="margin-top: 4px;">Soluciones de sellado según régimen cinemático</h3>
+          </div>
+          <span id="seal-badge" class="tag">Estática · Compresión axial</span>
+        </div>
+
+        <div class="grid-asym-5-7">
+          <div class="side-nav" role="tablist" aria-label="Seleccionar tipo de junta o retén">
+            <button type="button" class="side-nav-btn is-active" id="seal-btn-0" onclick="selectSeal(0)">
+              <span class="side-nav-meta">Estática · Recipiente / Brida</span>
+              <span>Junta tórica (O-Ring) en ranura estática</span>
+            </button>
+            <button type="button" class="side-nav-btn" id="seal-btn-1" onclick="selectSeal(1)">
+              <span class="side-nav-meta">Estática · Unión empernada</span>
+              <span>Empaquetadura plana (rígida vs. blanda)</span>
+            </button>
+            <button type="button" class="side-nav-btn" id="seal-btn-2" onclick="selectSeal(2)">
+              <span class="side-nav-meta">Dinámica · Movimiento giratorio</span>
+              <span>Retén radial de labio (eje y rodamiento)</span>
+            </button>
+            <button type="button" class="side-nav-btn" id="seal-btn-3" onclick="selectSeal(3)">
+              <span class="side-nav-meta">Dinámica · Giratorio alta velocidad</span>
+              <span>Sello mecánico de cara y sello de laberinto</span>
+            </button>
+            <button type="button" class="side-nav-btn" id="seal-btn-4" onclick="selectSeal(4)">
+              <span class="side-nav-meta">Dinámica · Movimiento rectilíneo</span>
+              <span>Empaquetadura en V y prensaestopas de vástago</span>
+            </button>
+            <button type="button" class="side-nav-btn" id="seal-btn-5" onclick="selectSeal(5)">
+              <span class="side-nav-meta">Dinámica · Rectilíneo hidráulico</span>
+              <span>Anillo O dinámico con rascador de pistón</span>
+            </button>
+          </div>
+
+          <div class="svg-stage">
+            <svg id="seal-svg" viewBox="0 0 560 270" role="img" aria-labelledby="seal-svg-title">
+              <title id="seal-svg-title">Esquema técnico de junta seleccionada</title>
+              <!-- Populated by JS -->
+            </svg>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: var(--space-md); padding-top: var(--space-sm); border-top: var(--rule);">
+              <div>
+                <span class="label">Mecanismo de acción</span>
+                <p id="seal-mechanism" class="helper-text" style="color: var(--on-surface); margin-top: 4px;"></p>
+              </div>
+              <div>
+                <span class="label">Materiales habituales</span>
+                <p id="seal-materials" class="helper-text" style="color: var(--on-surface); margin-top: 4px;"></p>
+              </div>
+              <div>
+                <span class="label">Aplicación típica</span>
+                <p id="seal-application" class="helper-text" style="color: var(--on-surface); margin-top: 4px;"></p>
+              </div>
+            </div>
+            <div class="svg-caption">
+              <span id="seal-motion-label">CINEMÁTICA: VELOCIDAD RELATIVA V = 0</span>
+              <span>CORTE TRANSVERSAL ESQUEMÁTICO</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scannable full comparison table -->
+      <div style="margin-top: var(--space-lg);">
+        <h3 class="subhead">Cuadro comparativo completo de juntas y retenes</h3>
+        <div class="table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Categoría</th>
+                <th>Elemento de estanqueidad</th>
+                <th>Movimiento admitido</th>
+                <th>Materiales típicos</th>
+                <th>Ventaja y criterio de diseño</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="tag is-neutral">Estática</span></td>
+                <td><strong>Junta tórica (O-Ring), anillo T y metálico hueco</strong></td>
+                <td>Nulo (fijo)</td>
+                <td>Elastómeros (NBR, FKM, silicona), metal hueco</td>
+                <td>Alojada en ranura mecanizada; la propia presión del fluido energiza el contacto sin restar rigidez a la brida.</td>
+              </tr>
+              <tr>
+                <td><span class="tag is-neutral">Estática</span></td>
+                <td><strong>Empaquetaduras elásticas / planas y selladores</strong></td>
+                <td>Nulo (fijo)</td>
+                <td>Fibras comprimidas, cobre, epóxicos, siliconas</td>
+                <td>Sella superficies rígidas (bloque–culata). Si es demasiado blanda reduce el pretensado útil de los pernos.</td>
+              </tr>
+              <tr>
+                <td><span class="tag">Dinámica giratoria</span></td>
+                <td><strong>Retén de labio radial</strong></td>
+                <td>Rotación continua del árbol</td>
+                <td>Elastómero con resorte toroidal y armadura metálica</td>
+                <td>Obturación más usada en ejes y rodamientos; labio principal retiene grasa/aceite y labio guardapolvo excluye contaminantes.</td>
+              </tr>
+              <tr>
+                <td><span class="tag">Dinámica giratoria</span></td>
+                <td><strong>Sello mecánico de cara</strong></td>
+                <td>Rotación a alta presión</td>
+                <td>Carbón-grafito contra carburo de silicio / cerámica</td>
+                <td>Una pista estacionaria y una giratoria presionadas axialmente por resorte helicoidal; fuga mínima y larga vida.</td>
+              </tr>
+              <tr>
+                <td><span class="tag">Dinámica giratoria</span></td>
+                <td><strong>Sello de laberinto y escudo de rodamiento (.Z / .RS)</strong></td>
+                <td>Rotación a muy alta velocidad</td>
+                <td>Acero, bronce o aleaciones consumibles</td>
+                <td>Sin contacto mecánico directo en laberintos (turbinas): caída de presión por estrangulamiento sin fricción ni desgaste.</td>
+              </tr>
+              <tr>
+                <td><span class="tag is-positive">Dinámica rectilínea</span></td>
+                <td><strong>Empaquetaduras en V y de compresión</strong></td>
+                <td>Traslación alternativa / vástagos</td>
+                <td>PTFE (Teflón), cuero, elastómero reforzado con lona</td>
+                <td>Labios múltiples en V que se expanden contra el vástago bajo presión; ideales en válvulas de control y prensas.</td>
+              </tr>
+              <tr>
+                <td><span class="tag is-positive">Dinámica rectilínea</span></td>
+                <td><strong>Junta tórica dinámica + anillo rascador</strong></td>
+                <td>Deslizamiento lineal hidráulico/neumático</td>
+                <td>Poliuretano, FKM, PTFE cargado</td>
+                <td>El rascador limpia barro y partículas del vástago en el retorno antes de que dañen la junta principal.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: RESORTES GENERALIDADES -->
+    <section id="sec-generalidades" class="section-block">
+      <div class="section-head">
+        <span class="label">Sección 02 · Fundamentos y tipología</span>
+        <h2 class="headline section-title">Resortes mecánicos: <strong>carga externa versus esfuerzo interno</strong></h2>
+      </div>
+
+      <p class="prose-wide">
+        Un resorte es un componente flexible diseñado para ejercer una fuerza lineal o un par torsional durante una deformación elástica apreciable, almacenando y liberando energía mecánica. En maquinaria aseguran el contacto entre piezas (seguidores de leva y válvulas), aceleran mecanismos de retorno rápido y atenúan choques o vibraciones.
+      </p>
+
+      <div class="notification is-positive" style="margin-bottom: var(--space-lg); max-width: 78ch;">
+        <i data-lucide="info" class="notification-icon" aria-hidden="true"></i>
+        <div>
+          <strong style="font-size: 0.9375rem;">Distinción crítica entre carga aplicada y estado de esfuerzos</strong>
+          <p class="helper-text" style="margin-top: 4px;">
+            El nombre del resorte describe la <em>carga externa</em>, no el esfuerzo en el alambre. Los resortes helicoidales de <strong>compresión y de extensión</strong> trabajan internamente a <strong>esfuerzo cortante por torsión</strong> (más cortante directo); en cambio, un resorte helicoidal de <strong>torsión</strong> soporta internamente <strong>esfuerzos normales de flexión</strong> (tracción y compresión en sus espiras).
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="layer">
+          <span class="label">01 · Carga axial de empuje</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Resorte helicoidal de compresión</h3>
+          <p class="helper-text" style="color: var(--on-surface); margin-bottom: var(--space-sm);">
+            Enrollado con paso constante entre espiras para acortarse bajo compresión hasta alcanzar su longitud sólida comprimida $L_s$. Incluye variantes cónicas (altura mínima reducida), de barril, reloj de arena y paso variable para alterar su frecuencia natural y evitar resonancias.
+          </p>
+          <div class="formula-card" style="margin: var(--space-sm) 0 0 0; background: var(--background);">
+            <div class="formula-title">Extremos escuadrados y rectificados</div>
+            <div>$$N_a = N_t - 2 \qquad L_f = p\,N_a + 2\,d$$</div>
+          </div>
+        </article>
+
+        <article class="layer">
+          <span class="label">02 · Carga axial de tracción</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Resorte helicoidal de extensión</h3>
+          <p class="helper-text" style="color: var(--on-surface); margin-bottom: var(--space-sm);">
+            Sus espiras se enrollan en contacto mutuo con una tensión inicial de precarga $F_i$ que debe vencerse antes de separarlas. Todas sus espiras son activas ($N_a = N_t$). Los ganchos extremos concentran mayores esfuerzos de flexión y torsión; cuando se requiere seguridad a prueba de fallas, se reemplaza por un <strong>resorte de barra de tracción (remolque)</strong> que comprime un muelle interno.
+          </p>
+          <div class="formula-card" style="margin: var(--space-sm) 0 0 0; background: var(--background);">
+            <div class="formula-title">Relación fuerza–deflexión con precarga</div>
+            <div>$$F = F_i + k\,y \qquad (F \ge F_i)$$</div>
+          </div>
+        </article>
+
+        <article class="layer">
+          <span class="label">03 · Par torsional puro</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Barras de torsión</h3>
+          <p class="helper-text" style="color: var(--on-surface); margin-bottom: var(--space-sm);">
+            Barra recta de sección uniforme (circular o tubular) sometida a torsión pura alrededor de su eje longitudinal. Se emplean en suspensiones automotrices y estabilizadoras. Si el eje es escalonado, cada tramo con momento polar $J_i$ y longitud $l_i$ actúa como un resorte torsional en serie.
+          </p>
+          <div class="formula-card" style="margin: var(--space-sm) 0 0 0; background: var(--background);">
+            <div class="formula-title">Rigidez torsional y momento polar</div>
+            <div>$$k_\theta = \frac{T}{\theta} = \frac{G\,J}{l} \qquad J = \frac{\pi\,d^4}{32}$$</div>
+          </div>
+        </article>
+
+        <article class="layer">
+          <span class="label">04 · Flexión en vigas y láminas</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Resortes de torsión y ballestas</h3>
+          <p class="helper-text" style="color: var(--on-surface); margin-bottom: var(--space-sm);">
+            Los resortes helicoidales de torsión ejercen un par $M$ enrollando la hélice; su fibra interior sufre concentración de esfuerzo de flexión corregida por $K_b = \frac{4C^2 - C - 1}{4C(C-1)}$. Las ballestas planas trabajan como vigas simples o en voladizo soportando grandes cargas en poco espacio vertical.
+          </p>
+          <div class="formula-card" style="margin: var(--space-sm) 0 0 0; background: var(--background);">
+            <div class="formula-title">Esfuerzo flector (torsión helicoidal) y flecha en voladizo</div>
+            <div>$$\sigma = K_b\,\frac{32\,M}{\pi\,d^3} \qquad \delta_{\text{voladizo}} = \frac{P\,l^3}{3\,E\,I_z}$$</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: RIGIDEZ Y CRITERIO DE WAHL -->
+    <section id="sec-wahl" class="section-block">
+      <div class="section-head">
+        <span class="label">Sección 03 · Análisis elástico y fatiga</span>
+        <h2 class="headline section-title">Determinación de la constante elástica <strong>y el criterio de Wahl</strong></h2>
+      </div>
+
+      <div class="grid-asym-8-4">
+        <div>
+          <p class="prose">
+            Aplicando el teorema de Castigliano sobre la energía de deformación torsional de una hélice de alambre redondo de diámetro $d$, diámetro medio de espira $D$, módulo de elasticidad transversal $G$ y $N_a$ espiras activas, se obtiene la deflexión axial $y$ y la <strong>constante elástica del resorte $k$</strong>. Esta relación es lineal dentro del rango operativo útil comprendido entre el 15 % y el 85 % de la carrera total antes del cierre sólido.
+          </p>
+
+          <div class="formula-card">
+            <div class="formula-title">Deflexión axial, índice del resorte (C) y constante elástica (k)</div>
+            <div>$$y = \frac{8\,F\,D^3\,N_a}{d^4\,G} = \frac{8\,F\,C^3\,N_a}{G\,d} \qquad\Longrightarrow\qquad k = \frac{F}{y} = \frac{d^4\,G}{8\,D^3\,N_a} = \frac{G\,d}{8\,C^3\,N_a}$$</div>
+          </div>
+
+          <p class="prose">
+            Si el alambre fuese recto, el esfuerzo cortante sería la suma del cortante torsional uniforme y el cortante directo transversal, modelado mediante el factor de cortante directo $K_s = 1 + \frac{0{,}5}{C}$. Sin embargo, al curvar el alambre en una hélice, las fibras más cortas de la cara interior de la espira sufren una fuerte concentración de tensiones (efecto de viga curva). <strong>A. M. Wahl</strong> determinó el factor combinado $K_w$ que integra la curvatura ($K_c$) y el cortante directo ($K_s$):
+          </p>
+
+          <div class="formula-card">
+            <div class="formula-title">Criterio de Wahl para alambre redondo y esfuerzo cortante máximo</div>
+            <div>$$K_w = \frac{4C - 1}{4C - 4} + \frac{0{,}615}{C} \qquad \tau_{\max} = K_w\,\frac{8\,F\,D}{\pi\,d^3} = K_w\,\frac{8\,F\,C}{\pi\,d^2}$$</div>
+          </div>
+
+          <p class="prose">
+            <strong>Cargas estáticas frente a fatiga dinámica:</strong> Bajo carga estática en materiales dúctiles, la fluencia localizada en la fibra interior alivia la concentración por curvatura, permitiendo evaluar la fluencia solo con $K_s$ si el resorte ha recibido tratamiento de asentamiento. Por el contrario, bajo <strong>cargas dinámicas cíclicas</strong> ($F_{\min}$ a $F_{\max}$, razón $R_F = F_{\min}/F_{\max}$ típicamente entre $0$ y $0{,}8$, evitando inversiones de carga), la rotura por fatiga ocurre muy por debajo de la fluencia: la componente media $\tau_m$ se calcula con $K_s$, mientras que la <strong>componente alternante $\tau_a$ exige el factor completo de Wahl $K_w$</strong>, evaluándose frente a la resistencia a la fatiga por torsión $S_{fw}$ y la resistencia última al corte $S_{us} \approx 0{,}67\,S_{ut}$ en el diagrama de Goodman modificado. El granallado (<em>shot peening</em>) introduce esfuerzos residuales de compresión superficiales que elevan significativamente la vida a la fatiga.
+          </p>
+        </div>
+
+        <aside class="rule-list">
+          <div class="layer">
+            <span class="label">Resortes en paralelo</span>
+            <div style="margin: var(--space-xs) 0;">$$k_{\text{total}} = k_1 + k_2 + \dots + k_n$$</div>
+            <p class="helper-text">Misma deflexión en todos los elementos; las fuerzas se suman. Aumenta la rigidez conjunta.</p>
+          </div>
+          <div class="layer">
+            <span class="label">Resortes en serie</span>
+            <div style="margin: var(--space-xs) 0;">$$\frac{1}{k_{\text{total}}} = \frac{1}{k_1} + \frac{1}{k_2} + \dots + \frac{1}{k_n}$$</div>
+            <p class="helper-text">Misma fuerza transmitida; las deflexiones se suman. El conjunto es más blando que el menor resorte.</p>
+          </div>
+          <div class="layer">
+            <span class="label">Frecuencia crítica y peso</span>
+            <div style="margin: var(--space-xs) 0;">$$W = \frac{\pi^2\,d^2\,D\,N\,\rho}{4}$$</div>
+            <p class="helper-text">Con $\rho_{\text{acero}} \approx 7{,}65\text{ kg/dm}^3$. La frecuencia fundamental debe superar ampliamente la frecuencia de excitación para evitar oleaje resonante.</p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- INTERACTIVE WAHL & SPRING LAB -->
+      <div class="layer" style="margin-top: var(--space-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <span class="label">Laboratorio interactivo de cálculo</span>
+            <h3 class="subhead" style="margin-top: 4px;">Simulador de rigidez k, índice C y tensiones bajo criterio de Wahl</h3>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+            <button type="button" class="btn btn-secondary" style="min-height: 44px; padding: 0 var(--space-md);" onclick="loadSpringPreset('valve')">Caso 1: Válvula (Severo)</button>
+            <button type="button" class="btn btn-secondary" style="min-height: 44px; padding: 0 var(--space-md);" onclick="loadSpringPreset('machinery')">Caso 2: Maquinaria (Promedio)</button>
+            <button type="button" class="btn btn-secondary" style="min-height: 44px; padding: 0 var(--space-md);" onclick="loadSpringPreset('tight')">Caso 3: Curvatura extrema (C &lt; 5)</button>
+          </div>
+        </div>
+
+        <div class="grid-asym-5-7">
+          <!-- Left column: Inputs -->
+          <div class="layer" style="background: var(--background); border: var(--rule); display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="control-group">
+              <label class="control-label" for="spring-material">Material del alambre (Módulo G)</label>
+              <select id="spring-material" class="field-select" onchange="updateSpringLab()">
+                <option value="81.7">Acero musical ASTM A228 (G = 81,7 GPa)</option>
+                <option value="79.3">Acero estirado en frío ASTM A227 (G = 79,3 GPa)</option>
+                <option value="77.2" selected>Cromo-Vanadio ASTM A231 / A229 / A401 (G = 77,2 GPa)</option>
+                <option value="69.0">Inoxidable Tipo 302 ASTM A313 (G = 69,0 GPa)</option>
+                <option value="72.4">Inoxidable 17-7 PH / Inconel (G = 72,4 GPa)</option>
+                <option value="41.4">Bronce fosforado ASTM B159 (G = 41,4 GPa)</option>
+                <option value="48.3">Cobre al berilio ASTM B197 (G = 48,3 GPa)</option>
+                <option value="34.5">Latón de resortes ASTM B134 (G = 34,5 GPa)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="num-d">Diámetro del alambre d (mm)</label>
+              <div class="input-pair">
+                <input type="range" id="slider-d" class="range-slider" min="1.0" max="12.0" step="0.2" value="3.0" oninput="syncSpringDFromSlider(this.value)">
+                <input type="number" id="num-d" class="field-input" min="1.0" max="12.0" step="0.1" value="3.0" oninput="syncSpringDFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="num-D">Diámetro medio de espira D (mm)</label>
+              <div class="input-pair">
+                <input type="range" id="slider-D" class="range-slider" min="8" max="90" step="0.5" value="24" oninput="syncSpringBigDFromSlider(this.value)">
+                <input type="number" id="num-D" class="field-input" min="8" max="90" step="0.5" value="24" oninput="syncSpringBigDFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="num-Na">Número de espiras activas Na</label>
+              <div class="input-pair">
+                <input type="range" id="slider-Na" class="range-slider" min="3" max="20" step="0.5" value="8" oninput="syncSpringNaFromSlider(this.value)">
+                <input type="number" id="num-Na" class="field-input" min="3" max="20" step="0.5" value="8" oninput="syncSpringNaFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap: var(--space-sm);">
+              <div class="control-group">
+                <label class="control-label" for="num-Fmin">Carga mínima Fmin (N)</label>
+                <input type="number" id="num-Fmin" class="field-input" min="0" max="3000" step="10" value="80" oninput="updateSpringLab()">
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="num-Fmax">Carga máxima Fmax (N)</label>
+                <input type="number" id="num-Fmax" class="field-input" min="10" max="4000" step="10" value="240" oninput="updateSpringLab()">
+              </div>
+            </div>
+
+            <div id="spring-status-box" class="notification is-positive">
+              <i data-lucide="check-circle-2" class="notification-icon" aria-hidden="true"></i>
+              <div>
+                <strong id="spring-status-title" style="font-size: 0.875rem;">Índice en rango óptimo</strong>
+                <p id="spring-status-desc" class="helper-text" style="margin-top: 2px;"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right column: Live outputs + Wahl curve SVG + Spring geometry SVG -->
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="grid-4" style="gap: var(--space-sm);">
+              <div class="layer key-tile" style="background: var(--background); border-top: var(--rule);">
+                <span class="label">Índice C = D/d</span>
+                <div id="out-C" class="key-value">8.00</div>
+                <span id="out-C-tag" class="tag is-positive">Óptimo</span>
+              </div>
+              <div class="layer" style="background: var(--background); border-top: var(--rule);">
+                <span class="label">Factor Wahl Kw</span>
+                <div id="out-Kw" class="key-value">1.184</div>
+                <span id="out-Ks" class="helper-text" style="font-family: var(--font-label);">Ks = 1.063</span>
+              </div>
+              <div class="layer" style="background: var(--background); border-top: var(--rule);">
+                <span class="label">Constante k</span>
+                <div id="out-k" class="key-value">7.08</div>
+                <span id="out-ymax" class="helper-text" style="font-family: var(--font-label);">ymax = 33.9 mm</span>
+              </div>
+              <div class="layer" style="background: var(--background); border-top: var(--rule);">
+                <span class="label">Esfuerzo τmax</span>
+                <div id="out-taumax" class="key-value">324 MPa</div>
+                <span id="out-tau-split" class="helper-text" style="font-family: var(--font-label);">τm 194 / τa 108</span>
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap: var(--space-md);">
+              <!-- Wahl Curve SVG -->
+              <div class="svg-stage" style="min-height: 240px;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                  <strong style="font-size: 0.9375rem;">Curva del factor de Wahl Kw(C)</strong>
+                  <span class="label">2 ≤ C ≤ 20</span>
+                </div>
+                <svg id="wahl-svg" viewBox="0 0 340 190" role="img" aria-label="Gráfica del factor de Wahl Kw en función del índice C">
+                  <!-- Populated by JS -->
+                </svg>
+                <div class="svg-caption">
+                  <span style="color: var(--primary);">● Kw (Curvatura + Directo)</span>
+                  <span style="color: var(--on-surface-variant);">-- Ks (Solo directo)</span>
+                </div>
+              </div>
+
+              <!-- Live Spring Deformation SVG -->
+              <div class="svg-stage" style="min-height: 240px;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                  <strong style="font-size: 0.9375rem;">Geometría y deflexión bajo Fmax</strong>
+                  <span id="spring-geom-dims" class="label">DE 27 / DI 21 mm</span>
+                </div>
+                <svg id="spring-anim-svg" viewBox="0 0 300 190" role="img" aria-label="Diagrama animado del resorte helicoidal bajo carga">
+                  <!-- Populated by JS -->
+                </svg>
+                <div class="svg-caption">
+                  <span id="spring-ratio-label">RF = Fmin/Fmax = 0.33</span>
+                  <span id="spring-kc-label">Kc = Kw/Ks = 1.11</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: MATERIALES PARA RESORTES -->
+    <section id="sec-materiales" class="section-block">
+      <div class="section-head">
+        <span class="label">Sección 04 · Metalurgia y selección</span>
+        <h2 class="headline section-title">Materiales comúnmente utilizados <strong>para resortes mecánicos</strong></h2>
+      </div>
+
+      <p class="prose-wide">
+        El material ideal para un resorte combina una elevada resistencia última $S_{ut}$, un alto límite de fluencia y un módulo de elasticidad moderado o bajo para maximizar la energía elástica almacenable ($U = \frac{1}{2} F y$) sin deformación permanente. El proceso de conformado define la resistencia final: secciones delgadas se endurecen por trabajado en frío, mientras que secciones mayores se forman en caliente o recocido y reciben temple y revenido, seguido de un alivio de tensiones a baja temperatura ($175\text{–}510\,^\circ\text{C}$).
+      </p>
+
+      <div class="filter-row">
+        <div class="control-group" style="min-width: 240px;">
+          <label class="control-label" for="mat-family-filter">Filtrar por familia de aleación</label>
+          <select id="mat-family-filter" class="field-select" onchange="filterMaterialsTable()">
+            <option value="all">Todas las familias (11 materiales)</option>
+            <option value="carbon">Aceros al alto carbono</option>
+            <option value="alloy">Aceros aleados (alta fatiga / impacto)</option>
+            <option value="stainless">Aceros inoxidables y superaleaciones</option>
+            <option value="copper">Aleaciones de cobre (conductividad / corrosión)</option>
+          </select>
+        </div>
+        <div class="control-group" style="min-width: 220px;">
+          <label class="control-label" for="mat-search">Buscar por norma o característica</label>
+          <input type="text" id="mat-search" class="field-input" placeholder="Ej. A228, válvula, berilio…" oninput="filterMaterialsTable()">
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="carbon-table" id="materials-table">
+          <thead>
+            <tr>
+              <th>Norma ASTM</th>
+              <th>Material</th>
+              <th>Familia</th>
+              <th class="num-cell">Módulo G (GPa)</th>
+              <th class="num-cell">Módulo E (GPa)</th>
+              <th class="num-cell">T máx (°C)</th>
+              <th class="num-cell">Costo rel.</th>
+              <th>Propiedades y uso típico</th>
+            </tr>
+          </thead>
+          <tbody id="materials-tbody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 5: BALLESTAS MULTIHojas Y HOJAS PRETENSADAS -->
+    <section id="sec-ballestas" class="section-block">
+      <div class="section-head">
+        <span class="label">Sección 05 · Elásticos de láminas</span>
+        <h2 class="headline section-title">Ballestas de hojas múltiples <strong>y el efecto del pretensado ("nip")</strong></h2>
+      </div>
+
+      <div class="grid-asym-8-4">
+        <div>
+          <p class="prose">
+            Una viga en voladizo de sección rectangular uniforme acumula su máximo momento flector en el empotramiento y desaprovecha material en el extremo libre. Si se talla una placa de espesor constante $t$ con planta triangular (ancho máximo $b_0$ en el apoyo y nulo en la punta), el esfuerzo de flexión $\sigma_f$ resulta uniforme en toda su longitud. Dividiendo imaginariamente esa placa triangular en $n$ tiras longitudinales de ancho $b$ y apilándolas escalonadamente de mayor a menor longitud, se obtiene un <strong>elástico de ballesta de hojas múltiples</strong>.
+          </p>
+          <p class="prose">
+            La hoja superior —llamada <strong>hoja maestra</strong>— se prolonga en ambos extremos formando ojos para el perno de anclaje al bastidor y el grillete (gemela) que permite el alargamiento horizontal al flexionarse. Las hojas inferiores o <strong>hojas graduadas</strong> se mantienen alineadas mediante el perno central y abrazaderas de rebote, generando además un amortiguamiento natural por fricción seca entre láminas.
+          </p>
+          <p class="prose">
+            <strong>¿Por qué se pretensan las hojas?</strong> Si todas las hojas tuviesen exactamente el mismo radio de curvatura antes del montaje, la hoja maestra —que además soporta los esfuerzos adicionales en los ojos y las cargas de rebote— trabajaría más exigida que las hojas graduadas. Mediante el <strong>pretensado (<em>nip</em>)</strong>, la hoja maestra se fabrica con un radio de curvatura menor (mayor flecha libre) que las hojas graduadas, dejando una separación inicial $C_{\text{nip}}$ antes de apretar el perno central. Al cerrar el paquete con el perno, la hoja maestra adquiere un esfuerzo residual inicial opuesto al de trabajo y las hojas graduadas quedan precargadas en el sentido de carga. Bajo la fuerza de servicio $P$, ambas familias convergen hacia un <strong>esfuerzo final ecualizado</strong>, incrementando la capacidad de carga y la resistencia a la fatiga.
+          </p>
+        </div>
+
+        <aside class="rule-list">
+          <div class="layer">
+            <span class="label">Analogía triangular</span>
+            <p class="helper-text" style="color: var(--on-surface); margin-top: 4px;">
+              Un paquete de $n$ hojas de ancho $b$ equivale mecánicamente a una placa romboidal/triangular de ancho total $b_0 = n\,b$, con una rigidez corregida por la presencia de múltiples hojas de longitud completa (generalmente 1 o 2 hojas adicionales bajo la maestra).
+            </p>
+          </div>
+          <div class="layer">
+            <span class="label">Equilibrio del pretensado</span>
+            <p class="helper-text" style="color: var(--on-surface); margin-top: 4px;">
+              Sin pretensado ($\text{Nip} = 0$), la hoja maestra asume mayor fracción de momento si lleva terminación recta o esfuerzos de tracción por frenado. Un pretensado calibrado reduce el pico de tensión en la hoja maestra transfiriendo trabajo a las hojas graduadas.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- INTERACTIVE MULTI-LEAF & PRE-STRESSING SIMULATOR -->
+      <div class="layer" style="margin-top: var(--space-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <span class="label">Simulador de ballesta semielíptica</span>
+            <h3 class="subhead" style="margin-top: 4px;">Deformación y ecualización de tensiones mediante pretensado (Nip)</h3>
+          </div>
+          <div class="tab-row" style="border-bottom: 0; margin-bottom: 0;">
+            <button type="button" class="tab-btn is-active" id="leaf-mode-assembled" onclick="setLeafMode('assembled')">Paquete armado bajo carga</button>
+            <button type="button" class="tab-btn" id="leaf-mode-free" onclick="setLeafMode('free')">Estado libre (antes del perno)</button>
+          </div>
+        </div>
+
+        <div class="grid-asym-5-7">
+          <div class="layer" style="background: var(--background); border: var(--rule); display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="control-group">
+              <label class="control-label" for="leaf-slider-load">Carga central aplicada 2P (kN)</label>
+              <div class="input-pair">
+                <input type="range" id="leaf-slider-load" class="range-slider" min="0" max="25" step="0.5" value="12" oninput="syncLeafLoadFromSlider(this.value)">
+                <input type="number" id="leaf-num-load" class="field-input" min="0" max="25" step="0.5" value="12" oninput="syncLeafLoadFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="leaf-slider-nip">Pretensado inicial / Luz "Nip" (mm)</label>
+              <div class="input-pair">
+                <input type="range" id="leaf-slider-nip" class="range-slider" min="0" max="24" step="1" value="12" oninput="syncLeafNipFromSlider(this.value)">
+                <input type="number" id="leaf-num-nip" class="field-input" min="0" max="24" step="1" value="12" oninput="syncLeafNipFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="leaf-count">Número total de hojas (n)</label>
+              <select id="leaf-count" class="field-select" onchange="updateLeafSim()">
+                <option value="4">4 hojas (1 maestra + 3 graduadas)</option>
+                <option value="6" selected>6 hojas (1 maestra + 5 graduadas)</option>
+                <option value="8">8 hojas (1 maestra + 7 graduadas)</option>
+              </select>
+            </div>
+
+            <!-- Stress Equalization Readouts -->
+            <div style="border-top: var(--rule); padding-top: var(--space-md); display: flex; flex-direction: column; gap: var(--space-sm);">
+              <div class="stress-meter">
+                <div style="display: flex; justify-content: space-between;">
+                  <span class="label">Tensión en Hoja Maestra</span>
+                  <span id="leaf-stress-master-val" class="label" style="color: var(--on-surface); font-weight: 600;">420 MPa</span>
+                </div>
+                <div class="stress-track">
+                  <div id="leaf-stress-master-bar" class="stress-fill" style="width: 55%;"></div>
+                </div>
+              </div>
+              <div class="stress-meter">
+                <div style="display: flex; justify-content: space-between;">
+                  <span class="label">Tensión en Hojas Graduadas</span>
+                  <span id="leaf-stress-grad-val" class="label" style="color: var(--on-surface); font-weight: 600;">415 MPa</span>
+                </div>
+                <div class="stress-track">
+                  <div id="leaf-stress-grad-bar" class="stress-fill is-secondary" style="width: 54%;"></div>
+                </div>
+              </div>
+              <p id="leaf-balance-note" class="helper-text" style="margin-top: 4px;"></p>
+            </div>
+          </div>
+
+          <div class="svg-stage">
+            <svg id="leaf-svg" viewBox="0 0 560 270" role="img" aria-label="Esquema interactivo de ballesta de hojas múltiples y pretensado">
+              <!-- Populated by JS -->
+            </svg>
+            <div class="svg-caption">
+              <span id="leaf-deflection-readout">FLECHA CENTRAL δ = 44.2 mm</span>
+              <span id="leaf-nip-readout">LUZ DE PRETENSADO (NIP) = 12 mm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: TIPOS DIVERSOS, SILENT BLOCK Y RESORTES NEUMÁTICOS -->
+    <section id="sec-diversos" class="section-block">
+      <div class="section-head">
+        <span class="label">Sección 06 · Soluciones especiales, elastómeros y aire</span>
+        <h2 class="headline section-title">Tipos diversos, <strong>resortes de goma “silent block” y neumáticos</strong></h2>
+      </div>
+
+      <p class="prose-wide">
+        Más allá de las hélices y ballestas de acero, la ingeniería mecánica emplea geometrías especiales y medios elásticos no metálicos cuando el espacio axial es mínimo, se requiere amortiguamiento intrínseco o es necesario mantener constante la frecuencia natural frente a variaciones bruscas de carga.
+      </p>
+
+      <!-- Special spring types compact grid -->
+      <div class="grid-3" style="margin-bottom: var(--space-xl);">
+        <div class="layer">
+          <span class="label">Arandelas cónicas</span>
+          <h3 class="subhead" style="margin-top: 4px;">Resortes de Belleville</h3>
+          <p class="helper-text" style="color: var(--on-surface);">
+            Discos troncocónicos cargados axialmente. Soportan fuerzas muy altas con deflexiones mínimas; variando la relación altura/espesor ($h/t$) permiten obtener rigidez lineal, progresiva, constante ($k \approx 0$) o incluso biestable.
+          </p>
+        </div>
+        <div class="layer">
+          <span class="label">Cinta enrollada</span>
+          <h3 class="subhead" style="margin-top: 4px;">Fuerza constante y potencia</h3>
+          <p class="helper-text" style="color: var(--on-surface);">
+            Los resortes de fuerza constante son cintas de acero pretensadas que ofrecen tracción casi invariable a lo largo de grandes carreras; los de potencia (cuerda de reloj) generan par sobre múltiples vueltas.
+          </p>
+        </div>
+        <div class="layer">
+          <span class="label">Anillo continuo y voluta</span>
+          <h3 class="subhead" style="margin-top: 4px;">Toroidales y de voluta</h3>
+          <p class="helper-text" style="color: var(--on-surface);">
+            Los toroidales forman un anillo cerrado que ejerce fuerza radial (como en los labios de retenes). Los de voluta enrollan una banda cónica plana cuyo rozamiento entre espiras añade amortiguamiento inherente.
+          </p>
+        </div>
+      </div>
+
+      <!-- Silent Block vs Pneumatic Springs Interactive Section -->
+      <div class="grid-2">
+        <!-- SILENT BLOCK -->
+        <article class="layer" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div>
+            <span class="label">Elastómero adherido (vulcanizado)</span>
+            <h3 class="subhead" style="margin-top: 4px;">Resortes de goma “Silent Block”</h3>
+            <p class="helper-text" style="color: var(--on-surface);">
+              Consta de dos casquillos metálicos concéntricos entre los cuales se vulcaniza un cuerpo de caucho natural o elastómero sintético. A diferencia del acero, la goma admite grandes deformaciones elásticas y almacena cerca de <strong>10 veces más energía por unidad de masa</strong> que el acero de resortes, añadiendo histéresis interna que disipa vibraciones acústicas y golpes sin lubricación ni desgaste por rozamiento. Trabaja simultáneamente a torsión por cizalladura, carga radial y desalineamiento cónico.
+            </p>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="sb-angle">Giro torsional aplicado θ (°)</label>
+            <div class="input-pair">
+              <input type="range" id="sb-angle" class="range-slider" min="-25" max="25" step="1" value="14" oninput="updateSilentBlock()">
+              <input type="number" id="sb-angle-num" class="field-input" min="-25" max="25" step="1" value="14" oninput="syncSbFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="sb-radial">Carga radial aplicada Fr (kN)</label>
+            <div class="input-pair">
+              <input type="range" id="sb-radial" class="range-slider" min="0" max="8" step="0.5" value="3.5" oninput="updateSilentBlock()">
+              <input type="number" id="sb-radial-num" class="field-input" min="0" max="8" step="0.5" value="3.5" oninput="syncSbRadialFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="svg-stage" style="min-height: 220px;">
+            <svg id="sb-svg" viewBox="0 0 340 195" role="img" aria-label="Corte transversal interactivo de un silent block">
+              <!-- Populated by JS -->
+            </svg>
+            <div class="svg-caption">
+              <span id="sb-shear-readout">DEFORMACIÓN CORTANTE γ = 24%</span>
+              <span>SIN LUBRICACIÓN · AMORTIGUAMIENTO VISCOELÁSTICO</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- RESORTES NEUMÁTICOS -->
+        <article class="layer" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div>
+            <span class="label">Aire comprimido confinado</span>
+            <h3 class="subhead" style="margin-top: 4px;">Resortes neumáticos (fuelles de aire)</h3>
+            <p class="helper-text" style="color: var(--on-surface);">
+              Utilizan una columna de gas encerrada en un fuelle elastomérico reforzado con lonas textiles que apoya sobre un pistón perfilado. La fuerza sustentadora sigue $F = P_{\text{man}} \cdot A_{\text{ef}}$, mientras su compresión politrópica ($P V^n = \text{cte}$) genera una rigidez progresiva. Al incorporar una válvula niveladora que ajusta la presión interna $P$ con la carga $m$, la rigidez $k$ crece proporcionalmente a $m$, logrando una <strong>frecuencia natural $f_n = \frac{1}{2\pi}\sqrt{k/m}$ casi constante</strong> desde vacío hasta plena carga.
+            </p>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="air-mass">Carga soportada m (kg)</label>
+            <div class="input-pair">
+              <input type="range" id="air-mass" class="range-slider" min="400" max="2400" step="50" value="1200" oninput="updateAirSpring()">
+              <input type="number" id="air-mass-num" class="field-input" min="400" max="2400" step="50" value="1200" oninput="syncAirFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="air-leveling">Modo de control de presión</label>
+            <select id="air-leveling" class="field-select" onchange="updateAirSpring()">
+              <option value="auto" selected>Con válvula niveladora (altura constante H = cte)</option>
+              <option value="fixed">Volumen cerrado sin regulación (presión fija inicial)</option>
+            </select>
+          </div>
+
+          <div class="svg-stage" style="min-height: 220px;">
+            <svg id="air-svg" viewBox="0 0 340 195" role="img" aria-label="Esquema interactivo de resorte neumático de fuelle">
+              <!-- Populated by JS -->
+            </svg>
+            <div class="svg-caption">
+              <span id="air-readout-left">PRESIÓN P = 4.2 bar · k = 74 N/mm</span>
+              <span id="air-readout-right">FRECUENCIA NATURAL fn = 1.25 Hz</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 7: AUTOEVALUACIÓN RÁPIDA -->
+    <section id="sec-evaluacion" class="section-block">
+      <div class="section-head">
+        <span class="label">Sección 07 · Verificación de capacidad</span>
+        <h2 class="headline section-title">Comprobación de criterios <strong>de reconocimiento y selección</strong></h2>
+      </div>
+
+      <p class="prose">
+        Selecciona la respuesta técnicamente correcta en cada escenario de diseño para validar el reconocimiento de juntas, tipos de resortes, efecto de Wahl, pretensado de ballestas y sistemas elastoméricos o neumáticos.
+      </p>
+
+      <div id="quiz-container" style="display: flex; flex-direction: column; gap: var(--space-md);">
+        <!-- Populated by JS -->
+      </div>
+
+      <div style="margin-top: var(--space-md); display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary" id="quiz-reset-btn" onclick="resetQuiz(this)">Reiniciar respuestas</button>
+        <span id="quiz-score-label" class="label" style="color: var(--on-surface);">Respondidas: 0 / 5</span>
+      </div>
+    </section>
+
+    <!-- FOOTER SOURCES -->
+    <footer class="footer-sources">
+      <span class="label" style="margin-bottom: var(--space-xs);">Fuentes técnicas de referencia</span>
+      <p style="margin: 0; max-width: 75ch;">
+        Contenido fundamentado en los tratados de ingeniería mecánica: Robert L. Mott, <em>Diseño de elementos de máquinas</em> (Cap. 19: Resortes, tablas de propiedades y factores de Wahl); Robert L. Norton, <em>Diseño de máquinas: Un enfoque integrado</em> (Cap. 10–11: Resortes, fatiga, sujetadores y juntas); Stephen Timoshenko, <em>Resistencia de materiales</em> (Deformación en resortes helicoidales, vigas en voladizo y almacenamiento energético en goma); apuntes de <em>Diseño de Elementos de Máquinas I</em> (Cap. VI: Muelles mecánicos); y manual técnico <em>Elementos de máquinas</em> (Unidades 3, 5, 9 y 13: Juntas estáticas, retenes dinámicos, rodamientos y vibraciones mecánicas).
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA STORES (Backtick literals throughout)
+    // =========================================================================
+
+    const SEAL_DATA = [
+      {
+        id: 0,
+        badge: `Estática · Compresión en ranura`,
+        motionLabel: `CINEMÁTICA: VELOCIDAD RELATIVA V = 0`,
+        mechanism: `La junta tórica (O-ring) se aloja en una ranura rectangular con un aplastamiento inicial de ~15–25 %. La presión del fluido empuja al elastómero contra la pared opuesta de la ranura, autoenergizando el sello sin restar rigidez a la unión metal-metal.`,
+        materials: `Elastómeros NBR (Buna-N), FKM (Viton), silicona o EPDM según fluido y temperatura.`,
+        application: `Tapas de recipientes a presión, bloques hidráulicos, bridas estáticas de tubería.`
+      },
+      {
+        id: 1,
+        badge: `Estática · Unión empernada`,
+        motionLabel: `CINEMÁTICA: SIN DESLIZAMIENTO CONTINUO`,
+        mechanism: `Lámina comprimida entre dos superficies planas rígidas. Si la empaquetadura es muy blanda (baja rigidez km), destruye el efecto protector del pretensado y transfiere casi toda la carga externa al perno; si es rígida, preserva el ajuste.`,
+        materials: `Fibras comprimidas libres de asbesto, grafito laminado, cobre blando o elastómero reforzado.`,
+        application: `Cabeza de cilindro y bloque de motor, cárteres, bridas de vapor y recipientes.`
+      },
+      {
+        id: 2,
+        badge: `Dinámica · Movimiento giratorio`,
+        motionLabel: `CINEMÁTICA: ROTACIÓN CONTINUA DEL EJE (ω)`,
+        mechanism: `Un labio elastomérico afilado presiona radialmente contra el eje rectificado auxiliado por un resorte toroidal (muelle liguero). Forma una película microscópica hidrodinámica que retiene la grasa o aceite interior mientras un labio secundario excluye polvo.`,
+        materials: `Labio en NBR, ACM o FKM; armadura metálica estampada; resorte toroidal de acero inoxidable.`,
+        application: `Salidas de árboles en cajas reductoras, motores eléctricos y alojamientos de rodamientos.`
+      },
+      {
+        id: 3,
+        badge: `Dinámica · Giratorio alta exigencia`,
+        motionLabel: `CINEMÁTICA: ROTACIÓN EN CARAS PLANAS AXIALES`,
+        mechanism: `Dos anillos lapeados (uno solidario al eje giratorio y otro fijo a la carcasa) permanecen en contacto axial mediante un resorte helicoidal y la presión del fluido. Alternativamente, en turbinas de altísima velocidad se usan sellos de laberinto sin contacto.`,
+        materials: `Carbón-grafito contra carburo de silicio o alúmina; sellos secundarios en elastómero.`,
+        application: `Bombas centrífugas industriales, compresores, agitadores y turbinas (laberinto).`
+      },
+      {
+        id: 4,
+        badge: `Dinámica · Movimiento rectilíneo`,
+        motionLabel: `CINEMÁTICA: TRASLACIÓN ALTERNATIVA DEL VÁSTAGO`,
+        mechanism: `Anillos apilados con sección en V (chevron) comprimidos axialmente por un casquillo prensaestopas. La presión interna abre los labios de cada V contra el vástago y la caja, multiplicando el efecto sellante en carrera lineal.`,
+        materials: `PTFE (teflón), tejido elastomérico con algodón/aramida, poliuretano.`,
+        application: `Vástagos de válvulas de control de flujo, prensas hidráulicas y bombas alternativas.`
+      },
+      {
+        id: 5,
+        badge: `Dinámica · Rectilíneo hidráulico`,
+        motionLabel: `CINEMÁTICA: CARRERA LINEAL RECIPROCANTE`,
+        mechanism: `El sello principal (junta tórica o anillo U en poliuretano) resiste la presión en carrera de trabajo; en el borde exterior, un anillo rascador de labio agudo barre polvo, barro o hielo del vástago durante el retroceso para evitar abrasión.`,
+        materials: `Poliuretano de alta resistencia a la abrasión, PTFE con bronce, FKM.`,
+        application: `Cilindros hidráulicos y neumáticos, actuadores lineales y suspensiones telescópicas.`
+      }
+    ];
+
+    const MATERIALS_DATA = [
+      {
+        astm: `ASTM A227`,
+        name: `Acero estirado en frío`,
+        family: `carbon`,
+        familyLabel: `Alto carbono`,
+        G: `79,3`,
+        E: `197`,
+        tempC: `120 °C`,
+        cost: `1,0`,
+        notes: `Uso general (0,60–0,70 % C). Menor costo; adecuado para servicio estático o moderado.`
+      },
+      {
+        astm: `ASTM A228`,
+        name: `Alambre musical (instrumentos)`,
+        family: `carbon`,
+        familyLabel: `Alto carbono`,
+        G: `81,7`,
+        E: `200`,
+        tempC: `120 °C`,
+        cost: `2,6`,
+        notes: `0,80–0,95 % C; excelente acabado superficial y máxima resistencia a la fatiga en diámetros pequeños (≤ 3,2 mm).`
+      },
+      {
+        astm: `ASTM A229`,
+        name: `Acero templado y revenido en aceite`,
+        family: `carbon`,
+        familyLabel: `Alto carbono`,
+        G: `77,2`,
+        E: `196`,
+        tempC: `175 °C`,
+        cost: `1,3`,
+        notes: `Propósito general en diámetros mayores (> 3,2 mm). No recomendable para cargas de impacto o choque.`
+      },
+      {
+        astm: `ASTM A231`,
+        name: `Acero al Cromo-Vanadio`,
+        family: `alloy`,
+        familyLabel: `Aleado`,
+        G: `77,2`,
+        E: `196`,
+        tempC: `220 °C`,
+        cost: `3,1`,
+        notes: `Calidad de resorte de válvula: excelente resistencia a la fatiga, al impacto y temperatura moderada-alta.`
+      },
+      {
+        astm: `ASTM A401`,
+        name: `Acero al Cromo-Silicio`,
+        family: `alloy`,
+        familyLabel: `Aleado`,
+        G: `77,2`,
+        E: `203`,
+        tempC: `245 °C`,
+        cost: `4,0`,
+        notes: `Muy alta resistencia estática y excelente comportamiento ante fatiga severa y choque térmico/mecánico.`
+      },
+      {
+        astm: `ASTM A313 (302)`,
+        name: `Acero inoxidable Tipo 302`,
+        family: `stainless`,
+        familyLabel: `Inoxidable`,
+        G: `69,0`,
+        E: `193`,
+        tempC: `290 °C`,
+        cost: `7,6`,
+        notes: `Estirado en frío, muy buena resistencia a la corrosión y casi no magnético. Los tipos 304/316 ceden algo de resistencia.`
+      },
+      {
+        astm: `ASTM A313 (631)`,
+        name: `Acero inoxidable 17-7 PH`,
+        family: `stainless`,
+        familyLabel: `Inoxidable`,
+        G: `72,4`,
+        E: `203`,
+        tempC: `315 °C`,
+        cost: `11,0`,
+        notes: `Endurecible por precipitación; conserva alta resistencia mecánica a temperaturas elevadas.`
+      },
+      {
+        astm: `ASTM B134`,
+        name: `Latón de resortes`,
+        family: `copper`,
+        familyLabel: `Aleación Cu`,
+        G: `34,5`,
+        E: `103`,
+        tempC: `65 °C`,
+        cost: `Alta`,
+        notes: `Buena resistencia a la corrosión y conductividad eléctrica; cargas ligeras.`
+      },
+      {
+        astm: `ASTM B159`,
+        name: `Bronce fosforado`,
+        family: `copper`,
+        familyLabel: `Aleación Cu`,
+        G: `41,4`,
+        E: `103`,
+        tempC: `100 °C`,
+        cost: `8,0`,
+        notes: `Gran resistencia a la corrosión y fatiga en contactos eléctricos y resortes planos/helicoidales.`
+      },
+      {
+        astm: `ASTM B197`,
+        name: `Cobre al berilio`,
+        family: `copper`,
+        familyLabel: `Aleación Cu`,
+        G: `48,3`,
+        E: `117`,
+        tempC: `150 °C`,
+        cost: `27,0`,
+        notes: `Máxima resistencia dentro de las aleaciones de cobre; excelente conductividad eléctrica y amagnético.`
+      },
+      {
+        astm: `Inconel X-750`,
+        name: `Aleación base níquel`,
+        family: `stainless`,
+        familyLabel: `Base Níquel`,
+        G: `72,4`,
+        E: `214`,
+        tempC: `> 400 °C`,
+        cost: `44,0`,
+        notes: `Servicio criogénico y de altísima temperatura; totalmente amagnético e inmune a la corrosión severa.`
+      }
+    ];
+
+    const QUIZ_DATA = [
+      {
+        q: `1. En una unión empernada sometida a carga externa variable, ¿qué ocurre si se interpone una empaquetadura excesivamente blanda entre las bridas?`,
+        options: [
+          `Se preserva íntegramente el pretensado de la junta y el perno casi no percibe la carga externa.`,
+          `La baja rigidez de la junta anula el efecto beneficioso del pretensado y el perno soporta prácticamente toda la carga externa.`,
+          `La constante elástica conjunta aumenta hasta tres veces la rigidez del perno.`
+        ],
+        correct: 1,
+        explanation: `Correcto. Una junta blanda o de materiales muy compresibles destruye el reparto favorable de rigideces (donde los elementos duros son ~3× más rígidos que el perno), obligando al perno a absorber casi toda la carga aplicada.`
+      },
+      {
+        q: `2. ¿Qué tipo de esfuerzo interno predominante soporta el alambre de un resorte helicoidal de compresión frente a un resorte helicoidal de torsión?`,
+        options: [
+          `Ambos trabajan internamente a compresión axial pura.`,
+          `El de compresión trabaja a cortante por torsión (más cortante directo); el de torsión trabaja a esfuerzos normales de flexión.`,
+          `El de compresión trabaja a flexión y el de torsión exclusivamente a cortante puro.`
+        ],
+        correct: 1,
+        explanation: `Exacto. Como señala Norton, el nombre del resorte indica la carga externa: las espiras de un resorte de compresión o extensión se retuercen en torsión, mientras las de un resorte helicoidal de torsión se flectan.`
+      },
+      {
+        q: `3. Al evaluar un resorte sometido a fatiga cíclica (Fmin a Fmax), ¿cómo se aplica correctamente el criterio de Wahl?`,
+        options: [
+          `Se aplica el factor de Wahl completo Kw sobre la componente alternante del esfuerzo cortante τa (y Ks sobre el esfuerzo medio τm).`,
+          `Se omite Kw y se utiliza siempre el diámetro exterior en lugar del diámetro medio D.`,
+          `Solo se usa Kw cuando el índice C es mayor que 15.`
+        ],
+        correct: 0,
+        explanation: `Correcto. Bajo fatiga no hay fluencia local que alivie la curvatura de la espira: el esfuerzo alternante τa debe multiplicarse por el factor completo Kw (curvatura + cortante directo), mientras el esfuerzo medio τm emplea el factor directo Ks.`
+      },
+      {
+        q: `4. ¿Cuál es el propósito mecánico de fabricar la hoja maestra de una ballesta con mayor curvatura inicial (menor radio) generando una luz de pretensado ("nip") antes de apretar el perno central?`,
+        options: [
+          `Aumentar el ruido por fricción seca entre las láminas.`,
+          `Introducir un esfuerzo residual inicial favorable en la hoja maestra para ecualizar las tensiones finales con las hojas graduadas bajo carga.`,
+          `Reducir el módulo de elasticidad E del acero empleado.`
+        ],
+        correct: 1,
+        explanation: `Correcto. Al apretar el perno central se cierra el "nip", dejando a la hoja maestra con una tensión residual opuesta a la de servicio y precargando las hojas graduadas, de modo que todas trabajen con niveles de esfuerzo equivalentes.`
+      },
+      {
+        q: `5. ¿Cuál es la ventaja dinámica distintiva de un resorte neumático con válvula niveladora frente a un muelle metálico convencional?`,
+        options: [
+          `Mantiene una frecuencia natural prácticamente constante aunque varíe significativamente la carga soportada.`,
+          `No requiere ningún tipo de sellado ni control de presión.`,
+          `Presenta una constante de rigidez exactamente lineal e independiente de la presión interna.`
+        ],
+        correct: 0,
+        explanation: `Correcto. Al aumentar la carga m, la válvula eleva la presión P para conservar la altura de manejo; dado que la rigidez k es proporcional a P, el cociente k/m —y por tanto la frecuencia natural fn— permanece casi invariable.`
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & NAVIGATION
+    // =========================================================================
+    let currentSealIdx = 0;
+    let currentLeafMode = `assembled`;
+    let quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+
+    function setActiveNav(linkEl) {
+      const links = document.querySelectorAll('.index-link');
+      links.forEach(function (el) { el.classList.remove('is-active'); });
+      if (linkEl) linkEl.classList.add('is-active');
+    }
+
+    // =========================================================================
+    // 3. SEAL INSPECTOR (SVG + TEXT)
+    // =========================================================================
+    function renderSealSVG(idx) {
+      const svg = document.getElementById('seal-svg');
+      if (!svg) return;
+
+      let markup = ``;
+
+      if (idx === 0) {
+        // Static O-ring in groove
+        markup = `
+          <defs>
+            <pattern id="hatch-steel" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="var(--diagram-steel-dark)" stroke-width="1.5" />
+            </pattern>
+          </defs>
+          <!-- Fluid side -->
+          <rect x="20" y="95" width="215" height="75" fill="var(--diagram-fluid)" />
+          <text x="45" y="137" font-family="var(--font-label)" font-size="12" fill="var(--primary)" font-weight="600">FLUIDO A PRESIÓN P →</text>
+          <!-- Top flange -->
+          <rect x="20" y="35" width="520" height="60" fill="url(#hatch-steel)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <!-- Bottom flange with groove -->
+          <path d="M 20 170 L 235 170 L 235 205 L 305 205 L 305 170 L 540 170 L 540 235 L 20 235 Z" fill="url(#hatch-steel)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <!-- O-ring compressed into right side of groove -->
+          <ellipse cx="282" cy="187" rx="22" ry="17" fill="var(--diagram-elastomer)" />
+          <!-- Contact highlights -->
+          <line x1="272" y1="170" x2="292" y2="170" stroke="var(--primary)" stroke-width="3" />
+          <line x1="272" y1="205" x2="292" y2="205" stroke="var(--primary)" stroke-width="3" />
+          <!-- Labels -->
+          <rect x="330" y="102" width="195" height="58" fill="var(--background)" stroke="var(--outline-variant)" />
+          <text x="342" y="123" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">CONTACTO METAL-METAL</text>
+          <text x="342" y="143" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">Sin pérdida de rigidez</text>
+          <text x="236" y="254" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">RANURA CON O-RING COMPRIMIDO</text>
+        `;
+      } else if (idx === 1) {
+        // Static bolted gasket
+        markup = `
+          <rect x="30" y="95" width="160" height="75" fill="var(--diagram-fluid)" />
+          <text x="48" y="137" font-family="var(--font-label)" font-size="12" fill="var(--primary)" font-weight="600">PRESIÓN P</text>
+          <!-- Upper flange -->
+          <rect x="190" y="55" width="320" height="55" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <!-- Lower flange -->
+          <rect x="190" y="135" width="320" height="55" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <!-- Gasket between flanges -->
+          <rect x="190" y="110" width="320" height="25" fill="var(--diagram-brass)" opacity="0.85" stroke="var(--on-surface)" stroke-width="1" />
+          <!-- Bolt clamping both -->
+          <rect x="330" y="32" width="40" height="23" fill="var(--diagram-steel-dark)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <rect x="338" y="55" width="24" height="158" fill="var(--diagram-steel-dark)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <rect x="330" y="190" width="40" height="22" fill="var(--diagram-steel-dark)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <!-- Arrows -->
+          <text x="200" y="127" font-family="var(--font-label)" font-size="11" fill="var(--on-primary)" font-weight="600">JUNTA (RIGIDEZ km)</text>
+          <text x="388" y="88" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">PERNO PRETENSADO (kb)</text>
+          <text x="190" y="238" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">Junta rígida preserva pretensado · Junta blanda sobrecarga el perno</text>
+        `;
+      } else if (idx === 2) {
+        // Rotary radial lip seal
+        markup = `
+          <!-- Fluid side -->
+          <rect x="30" y="50" width="230" height="110" fill="var(--diagram-fluid)" />
+          <text x="50" y="82" font-family="var(--font-label)" font-size="12" fill="var(--primary)" font-weight="600">LUBRICANTE / ACEITE</text>
+          <!-- Housing -->
+          <rect x="200" y="25" width="160" height="35" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <!-- Rotating shaft -->
+          <rect x="30" y="160" width="500" height="75" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <line x1="30" y1="197" x2="530" y2="197" stroke="var(--outline)" stroke-dasharray="8 5" stroke-width="1.5" />
+          <text x="380" y="185" font-family="var(--font-label)" font-size="12" fill="var(--on-surface)">EJE GIRATORIO (ω)</text>
+          <!-- Metal case of seal -->
+          <path d="M 230 60 L 330 60 L 330 120 L 315 120 L 315 74 L 230 74 Z" fill="var(--diagram-steel-dark)" stroke="var(--on-surface)" stroke-width="1.2" />
+          <!-- Elastomer lip + dust lip -->
+          <path d="M 240 74 L 315 74 L 315 130 L 332 160 L 308 160 L 295 142 L 265 160 L 245 160 L 250 115 Z" fill="var(--diagram-elastomer)" />
+          <!-- Garter spring -->
+          <circle cx="262" cy="128" r="10" fill="none" stroke="var(--primary-container)" stroke-width="3" />
+          <circle cx="262" cy="128" r="4" fill="var(--primary)" />
+          <!-- Contact points -->
+          <line x1="245" y1="160" x2="265" y2="160" stroke="var(--primary)" stroke-width="4" />
+          <text x="375" y="95" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">EXTERIOR (POLVO)</text>
+          <text x="195" y="255" font-family="var(--font-label)" font-size="11" fill="var(--primary)">LABIO PRINCIPAL + RESORTE TOROIDAL + GUARDAPOLVO</text>
+        `;
+      } else if (idx === 3) {
+        // Mechanical face seal + labyrinth hint
+        markup = `
+          <rect x="30" y="45" width="240" height="115" fill="var(--diagram-fluid)" />
+          <text x="46" y="75" font-family="var(--font-label)" font-size="12" fill="var(--primary)" font-weight="600">FLUIDO PRESURIZADO</text>
+          <!-- Housing -->
+          <rect x="260" y="25" width="240" height="40" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <!-- Shaft -->
+          <rect x="30" y="160" width="500" height="70" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <line x1="30" y1="195" x2="530" y2="195" stroke="var(--outline)" stroke-dasharray="8 5" stroke-width="1.5" />
+          <text x="370" y="185" font-family="var(--font-label)" font-size="12" fill="var(--on-surface)">ÁRBOL ROTATIVO (ω)</text>
+          <!-- Stationary seat -->
+          <rect x="315" y="65" width="45" height="85" fill="var(--diagram-steel-dark)" stroke="var(--on-surface)" stroke-width="1.2" />
+          <!-- Rotating face ring -->
+          <rect x="265" y="85" width="48" height="65" fill="var(--diagram-elastomer)" stroke="var(--on-surface)" stroke-width="1.2" />
+          <!-- Spring pushing rotating face -->
+          <path d="M 185 110 L 198 96 L 211 124 L 224 96 L 237 124 L 250 96 L 265 110" fill="none" stroke="var(--primary)" stroke-width="3" />
+          <rect x="170" y="88" width="15" height="72" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1" />
+          <!-- Seal face interface -->
+          <line x1="314" y1="85" x2="314" y2="150" stroke="var(--primary)" stroke-width="4" />
+          <text x="372" y="106" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">CARA ESTACIONARIA</text>
+          <text x="145" y="252" font-family="var(--font-label)" font-size="11" fill="var(--primary)">INTERFAZ LAPEADA AXIAL (RESORTE DE EMPUJE)</text>
+        `;
+      } else if (idx === 4) {
+        // V-packing linear rod seal
+        markup = `
+          <rect x="30" y="45" width="160" height="115" fill="var(--diagram-fluid)" />
+          <text x="45" y="82" font-family="var(--font-label)" font-size="12" fill="var(--primary)" font-weight="600">CÁMARA DE PRESIÓN</text>
+          <!-- Stuffing box housing -->
+          <path d="M 160 30 L 390 30 L 390 85 L 365 85 L 365 65 L 190 65 L 190 160 L 160 160 Z" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <!-- Reciprocating rod -->
+          <rect x="30" y="160" width="500" height="70" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <text x="240" y="200" font-family="var(--font-label)" font-size="12" fill="var(--on-surface)">← VÁSTAGO EN TRASLACIÓN LINEAL →</text>
+          <!-- 3 Chevron V-rings -->
+          <path d="M 210 70 L 235 112 L 210 156 L 235 156 L 260 112 L 235 70 Z" fill="var(--diagram-elastomer)" />
+          <path d="M 248 70 L 273 112 L 248 156 L 273 156 L 298 112 L 273 70 Z" fill="var(--diagram-elastomer)" />
+          <path d="M 286 70 L 311 112 L 286 156 L 311 156 L 336 112 L 311 70 Z" fill="var(--diagram-elastomer)" />
+          <!-- Gland follower -->
+          <rect x="336" y="70" width="85" height="86" fill="var(--diagram-steel-dark)" stroke="var(--on-surface)" stroke-width="1.2" />
+          <text x="435" y="110" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">PRENSAESTOPAS</text>
+          <text x="435" y="128" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">Compresión axial</text>
+          <text x="198" y="254" font-family="var(--font-label)" font-size="11" fill="var(--primary)">LABIOS EN V EXPANDIDOS CONTRA EL VÁSTAGO</text>
+        `;
+      } else {
+        // Dynamic hydraulic O-ring + wiper/scraper
+        markup = `
+          <rect x="30" y="45" width="150" height="115" fill="var(--diagram-fluid)" />
+          <text x="45" y="82" font-family="var(--font-label)" font-size="12" fill="var(--primary)" font-weight="600">ACEITE HIDRÁULICO</text>
+          <!-- Cylinder head with two grooves -->
+          <path d="M 180 35 L 430 35 L 430 154 L 385 154 L 385 110 L 345 110 L 345 154 L 280 154 L 280 105 L 220 105 L 220 154 L 180 154 Z" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <!-- Linear shaft / rod -->
+          <rect x="30" y="160" width="500" height="70" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.5" />
+          <text x="235" y="200" font-family="var(--font-label)" font-size="12" fill="var(--on-surface)">← PISTÓN / VÁSTAGO LINEAL →</text>
+          <!-- Primary dynamic O-ring -->
+          <ellipse cx="250" cy="132" rx="26" ry="26" fill="var(--diagram-elastomer)" />
+          <line x1="232" y1="158" x2="268" y2="158" stroke="var(--primary)" stroke-width="4" />
+          <!-- Wiper / scraper ring -->
+          <path d="M 350 112 L 380 112 L 380 135 L 395 160 L 350 160 Z" fill="var(--diagram-brass)" stroke="var(--on-surface)" stroke-width="1.2" />
+          <text x="442" y="128" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">RASCADOR</text>
+          <text x="442" y="144" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">Limpia partículas</text>
+          <text x="192" y="254" font-family="var(--font-label)" font-size="11" fill="var(--primary)">SELLO PRINCIPAL + ANILLO RASCADOR EXTERIOR</text>
+        `;
+      }
+
+      svg.innerHTML = markup;
+    }
+
+    function selectSeal(idx) {
+      currentSealIdx = idx;
+      const data = SEAL_DATA[idx];
+      if (!data) return;
+
+      for (let i = 0; i < SEAL_DATA.length; i++) {
+        const btn = document.getElementById('seal-btn-' + i);
+        if (btn) {
+          if (i === idx) btn.classList.add('is-active');
+          else btn.classList.remove('is-active');
+        }
+      }
+
+      const badge = document.getElementById('seal-badge');
+      const mech = document.getElementById('seal-mechanism');
+      const mat = document.getElementById('seal-materials');
+      const app = document.getElementById('seal-application');
+      const motion = document.getElementById('seal-motion-label');
+
+      if (badge) badge.textContent = data.badge;
+      if (mech) mech.textContent = data.mechanism;
+      if (mat) mat.textContent = data.materials;
+      if (app) app.textContent = data.application;
+      if (motion) motion.textContent = data.motionLabel;
+
+      renderSealSVG(idx);
+    }
+
+    // =========================================================================
+    // 4. HELICAL SPRING & WAHL LAB
+    // =========================================================================
+    function syncSpringDFromSlider(val) {
+      const num = document.getElementById('num-d');
+      if (num) num.value = val;
+      updateSpringLab();
+    }
+    function syncSpringDFromNumber(val) {
+      const sld = document.getElementById('slider-d');
+      if (sld) sld.value = val;
+      updateSpringLab();
+    }
+    function syncSpringBigDFromSlider(val) {
+      const num = document.getElementById('num-D');
+      if (num) num.value = val;
+      updateSpringLab();
+    }
+    function syncSpringBigDFromNumber(val) {
+      const sld = document.getElementById('slider-D');
+      if (sld) sld.value = val;
+      updateSpringLab();
+    }
+    function syncSpringNaFromSlider(val) {
+      const num = document.getElementById('num-Na');
+      if (num) num.value = val;
+      updateSpringLab();
+    }
+    function syncSpringNaFromNumber(val) {
+      const sld = document.getElementById('slider-Na');
+      if (sld) sld.value = val;
+      updateSpringLab();
+    }
+
+    function loadSpringPreset(preset) {
+      const mat = document.getElementById('spring-material');
+      const sd = document.getElementById('slider-d');
+      const nd = document.getElementById('num-d');
+      const sD = document.getElementById('slider-D');
+      const nD = document.getElementById('num-D');
+      const sNa = document.getElementById('slider-Na');
+      const nNa = document.getElementById('num-Na');
+      const fmin = document.getElementById('num-Fmin');
+      const fmax = document.getElementById('num-Fmax');
+
+      if (preset === 'valve') {
+        if (mat) mat.value = `77.2`;
+        if (sd && nd) { sd.value = 4.0; nd.value = 4.0; }
+        if (sD && nD) { sD.value = 30.0; nD.value = 30.0; }
+        if (sNa && nNa) { sNa.value = 6.5; nNa.value = 6.5; }
+        if (fmin) fmin.value = 180;
+        if (fmax) fmax.value = 460;
+      } else if (preset === 'machinery') {
+        if (mat) mat.value = `81.7`;
+        if (sd && nd) { sd.value = 2.0; nd.value = 2.0; }
+        if (sD && nD) { sD.value = 18.0; nD.value = 18.0; }
+        if (sNa && nNa) { sNa.value = 10.0; nNa.value = 10.0; }
+        if (fmin) fmin.value = 35;
+        if (fmax) fmax.value = 95;
+      } else if (preset === 'tight') {
+        if (mat) mat.value = `79.3`;
+        if (sd && nd) { sd.value = 5.0; nd.value = 5.0; }
+        if (sD && nD) { sD.value = 18.0; nD.value = 18.0; }
+        if (sNa && nNa) { sNa.value = 7.0; nNa.value = 7.0; }
+        if (fmin) fmin.value = 200;
+        if (fmax) fmax.value = 600;
+      }
+      updateSpringLab();
+    }
+
+    function drawWahlCurve(C_curr, Kw_curr, Ks_curr) {
+      const svg = document.getElementById('wahl-svg');
+      if (!svg) return;
+
+      const xMin = 2, xMax = 20;
+      const yMin = 1.0, yMax = 2.1;
+      const padL = 40, padR = 16, padT = 16, padB = 28;
+      const W = 340, H = 190;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      function mapX(c) { return padL + ((c - xMin) / (xMax - xMin)) * plotW; }
+      function mapY(k) { return padT + plotH - ((Math.min(Math.max(k, yMin), yMax) - yMin) / (yMax - yMin)) * plotH; }
+
+      let kwPts = [];
+      let ksPts = [];
+      for (let c = 2.0; c <= 20.0; c += 0.25) {
+        const kw = (4 * c - 1) / (4 * c - 4) + 0.615 / c;
+        const ks = 1 + 0.5 / c;
+        kwPts.push(`${mapX(c).toFixed(1)},${mapY(kw).toFixed(1)}`);
+        ksPts.push(`${mapX(c).toFixed(1)},${mapY(ks).toFixed(1)}`);
+      }
+
+      const dangerX = mapX(5);
+      const optEndX = mapX(12);
+      const cx = mapX(Math.min(Math.max(C_curr, xMin), xMax));
+      const cy = mapY(Kw_curr);
+
+      let html = `
+        <!-- Danger zone C < 5 -->
+        <rect x="${padL}" y="${padT}" width="${(dangerX - padL).toFixed(1)}" height="${plotH}" fill="var(--error-container)" opacity="0.55" />
+        <!-- Optimal zone 5 <= C <= 12 -->
+        <rect x="${dangerX.toFixed(1)}" y="${padT}" width="${(optEndX - dangerX).toFixed(1)}" height="${plotH}" fill="var(--primary-container)" opacity="0.35" />
+        <!-- Horizontal gridlines -->
+        <line x1="${padL}" y1="${mapY(1.2).toFixed(1)}" x2="${W - padR}" y2="${mapY(1.2).toFixed(1)}" stroke="var(--outline-variant)" stroke-dasharray="2 3" />
+        <line x1="${padL}" y1="${mapY(1.4).toFixed(1)}" x2="${W - padR}" y2="${mapY(1.4).toFixed(1)}" stroke="var(--outline-variant)" stroke-dasharray="2 3" />
+        <line x1="${padL}" y1="${mapY(1.6).toFixed(1)}" x2="${W - padR}" y2="${mapY(1.6).toFixed(1)}" stroke="var(--outline-variant)" stroke-dasharray="2 3" />
+        <line x1="${padL}" y1="${mapY(1.8).toFixed(1)}" x2="${W - padR}" y2="${mapY(1.8).toFixed(1)}" stroke="var(--outline-variant)" stroke-dasharray="2 3" />
+        <!-- Baseline -->
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--on-surface)" stroke-width="1.2" />
+        <!-- Vertical threshold C=5 -->
+        <line x1="${dangerX.toFixed(1)}" y1="${padT}" x2="${dangerX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--error)" stroke-dasharray="3 2" stroke-width="1" />
+        <!-- Ks curve -->
+        <polyline points="${ksPts.join(' ')}" fill="none" stroke="var(--data-context)" stroke-width="1.5" stroke-dasharray="4 3" />
+        <!-- Kw curve -->
+        <polyline points="${kwPts.join(' ')}" fill="none" stroke="var(--data-1)" stroke-width="2.5" stroke-linejoin="round" />
+        <!-- Operating point -->
+        <line x1="${cx.toFixed(1)}" y1="${padT}" x2="${cx.toFixed(1)}" y2="${padT + plotH}" stroke="var(--primary)" stroke-width="1" stroke-dasharray="2 2" />
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="var(--primary)" stroke="var(--background)" stroke-width="1.5" />
+        <!-- Direct point label -->
+        <text x="${Math.min(cx + 8, W - 75).toFixed(1)}" y="${Math.max(cy - 8, padT + 14).toFixed(1)}" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)" font-weight="600">Kw=${Kw_curr.toFixed(2)}</text>
+        <!-- Axis labels -->
+        <text x="8" y="${mapY(1.0) + 3}" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">1.0</text>
+        <text x="8" y="${mapY(1.4) + 3}" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">1.4</text>
+        <text x="8" y="${mapY(1.8) + 3}" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">1.8</text>
+        <text x="${padL}" y="${H - 8}" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">C=2</text>
+        <text x="${dangerX - 6}" y="${H - 8}" font-family="var(--font-label)" font-size="10" fill="var(--error)">5</text>
+        <text x="${optEndX - 8}" y="${H - 8}" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">12</text>
+        <text x="${W - 30}" y="${H - 8}" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">20</text>
+        <text x="${dangerX + 6}" y="${padT + 14}" font-family="var(--font-label)" font-size="10" fill="var(--primary)">Rango 5–12</text>
+      `;
+      svg.innerHTML = html;
+    }
+
+    function drawSpringAnim(d, D, Na, yMax, C) {
+      const svg = document.getElementById('spring-anim-svg');
+      if (!svg) return;
+
+      const coils = Math.min(Math.max(Math.round(Na), 3), 12);
+      const wirePx = Math.min(Math.max(d * 1.4, 3), 11);
+      const coilW = Math.min(Math.max(D * 2.2, 54), 170);
+      const cx = 150;
+      const topY = 26;
+      const freeLen = 135;
+      const compRatio = Math.min(Math.max(yMax / (Na * d * 1.6 + 20), 0.08), 0.55);
+      const currLen = freeLen * (1 - compRatio);
+      const pitch = currLen / coils;
+
+      let coilsMarkup = ``;
+      for (let i = 0; i < coils; i++) {
+        const y0 = topY + i * pitch;
+        const yMid = y0 + pitch * 0.5;
+        const y1 = y0 + pitch;
+        // Back coil segment
+        coilsMarkup += `<line x1="${(cx + coilW / 2).toFixed(1)}" y1="${yMid.toFixed(1)}" x2="${(cx - coilW / 2).toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--diagram-steel-dark)" stroke-width="${wirePx.toFixed(1)}" stroke-linecap="round" />`;
+        // Front coil segment
+        const strokeCol = C < 5 ? `var(--error)` : `var(--primary)`;
+        coilsMarkup += `<line x1="${(cx - coilW / 2).toFixed(1)}" y1="${y0.toFixed(1)}" x2="${(cx + coilW / 2).toFixed(1)}" y2="${yMid.toFixed(1)}" stroke="${strokeCol}" stroke-width="${wirePx.toFixed(1)}" stroke-linecap="round" />`;
+      }
+
+      const bottomY = topY + currLen;
+
+      svg.innerHTML = `
+        <!-- Top fixed plate -->
+        <rect x="40" y="16" width="220" height="10" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1" />
+        <!-- Centerline -->
+        <line x1="${cx}" y1="16" x2="${cx}" y2="178" stroke="var(--outline)" stroke-dasharray="5 4" stroke-width="1" />
+        <!-- Coils -->
+        ${coilsMarkup}
+        <!-- Moving bottom platen -->
+        <rect x="40" y="${bottomY.toFixed(1)}" width="220" height="10" fill="var(--on-surface)" />
+        <!-- Load arrow -->
+        <line x1="${cx}" y1="${(bottomY + 34).toFixed(1)}" x2="${cx}" y2="${(bottomY + 12).toFixed(1)}" stroke="var(--error)" stroke-width="2.5" />
+        <polygon points="${cx},${(bottomY + 10).toFixed(1)} ${cx - 6},${(bottomY + 20).toFixed(1)} ${cx + 6},${(bottomY + 20).toFixed(1)}" fill="var(--error)" />
+        <text x="${cx + 12}" y="${(bottomY + 28).toFixed(1)}" font-family="var(--font-label)" font-size="11" fill="var(--error)" font-weight="600">Fmax</text>
+        <!-- Mean diameter indicator -->
+        <line x1="${(cx - coilW / 2).toFixed(1)}" y1="176" x2="${(cx + coilW / 2).toFixed(1)}" y2="176" stroke="var(--on-surface-variant)" stroke-width="1" />
+        <text x="${cx - 16}" y="187" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">D = ${D.toFixed(1)} mm</text>
+      `;
+    }
+
+    function updateSpringLab() {
+      const matEl = document.getElementById('spring-material');
+      const dEl = document.getElementById('num-d');
+      const DEl = document.getElementById('num-D');
+      const NaEl = document.getElementById('num-Na');
+      const FminEl = document.getElementById('num-Fmin');
+      const FmaxEl = document.getElementById('num-Fmax');
+
+      if (!matEl || !dEl || !DEl || !NaEl || !FminEl || !FmaxEl) return;
+
+      const G_GPa = parseFloat(matEl.value) || 77.2;
+      const G_MPa = G_GPa * 1000;
+      const d = Math.max(parseFloat(dEl.value) || 3.0, 0.5);
+      const D = Math.max(parseFloat(DEl.value) || 24.0, d * 1.5);
+      const Na = Math.max(parseFloat(NaEl.value) || 8.0, 1.0);
+      let Fmin = Math.max(parseFloat(FminEl.value) || 0, 0);
+      let Fmax = Math.max(parseFloat(FmaxEl.value) || 10, Fmin);
+
+      const C = D / d;
+      const Kw = (4 * C - 1) / (4 * C - 4) + 0.615 / C;
+      const Ks = 1 + 0.5 / C;
+      const Kc = Kw / Ks;
+
+      // k in N/mm: d^4 * G_MPa / (8 * D^3 * Na)
+      const k = (Math.pow(d, 4) * G_MPa) / (8 * Math.pow(D, 3) * Na);
+      const yMax = Fmax / k;
+
+      const Fm = (Fmax + Fmin) / 2;
+      const Fa = (Fmax - Fmin) / 2;
+      const coeff = (8 * D) / (Math.PI * Math.pow(d, 3));
+      const tau_m = Ks * Fm * coeff;
+      const tau_a = Kw * Fa * coeff;
+      const tau_max = Kw * Fmax * coeff;
+
+      // Update tiles
+      const outC = document.getElementById('out-C');
+      const outCTag = document.getElementById('out-C-tag');
+      const outKw = document.getElementById('out-Kw');
+      const outKs = document.getElementById('out-Ks');
+      const outk = document.getElementById('out-k');
+      const outYmax = document.getElementById('out-ymax');
+      const outTauMax = document.getElementById('out-taumax');
+      const outTauSplit = document.getElementById('out-tau-split');
+      const dimsLabel = document.getElementById('spring-geom-dims');
+      const ratioLabel = document.getElementById('spring-ratio-label');
+      const kcLabel = document.getElementById('spring-kc-label');
+
+      if (outC) outC.textContent = C.toFixed(2);
+      if (outKw) outKw.textContent = Kw.toFixed(3);
+      if (outKs) outKs.textContent = `Ks = ${Ks.toFixed(3)}`;
+      if (outk) outk.textContent = `${k.toFixed(2)} N/mm`;
+      if (outYmax) outYmax.textContent = `ymax = ${yMax.toFixed(1)} mm`;
+      if (outTauMax) outTauMax.textContent = `${Math.round(tau_max)} MPa`;
+      if (outTauSplit) outTauSplit.textContent = `τm ${Math.round(tau_m)} / τa ${Math.round(tau_a)}`;
+      if (dimsLabel) dimsLabel.textContent = `DE ${(D + d).toFixed(1)} / DI ${(D - d).toFixed(1)} mm`;
+      if (ratioLabel) ratioLabel.textContent = `RF = Fmin/Fmax = ${Fmax > 0 ? (Fmin / Fmax).toFixed(2) : '0.00'}`;
+      if (kcLabel) kcLabel.textContent = `Kc = Kw/Ks = ${Kc.toFixed(3)}`;
+
+      // Status box
+      const statusBox = document.getElementById('spring-status-box');
+      const statusTitle = document.getElementById('spring-status-title');
+      const statusDesc = document.getElementById('spring-status-desc');
+
+      if (statusBox && statusTitle && statusDesc && outCTag) {
+        statusBox.classList.remove('is-positive', 'is-warning', 'is-error');
+        outCTag.classList.remove('is-positive', 'is-warning', 'is-error');
+        if (C < 5) {
+          statusBox.classList.add('is-error');
+          outCTag.classList.add('is-error');
+          outCTag.textContent = `Crítico C < 5`;
+          statusTitle.textContent = `Curvatura severa (C = ${C.toFixed(2)} < 5)`;
+          statusDesc.textContent = `El factor de Wahl crece bruscamente (Kw = ${Kw.toFixed(2)}). El enrollado puede provocar grietas en el alambre; aumente D o reduzca d.`;
+        } else if (C > 12) {
+          statusBox.classList.add('is-warning');
+          outCTag.classList.add('is-warning');
+          outCTag.textContent = `Esbelto C > 12`;
+          statusTitle.textContent = `Índice elevado (C = ${C.toFixed(2)} > 12)`;
+          statusDesc.textContent = `Aunque Kw es bajo (${Kw.toFixed(2)}), las espiras muy abiertas pierden estabilidad lateral y aumentan el riesgo de pandeo o enredo.`;
+        } else {
+          statusBox.classList.add('is-positive');
+          outCTag.classList.add('is-positive');
+          outCTag.textContent = `Óptimo`;
+          statusTitle.textContent = `Geometría en rango recomendado (5 ≤ C ≤ 12)`;
+          statusDesc.textContent = `Índice C = ${C.toFixed(2)} equilibrado para fabricación en frío y fatiga. Concentración por curvatura moderada (Kc = ${Kc.toFixed(2)}).`;
+        }
+      }
+
+      drawWahlCurve(C, Kw, Ks);
+      drawSpringAnim(d, D, Na, yMax, C);
+    }
+
+    // =========================================================================
+    // 5. MATERIALS FILTERABLE TABLE
+    // =========================================================================
+    function filterMaterialsTable() {
+      const tbody = document.getElementById('materials-tbody');
+      const famEl = document.getElementById('mat-family-filter');
+      const searchEl = document.getElementById('mat-search');
+      if (!tbody) return;
+
+      const fam = famEl ? famEl.value : `all`;
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+
+      const filtered = MATERIALS_DATA.filter(function (m) {
+        const matchFam = fam === `all` || m.family === fam;
+        const text = `${m.astm} ${m.name} ${m.familyLabel} ${m.notes}`.toLowerCase();
+        const matchQuery = query === `` || text.includes(query);
+        return matchFam && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: var(--space-lg); color: var(--on-surface-variant);">No se encontraron materiales que coincidan con el filtro aplicado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(function (m) {
+        return `
+          <tr>
+            <td style="font-family: var(--font-label); font-weight: 500; white-space: nowrap;">${m.astm}</td>
+            <td><strong>${m.name}</strong></td>
+            <td><span class="tag is-neutral">${m.familyLabel}</span></td>
+            <td class="num-cell">${m.G}</td>
+            <td class="num-cell">${m.E}</td>
+            <td class="num-cell">${m.tempC}</td>
+            <td class="num-cell">${m.cost}</td>
+            <td class="helper-text" style="color: var(--on-surface);">${m.notes}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. MULTI-LEAF SPRING & NIP SIMULATOR
+    // =========================================================================
+    function setLeafMode(mode) {
+      currentLeafMode = mode;
+      const btnA = document.getElementById('leaf-mode-assembled');
+      const btnF = document.getElementById('leaf-mode-free');
+      if (btnA && btnF) {
+        if (mode === 'assembled') {
+          btnA.classList.add('is-active');
+          btnF.classList.remove('is-active');
+        } else {
+          btnF.classList.add('is-active');
+          btnA.classList.remove('is-active');
+        }
+      }
+      updateLeafSim();
+    }
+
+    function syncLeafLoadFromSlider(val) {
+      const n = document.getElementById('leaf-num-load');
+      if (n) n.value = val;
+      updateLeafSim();
+    }
+    function syncLeafLoadFromNumber(val) {
+      const s = document.getElementById('leaf-slider-load');
+      if (s) s.value = val;
+      updateLeafSim();
+    }
+    function syncLeafNipFromSlider(val) {
+      const n = document.getElementById('leaf-num-nip');
+      if (n) n.value = val;
+      updateLeafSim();
+    }
+    function syncLeafNipFromNumber(val) {
+      const s = document.getElementById('leaf-slider-nip');
+      if (s) s.value = val;
+      updateLeafSim();
+    }
+
+    function updateLeafSim() {
+      const loadEl = document.getElementById('leaf-num-load');
+      const nipEl = document.getElementById('leaf-num-nip');
+      const countEl = document.getElementById('leaf-count');
+      if (!loadEl || !nipEl || !countEl) return;
+
+      const loadKN = Math.min(Math.max(parseFloat(loadEl.value) || 0, 0), 25);
+      const nipMM = Math.min(Math.max(parseFloat(nipEl.value) || 0, 0), 24);
+      const nLeaves = parseInt(countEl.value, 10) || 6;
+
+      // Educational mechanical model:
+      // Without nip, master leaf takes ~18% higher stress due to eye/rebound geometry & full length share.
+      // Pre-stressing nip introduces compressive/opposing residual stress on master leaf (~9 MPa per mm nip)
+      // and adds positive preload to graduated leaves (~5.5 MPa per mm nip).
+      const baseStress = (loadKN * 38) * (6 / nLeaves);
+      const sigmaMaster = Math.max(0, baseStress * 1.16 - nipMM * 7.2);
+      const sigmaGrad = Math.max(0, baseStress * 0.94 + nipMM * 4.1);
+      const deflection = (loadKN * 3.65) * (6 / nLeaves);
+
+      const mVal = document.getElementById('leaf-stress-master-val');
+      const mBar = document.getElementById('leaf-stress-master-bar');
+      const gVal = document.getElementById('leaf-stress-grad-val');
+      const gBar = document.getElementById('leaf-stress-grad-bar');
+      const note = document.getElementById('leaf-balance-note');
+      const deflOut = document.getElementById('leaf-deflection-readout');
+      const nipOut = document.getElementById('leaf-nip-readout');
+
+      if (mVal) mVal.textContent = `${Math.round(sigmaMaster)} MPa`;
+      if (gVal) gVal.textContent = `${Math.round(sigmaGrad)} MPa`;
+
+      const maxScale = 750;
+      if (mBar) {
+        mBar.style.width = `${Math.min((sigmaMaster / maxScale) * 100, 100).toFixed(1)}%`;
+        mBar.classList.toggle('is-danger', sigmaMaster > 580);
+      }
+      if (gBar) {
+        gBar.style.width = `${Math.min((sigmaGrad / maxScale) * 100, 100).toFixed(1)}%`;
+      }
+
+      if (deflOut) deflOut.textContent = `FLECHA CENTRAL δ = ${deflection.toFixed(1)} mm`;
+      if (nipOut) nipOut.textContent = `LUZ DE PRETENSADO (NIP) = ${nipMM.toFixed(0)} mm`;
+
+      if (note) {
+        const diff = Math.abs(sigmaMaster - sigmaGrad);
+        if (loadKN < 1) {
+          note.textContent = `Sin carga externa: el perno central mantiene las hojas unidas; la hoja maestra retiene pretensión residual favorable proporcional al Nip.`;
+        } else if (diff <= 35) {
+          note.textContent = `Tensiones ecualizadas (diferencia ${Math.round(diff)} MPa): el pretensado optimiza la distribución entre la hoja maestra y las graduadas.`;
+        } else if (sigmaMaster > sigmaGrad) {
+          note.textContent = `Hoja maestra más exigida (+${Math.round(sigmaMaster - sigmaGrad)} MPa): aumente el Nip inicial para aliviarla bajo carga.`;
+        } else {
+          note.textContent = `Pretensado elevado (+${Math.round(sigmaGrad - sigmaMaster)} MPa en graduadas): las hojas inferiores asumen mayor fracción de carga.`;
+        }
+      }
+
+      drawLeafSVG(loadKN, nipMM, nLeaves, currentLeafMode);
+    }
+
+    function drawLeafSVG(loadKN, nipMM, nLeaves, mode) {
+      const svg = document.getElementById('leaf-svg');
+      if (!svg) return;
+
+      const cx = 280;
+      const eyeLeftX = 55;
+      const eyeRightX = 505;
+      const baseEndY = 105;
+
+      // Camber sag at center: positive sag down from eye line
+      const initCamber = 55;
+      const loadDeflect = mode === 'assembled' ? loadKN * 1.95 : 0;
+      const masterCamber = initCamber + (mode === 'free' ? nipMM * 0.9 : 0) - loadDeflect;
+      const gradCamber = initCamber - (mode === 'free' ? nipMM * 0.6 : 0) - loadDeflect;
+
+      let leavesMarkup = ``;
+
+      // Master leaf (always top)
+      const mMidY = baseEndY + masterCamber;
+      leavesMarkup += `
+        <path d="M ${eyeLeftX} ${baseEndY} Q ${cx} ${mMidY + masterCamber * 0.35} ${eyeRightX} ${baseEndY}" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round" />
+        <circle cx="${eyeLeftX}" cy="${baseEndY}" r="11" fill="var(--background)" stroke="var(--primary)" stroke-width="4" />
+        <circle cx="${eyeRightX}" cy="${baseEndY}" r="11" fill="var(--background)" stroke="var(--primary)" stroke-width="4" />
+      `;
+
+      // Graduated leaves below
+      const nipOffset = mode === 'free' ? nipMM * 1.35 : 0;
+      for (let i = 1; i < nLeaves; i++) {
+        const spanRatio = 1 - (i / nLeaves) * 0.72;
+        const halfW = ((eyeRightX - eyeLeftX) / 2) * spanRatio;
+        const xL = cx - halfW;
+        const xR = cx + halfW;
+        const yOff = i * 9 + nipOffset;
+        const yEnds = baseEndY + (initCamber - loadDeflect) * (1 - spanRatio * spanRatio) * 0.55 + yOff;
+        const yCenter = baseEndY + gradCamber + yOff;
+        const ctrlY = yCenter + (yCenter - yEnds) * 0.35;
+
+        leavesMarkup += `
+          <path d="M ${xL.toFixed(1)} ${yEnds.toFixed(1)} Q ${cx} ${ctrlY.toFixed(1)} ${xR.toFixed(1)} ${yEnds.toFixed(1)}" fill="none" stroke="var(--diagram-steel-dark)" stroke-width="7" />
+        `;
+      }
+
+      // Center bolt or gap indicator
+      let centerMarkup = ``;
+      if (mode === 'assembled') {
+        const clampTop = baseEndY + gradCamber - 6;
+        const clampH = nLeaves * 9 + 12;
+        centerMarkup = `
+          <rect x="${cx - 6}" y="${clampTop.toFixed(1)}" width="12" height="${clampH.toFixed(1)}" fill="var(--on-surface)" />
+          <!-- Load arrow -->
+          <line x1="${cx}" y1="30" x2="${cx}" y2="${(clampTop - 6).toFixed(1)}" stroke="var(--error)" stroke-width="2.5" />
+          <polygon points="${cx},${(clampTop - 2).toFixed(1)} ${cx - 6},${(clampTop - 12).toFixed(1)} ${cx + 6},${(clampTop - 12).toFixed(1)}" fill="var(--error)" />
+          <text x="${cx + 12}" y="48" font-family="var(--font-label)" font-size="11" fill="var(--error)" font-weight="600">2P = ${loadKN.toFixed(1)} kN</text>
+        `;
+      } else {
+        const yTopGap = baseEndY + masterCamber;
+        const yBotGap = baseEndY + gradCamber + 9 + nipOffset;
+        centerMarkup = `
+          <line x1="${cx}" y1="${yTopGap.toFixed(1)}" x2="${cx}" y2="${yBotGap.toFixed(1)}" stroke="var(--warning)" stroke-width="2" stroke-dasharray="3 2" />
+          <text x="${cx + 12}" y="${((yTopGap + yBotGap) / 2 + 4).toFixed(1)}" font-family="var(--font-label)" font-size="11" fill="var(--warning)" font-weight="600">LUZ NIP = ${nipMM} mm</text>
+        `;
+      }
+
+      svg.innerHTML = `
+        <!-- Reference eye line -->
+        <line x1="35" y1="${baseEndY}" x2="525" y2="${baseEndY}" stroke="var(--outline-variant)" stroke-dasharray="4 3" stroke-width="1" />
+        <!-- Shackle & pin supports -->
+        <rect x="${eyeLeftX - 10}" y="${baseEndY - 30}" width="20" height="22" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1" />
+        <line x1="${eyeRightX}" y1="${baseEndY - 26}" x2="${eyeRightX}" y2="${baseEndY}" stroke="var(--on-surface)" stroke-width="3" />
+        <rect x="${eyeRightX - 10}" y="${baseEndY - 34}" width="20" height="10" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1" />
+        <!-- Leaves -->
+        ${leavesMarkup}
+        ${centerMarkup}
+        <!-- Labels -->
+        <text x="36" y="34" font-family="var(--font-label)" font-size="11" fill="var(--primary)" font-weight="600">HOJA MAESTRA (CON OJOS)</text>
+        <text x="36" y="252" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">ANCLAJE FIJO (IZQ.) · GEMELA DESLIZANTE (DER.)</text>
+      `;
+    }
+
+    // =========================================================================
+    // 7. SILENT BLOCK & PNEUMATIC SPRING SIMULATORS
+    // =========================================================================
+    function syncSbFromNumber(val) {
+      const s = document.getElementById('sb-angle');
+      if (s) s.value = val;
+      updateSilentBlock();
+    }
+    function syncSbRadialFromNumber(val) {
+      const s = document.getElementById('sb-radial');
+      if (s) s.value = val;
+      updateSilentBlock();
+    }
+    function updateSilentBlock() {
+      const angEl = document.getElementById('sb-angle');
+      const angNum = document.getElementById('sb-angle-num');
+      const radEl = document.getElementById('sb-radial');
+      const radNum = document.getElementById('sb-radial-num');
+      const svg = document.getElementById('sb-svg');
+      const readout = document.getElementById('sb-shear-readout');
+      if (!angEl || !radEl || !svg) return;
+
+      const angle = parseFloat(angEl.value) || 0;
+      const radial = parseFloat(radEl.value) || 0;
+      if (angNum && document.activeElement !== angNum) angNum.value = angle;
+      if (radNum && document.activeElement !== radNum) radNum.value = radial;
+
+      const cx = 170;
+      const cy = 97;
+      const shiftY = radial * 2.2;
+      const shearPct = Math.round(Math.abs(angle) * 1.4 + radial * 3.5);
+      if (readout) readout.textContent = `DEFORMACIÓN CORTANTE γ = ${shearPct}%`;
+
+      // Radial spoke lines deformed by twist + radial shift
+      let spokes = ``;
+      for (let k = 0; k < 8; k++) {
+        const aOuter = (k * Math.PI) / 4;
+        const aInner = aOuter + (angle * Math.PI) / 180;
+        const x1 = cx + Math.cos(aInner) * 28;
+        const y1 = cy + shiftY + Math.sin(aInner) * 28;
+        const x2 = cx + Math.cos(aOuter) * 66;
+        const y2 = cy + Math.sin(aOuter) * 66;
+        spokes += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--primary-container)" stroke-width="2" />`;
+      }
+
+      svg.innerHTML = `
+        <!-- Outer steel sleeve -->
+        <circle cx="${cx}" cy="${cy}" r="76" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1.5" />
+        <!-- Vulcanized elastomer ring -->
+        <circle cx="${cx}" cy="${cy}" r="66" fill="var(--diagram-elastomer)" />
+        <!-- Deformed rubber lines -->
+        ${spokes}
+        <!-- Inner steel bushing (shifted radially and rotated) -->
+        <circle cx="${cx}" cy="${(cy + shiftY).toFixed(1)}" r="28" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1.5" />
+        <circle cx="${cx}" cy="${(cy + shiftY).toFixed(1)}" r="14" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.2" />
+        <!-- Torsion indicator line on inner sleeve -->
+        <line x1="${cx}" y1="${(cy + shiftY).toFixed(1)}" x2="${(cx + Math.cos(angle * Math.PI / 180) * 24).toFixed(1)}" y2="${(cy + shiftY + Math.sin(angle * Math.PI / 180) * 24).toFixed(1)}" stroke="var(--primary)" stroke-width="3" />
+        <!-- Labels -->
+        <text x="14" y="24" font-family="var(--font-label)" font-size="10" fill="var(--on-surface)">CASQUILLO EXT.</text>
+        <text x="14" y="176" font-family="var(--font-label)" font-size="10" fill="var(--on-surface)">CAUCHO VULCANIZADO</text>
+        <text x="252" y="24" font-family="var(--font-label)" font-size="10" fill="var(--primary)">θ = ${angle}°</text>
+        <text x="252" y="40" font-family="var(--font-label)" font-size="10" fill="var(--error)">Fr = ${radial.toFixed(1)} kN</text>
+      `;
+    }
+
+    function syncAirFromNumber(val) {
+      const s = document.getElementById('air-mass');
+      if (s) s.value = val;
+      updateAirSpring();
+    }
+    function updateAirSpring() {
+      const massEl = document.getElementById('air-mass');
+      const massNum = document.getElementById('air-mass-num');
+      const modeEl = document.getElementById('air-leveling');
+      const svg = document.getElementById('air-svg');
+      const leftOut = document.getElementById('air-readout-left');
+      const rightOut = document.getElementById('air-readout-right');
+      if (!massEl || !modeEl || !svg) return;
+
+      const m = Math.min(Math.max(parseFloat(massEl.value) || 1200, 400), 2400);
+      if (massNum && document.activeElement !== massNum) massNum.value = m;
+      const mode = modeEl.value;
+
+      // Effective area ~ 0.028 m^2 = 280 cm^2
+      const A_m2 = 0.028;
+      const g = 9.81;
+      let P_bar, heightMm, k_Nmm, fn;
+
+      if (mode === 'auto') {
+        // Valve maintains design height 220 mm; P_gauge = m*g / A
+        P_bar = (m * g) / (A_m2 * 100000);
+        heightMm = 220;
+        const P_abs = (P_bar + 1.013) * 1e5;
+        const V0 = A_m2 * 0.22;
+        const n = 1.35; // polytropic air
+        k_Nmm = (n * P_abs * A_m2 * A_m2) / V0 / 1000;
+        fn = (1 / (2 * Math.PI)) * Math.sqrt((k_Nmm * 1000) / m);
+      } else {
+        // Fixed air mass initialized at 1200 kg & 220 mm
+        const P0_abs = ((1200 * g) / (A_m2 * 100000) + 1.013) * 1e5;
+        const P_req_abs = ((m * g) / (A_m2 * 100000) + 1.013) * 1e5;
+        // P * H^n = P0 * H0^n -> H = H0 * (P0 / P_req)^(1/n)
+        const n = 1.35;
+        heightMm = Math.min(Math.max(220 * Math.pow(P0_abs / P_req_abs, 1 / n), 130), 295);
+        P_bar = (m * g) / (A_m2 * 100000);
+        const V = A_m2 * (heightMm / 1000);
+        k_Nmm = (n * P_req_abs * A_m2 * A_m2) / V / 1000;
+        fn = (1 / (2 * Math.PI)) * Math.sqrt((k_Nmm * 1000) / m);
+      }
+
+      if (leftOut) leftOut.textContent = `PRESIÓN P = ${P_bar.toFixed(2)} bar · k = ${Math.round(k_Nmm)} N/mm`;
+      if (rightOut) rightOut.textContent = `FRECUENCIA NATURAL fn = ${fn.toFixed(2)} Hz`;
+
+      // Render pneumatic bellows SVG
+      const cx = 170;
+      const topPlateY = 180 - (heightMm / 295) * 130;
+      const midY = (topPlateY + 148) / 2;
+      const bulge = 12 + (295 - heightMm) * 0.14;
+
+      svg.innerHTML = `
+        <!-- Top mounting plate -->
+        <rect x="90" y="${(topPlateY - 12).toFixed(1)}" width="160" height="12" fill="var(--diagram-steel-dark)" stroke="var(--on-surface)" stroke-width="1.2" />
+        <!-- Air chamber (rolling lobe / double bellow) -->
+        <path d="M 105 ${topPlateY.toFixed(1)}
+                 C ${(80 - bulge).toFixed(1)} ${(topPlateY + 12).toFixed(1)}, ${(80 - bulge).toFixed(1)} ${(midY - 8).toFixed(1)}, 112 ${midY.toFixed(1)}
+                 C ${(82 - bulge).toFixed(1)} ${(midY + 8).toFixed(1)}, ${(82 - bulge).toFixed(1)} 138, 115 148
+                 L 225 148
+                 C ${(258 + bulge).toFixed(1)} 138, ${(258 + bulge).toFixed(1)} ${(midY + 8).toFixed(1)}, 228 ${midY.toFixed(1)}
+                 C ${(260 + bulge).toFixed(1)} ${(midY - 8).toFixed(1)}, ${(260 + bulge).toFixed(1)} ${(topPlateY + 12).toFixed(1)}, 235 ${topPlateY.toFixed(1)} Z"
+              fill="var(--diagram-fluid)" stroke="var(--diagram-elastomer)" stroke-width="5" />
+        <!-- Constriction girdle ring -->
+        <line x1="112" y1="${midY.toFixed(1)}" x2="228" y2="${midY.toFixed(1)}" stroke="var(--diagram-steel-dark)" stroke-width="3" stroke-dasharray="4 3" />
+        <!-- Bottom profiled piston -->
+        <path d="M 115 148 L 225 148 L 245 180 L 95 180 Z" fill="var(--diagram-steel)" stroke="var(--on-surface)" stroke-width="1.2" />
+        <!-- Air pressure tag inside -->
+        <text x="${cx - 34}" y="${(midY - 12).toFixed(1)}" font-family="var(--font-label)" font-size="11" fill="var(--primary)" font-weight="600">${P_bar.toFixed(2)} bar</text>
+        <text x="${cx - 32}" y="${(midY + 20).toFixed(1)}" font-family="var(--font-label)" font-size="10" fill="var(--on-surface)">H = ${Math.round(heightMm)} mm</text>
+        <!-- Load arrow -->
+        <text x="14" y="24" font-family="var(--font-label)" font-size="10" fill="var(--on-surface)">CARGA m = ${m} kg</text>
+        <text x="242" y="24" font-family="var(--font-label)" font-size="10" fill="var(--primary)">fn = ${fn.toFixed(2)} Hz</text>
+      `;
+    }
+
+    // =========================================================================
+    // 8. KNOWLEDGE CHECK (QUIZ)
+    // =========================================================================
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+
+      container.innerHTML = QUIZ_DATA.map(function (item, qIdx) {
+        const chosen = quizAnswers[qIdx];
+        const optionsMarkup = item.options.map(function (opt, oIdx) {
+          let cls = `quiz-option`;
+          let indicator = ``;
+          if (chosen !== null) {
+            if (oIdx === item.correct) {
+              cls += ` is-correct`;
+              indicator = `<span class="tag is-positive">Correcta</span>`;
+            } else if (oIdx === chosen) {
+              cls += ` is-wrong`;
+              indicator = `<span class="tag is-error">Incorrecta</span>`;
+            }
+          }
+          return `
+            <button type="button" class="${cls}" ${chosen !== null ? 'disabled' : ''} onclick="answerQuiz(${qIdx}, ${oIdx})">
+              <span>${opt}</span>
+              ${indicator}
+            </button>
+          `;
+        }).join('');
+
+        const feedback = chosen !== null
+          ? `<div class="notification ${chosen === item.correct ? 'is-positive' : 'is-error'}" style="margin-top: var(--space-sm);">
+               <div>
+                 <p class="helper-text" style="color: var(--on-surface);">${item.explanation}</p>
+               </div>
+             </div>`
+          : ``;
+
+        return `
+          <div class="layer">
+            <p style="font-weight: 600; margin: 0 0 var(--space-sm) 0;">${item.q}</p>
+            <div style="display: flex; flex-direction: column; gap: var(--space-xs);">
+              ${optionsMarkup}
+            </div>
+            ${feedback}
+          </div>
+        `;
+      }).join('');
+
+      updateQuizScore();
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      if (quizAnswers[qIdx] !== null) return;
+      quizAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function updateQuizScore() {
+      const lbl = document.getElementById('quiz-score-label');
+      if (!lbl) return;
+      let answered = 0;
+      let correct = 0;
+      for (let i = 0; i < quizAnswers.length; i++) {
+        if (quizAnswers[i] !== null) {
+          answered++;
+          if (quizAnswers[i] === QUIZ_DATA[i].correct) correct++;
+        }
+      }
+      lbl.textContent = answered === 0
+        ? `Respondidas: 0 / ${QUIZ_DATA.length}`
+        : `Respondidas: ${answered} / ${QUIZ_DATA.length} · Aciertos: ${correct}`;
+    }
+
+    function resetQuiz(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Confirmar reinicio`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Reiniciar respuestas`;
+      quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // 9. INIT
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', function () {
+      selectSeal(0);
+      updateSpringLab();
+      filterMaterialsTable();
+      updateLeafSim();
+      updateSilentBlock();
+      updateAirSpring();
+      renderQuiz();
+
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    });
+
+    window.addEventListener('load', function () {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

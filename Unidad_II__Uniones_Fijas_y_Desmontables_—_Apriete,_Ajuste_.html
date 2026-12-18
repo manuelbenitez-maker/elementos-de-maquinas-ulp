@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Unidad II: Uniones Fijas y Desmontables — Apriete, Ajuste y Fatiga</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 3. Shared tokens */
+      --positive: #198038;
+      --warning: #8a5a00;
+      --warning-surface: #fcf4d6;
+      --positive-surface: #defbe6;
+      --error-surface: #fff1f1;
+      --primary-hover: color-mix(in srgb, var(--primary), var(--on-surface) 22%);
+      --focus: #0f62fe;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.375rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.05rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+
+    h1.headline { font-size: var(--display-size); }
+    h2.headline { font-size: var(--headline-size); }
+    h3.subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 68ch;
+    }
+    ul, ol {
+      margin: 0 0 var(--space-md) 0;
+      padding-left: var(--space-lg);
+      max-width: 68ch;
+    }
+    li + li { margin-top: var(--space-xs); }
+
+    .mono-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header & TOC */
+    .doc-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .header-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .lead-copy {
+      font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.2rem);
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: 0;
+    }
+
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+    }
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background: var(--surface-container-high);
+      border-bottom-color: var(--primary);
+    }
+    .toc-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .tile-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* Sections */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: var(--rule);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .two-col-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .two-col-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Flat gray layers */
+    .layer {
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    /* Formula block */
+    .formula-box {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .formula-title {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Notification callout */
+    .callout {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .callout.is-positive { border-left-color: var(--positive); }
+    .callout.is-error { border-left-color: var(--error); }
+    .callout.is-warning { border-left-color: var(--warning); }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    table.carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    table.carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    table.carbon-table .num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Interactive Lab Panel */
+    .lab-panel {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .controls-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Carbon Controls */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .carbon-select,
+    .carbon-input {
+      height: 44px;
+      background: var(--background);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      width: 100%;
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .carbon-input:focus, .carbon-select:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="range"].carbon-range {
+      width: 100%;
+      height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: 0;
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover { background: var(--primary-container); color: var(--on-primary-container); }
+    .btn-ghost {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn-ghost.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Segmented Tabs inside a tool */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover { color: var(--on-surface); }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Output Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .metric-card {
+      background: var(--background);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .metric-card.is-highlighted {
+      border-bottom: var(--indicator);
+    }
+    .metric-val {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.5rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    /* Status Pill */
+    .status-strip {
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--positive);
+      background: var(--background);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .status-strip.is-ok { border-left-color: var(--positive); }
+    .status-strip.is-warn { border-left-color: var(--warning); }
+    .status-strip.is-danger { border-left-color: var(--error); }
+
+    /* SVG Figures */
+    .figure-box {
+      background: var(--background);
+      padding: var(--space-md);
+      border: var(--rule);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .figure-box svg {
+      width: 100%;
+      height: auto;
+      min-height: 160px;
+      display: block;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+    }
+
+    /* Collapsible technical appendix */
+    details.carbon-details {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-top: var(--rule);
+    }
+    details.carbon-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    details.carbon-details[open] summary {
+      margin-bottom: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Quiz & Checklist */
+    .quiz-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover { background: var(--surface-container-high); }
+    .quiz-opt.is-correct {
+      border-left: 4px solid var(--positive);
+      background: var(--positive-surface);
+    }
+    .quiz-opt.is-wrong {
+      border-left: 4px solid var(--error);
+      background: var(--error-surface);
+    }
+    .quiz-feedback {
+      font-size: 0.875rem;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border-left: 3px solid var(--primary);
+      display: none;
+    }
+    .quiz-feedback.is-visible { display: block; }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) 0;
+      border-top: var(--rule);
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .doc-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 900px) {
+      .two-col-asymmetric,
+      .two-col-equal,
+      .lab-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .lab-panel { padding: var(--space-md); }
+      .slider-pair { grid-template-columns: minmax(0, 1fr) 84px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<main class="page-grid">
+
+  <!-- HEADER -->
+  <header class="doc-header">
+    <div class="header-meta-row">
+      <span class="label">Diseño de Elementos de Máquinas · Unidad II</span>
+      <span class="tag-pill"><i data-lucide="wrench" width="14" height="14" aria-hidden="true"></i> Capacidad: Apriete, Ajuste y Fatiga</span>
+    </div>
+
+    <div>
+      <h1 class="headline">Uniones Fijas y Desmontables: <strong>Cálculo de Apriete, Ajuste y Fatiga</strong></h1>
+      <p class="lead-copy" style="margin-top: var(--space-sm);">
+        Guía técnica e interactiva para el análisis de tornillos de potencia y de sujeción, cálculo de la precarga inicial óptima en función de las rigideces elásticas ($k_b, k_m$), selección de métodos de ajuste y verificación de uniones fijas por soldadura y roblonado.
+      </p>
+    </div>
+
+    <!-- KPI strip -->
+    <div class="kpi-grid">
+      <div class="tile key-tile">
+        <span class="label">Fórmula clave de reparto</span>
+        <span class="key-value">C = k<sub>b</sub> / (k<sub>b</sub> + k<sub>m</sub>)</span>
+        <span class="tile-sub">Fracción de carga externa absorbida por el perno; cuanto menor sea C, mayor es la vida a fatiga.</span>
+      </div>
+      <div class="tile">
+        <span class="label">Precarga óptima (F<sub>i</sub>)</span>
+        <span class="key-value">75 – 90 % F<sub>p</sub></span>
+        <span class="tile-sub">75 % de la carga de prueba en uniones desmontables; hasta 90 % en uniones permanentes metal-metal.</span>
+      </div>
+      <div class="tile">
+        <span class="label">Rendimiento en husillos</span>
+        <span class="key-value">25 % vs 90 %</span>
+        <span class="tile-sub">Rosca ACME sencilla (~18–36 %) frente a husillo de bolas recirculantes (~90 %, sin autobloqueo).</span>
+      </div>
+      <div class="tile">
+        <span class="label">Dispersión de apriete</span>
+        <span class="key-value">±30 % → ±3 %</span>
+        <span class="tile-sub">Error del torquímetro manual frente a métodos de control por alargamiento ultrasónico o tensión hidráulica.</span>
+      </div>
+    </div>
+
+    <!-- Navigation Strip -->
+    <nav class="toc-strip" aria-label="Índice de la Unidad II">
+      <a class="toc-link" href="#sec-panorama"><span class="toc-num">01</span> Uniones fijas y desmontables</a>
+      <a class="toc-link" href="#sec-movimiento"><span class="toc-num">02</span> Tornillos de movimiento</a>
+      <a class="toc-link" href="#sec-union"><span class="toc-num">03</span> Tornillos de unión y normas</a>
+      <a class="toc-link" href="#sec-apriete"><span class="toc-num">04</span> Apriete óptimo y fatiga</a>
+      <a class="toc-link" href="#sec-metodos"><span class="toc-num">05</span> Métodos de ajuste</a>
+      <a class="toc-link" href="#sec-fijas"><span class="toc-num">06</span> Soldaduras y roblonados</a>
+      <a class="toc-link" href="#sec-eval"><span class="toc-num">07</span> Verificación y progreso</a>
+    </nav>
+  </header>
+
+  <!-- SECCIÓN 1: PANORAMA GENERAL -->
+  <section id="sec-panorama" class="section-block">
+    <div class="section-head">
+      <span class="label">01 · Fundamentos de ensamblaje mecánico</span>
+      <h2 class="headline">Las uniones desmontables permiten el servicio; <strong>las fijas priorizan rigidez y permanencia</strong></h2>
+    </div>
+
+    <p>
+      En el diseño de máquinas, la unión entre piezas determina la integridad estructural, la mantenibilidad y la respuesta ante cargas variables. Un sujetador o elemento de unión conecta dos o más componentes para transferir fuerzas axiales, cortantes o momentos sin fallo prematuro ni pérdida de estanqueidad.
+    </p>
+
+    <div class="table-wrap">
+      <table class="carbon-table">
+        <thead>
+          <tr>
+            <th>Categoría</th>
+            <th>Elementos típicos</th>
+            <th>Principio físico de unión</th>
+            <th>Ventajas de diseño</th>
+            <th>Limitaciones críticas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Uniones Desmontables</strong></td>
+            <td>Pernos con tuerca, tornillos de máquina, espárragos, prisioneros, pasadores, chavetas y arandelas.</td>
+            <td>Fricción por precarga axial (roscados) o interferencia geométrica removible (chavetas, pasadores).</td>
+            <td>Permiten ensamblar y desensamblar sin destruir piezas; facilitan inspección, ajuste y reemplazo.</td>
+            <td>Concentración de tensiones en roscas; riesgo de aflojamiento por vibración si la precarga es insuficiente.</td>
+          </tr>
+          <tr>
+            <td><strong>Uniones Fijas (Permanentes)</strong></td>
+            <td>Soldaduras (arco, filete, a tope), roblonados (remaches en caliente/frío), ajustes zunchados o por contracción.</td>
+            <td>Continuidad metalúrgica por fusión, recalcado plástico del vástago o presión radial por interferencia.</td>
+            <td>Alta estanqueidad (recipientes a presión), gran rigidez estructural y menor peso en armazones.</td>
+            <td>El desmontaje exige destruir el elemento de unión; la soldadura induce tensiones residuales térmicas.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 2: TORNILLOS DE MOVIMIENTO -->
+  <section id="sec-movimiento" class="section-block">
+    <div class="section-head">
+      <span class="label">02 · Tornillos de potencia y transmisión lineal</span>
+      <h2 class="headline">La geometría del filete y la fricción definen <strong>el par motor, el rendimiento y el autobloqueo</strong></h2>
+    </div>
+
+    <div class="two-col-asymmetric">
+      <div>
+        <p>
+          Los <strong>tornillos de potencia</strong> convierten un movimiento rotatorio en traslación lineal para elevar cargas o posicionar mesas de máquinas herramienta (gatos mecánicos, prensas, carros de torno). Si la tuerca se mantiene fija contra la rotación mientras gira el husillo, la tuerca avanza una distancia igual al <em>avance</em> $L = n_e \cdot p$ por cada vuelta, donde $p$ es el paso entre filetes adyacentes y $n_e$ es el número de entradas (filetes múltiples).
+        </p>
+        <p>
+          Según la forma del filete y el tipo de contacto, se distinguen cuatro configuraciones principales:
+        </p>
+        <ul>
+          <li><strong>Rosca cuadrada ($\theta_n = 0^\circ$):</strong> Flancos perpendiculares al eje. Ofrece la máxima eficiencia entre roscas deslizantes al eliminar la fuerza radial de cuña, pero su maquinado es costoso y difícil de compensar por desgaste.</li>
+          <li><strong>Rosca ACME ($2\alpha = 29^\circ$, $\alpha = 14.5^\circ$):</strong> Estándar americano de potencia. Sus flancos inclinados facilitan el tallado y permiten usar tuercas partidas para ajustar holguras. Rendimiento típico de rosca sencilla: <strong>18 % a 36 %</strong>.</li>
+          <li><strong>Rosca trapezoidal métrica ISO ($2\alpha = 30^\circ$, $\alpha = 15^\circ$):</strong> Equivalente métrico de la rosca ACME; robusta para grandes cargas axiales con fricción de deslizamiento.</li>
+          <li><strong>Tornillo de bolas recirculantes:</strong> Sustituye la fricción de deslizamiento por <em>rodadura</em> mediante esferas endurecidas (mínimo 58 HRC) que circulan por canales cóncavos y retornan por un tubo guía. Para ángulos de hélice mayores a $2^\circ$ alcanza rendimientos cercanos al <strong>90 %</strong>, pero pierde el autobloqueo y requiere freno mecánico.</li>
+        </ul>
+      </div>
+
+      <!-- Schematic SVG: Thread Profiles -->
+      <div class="figure-box">
+        <span class="label">Esquema geométrico · Perfiles de potencia</span>
+        <svg viewBox="0 0 420 270" role="img" aria-label="Comparación de perfiles de rosca Cuadrada, ACME 29 grados, Trapezoidal 30 grados y Bolas recirculantes">
+          <!-- Rosca Cuadrada -->
+          <text x="12" y="20" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)" font-weight="600">CUADRADA (α = 0°)</text>
+          <path d="M 12 62 H 44 V 34 H 78 V 62 H 112 V 34 H 146 V 62 H 185" fill="none" stroke="var(--primary)" stroke-width="2.2"/>
+          <line x1="44" y1="72" x2="112" y2="72" stroke="var(--on-surface-variant)" stroke-width="1"/>
+          <text x="78" y="84" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)" text-anchor="middle">p</text>
+
+          <!-- Rosca ACME / Trapezoidal -->
+          <text x="220" y="20" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)" font-weight="600">ACME (29°) / TRAP. (30°)</text>
+          <path d="M 220 62 H 244 L 254 34 H 284 L 294 62 H 324 L 334 34 H 364 L 374 62 H 405" fill="none" stroke="var(--primary)" stroke-width="2.2"/>
+          <line x1="254" y1="34" x2="241" y2="70" stroke="var(--outline)" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="294" y1="62" x2="281" y2="26" stroke="var(--outline)" stroke-width="1" stroke-dasharray="3 2"/>
+          <text x="315" y="84" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)" text-anchor="middle">Flanco α = 14.5° / 15°</text>
+
+          <line x1="12" y1="115" x2="408" y2="115" stroke="var(--outline-variant)" stroke-width="1"/>
+
+          <!-- Rosca de Bolas Recirculantes -->
+          <text x="12" y="138" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)" font-weight="600">HUSILLO DE BOLAS RECIRCULANTES (η ≈ 90 %)</text>
+          <!-- Eje con surcos cóncavos -->
+          <path d="M 12 215 H 52 A 16 16 0 0 0 84 215 H 124 A 16 16 0 0 0 156 215 H 196 A 16 16 0 0 0 228 215 H 270" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.8"/>
+          <!-- Tuerca superior con surcos -->
+          <path d="M 36 165 H 244 V 185 H 228 A 16 16 0 0 0 196 185 H 156 A 16 16 0 0 0 124 185 H 84 A 16 16 0 0 0 52 185 H 36 Z" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <!-- Bolas -->
+          <circle cx="68" cy="200" r="14" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+          <circle cx="140" cy="200" r="14" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+          <circle cx="212" cy="200" r="14" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+          <!-- Tubo de retorno -->
+          <path d="M 212 186 C 212 152, 68 152, 68 186" fill="none" stroke="var(--positive)" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="285" y="182" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface)" font-weight="600">Contacto rodante</text>
+          <text x="285" y="198" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--positive)">μ ≈ 0.005 – 0.02</text>
+          <text x="285" y="216" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--error)">No autobloqueante</text>
+          <text x="285" y="232" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)">(requiere freno)</text>
+        </svg>
+        <span class="tile-sub">Fuente: adaptado de Mott (Cap. 17) y Norton (Cap. 11). En rosca ACME o trapezoidal, la inclinación $\alpha$ aumenta la fuerza normal $N = F / (\cos\alpha \cos\lambda)$ y eleva la fricción por el factor $\sec\alpha$.</span>
+      </div>
+    </div>
+
+    <div class="two-col-equal">
+      <div class="formula-box">
+        <div class="formula-title">Par torsional de elevación y descenso (con fricción en collarín)</div>
+        $$T_u = \frac{F\,d_m}{2}\left(\frac{L + \pi\,\mu\,d_m\,\sec\alpha}{\pi\,d_m - \mu\,L\,\sec\alpha}\right) + \frac{F\,\mu_c\,d_c}{2}$$
+        $$T_d = \frac{F\,d_m}{2}\left(\frac{\pi\,\mu\,d_m\,\sec\alpha - L}{\pi\,d_m + \mu\,L\,\sec\alpha}\right) + \frac{F\,\mu_c\,d_c}{2}$$
+      </div>
+      <div class="formula-box">
+        <div class="formula-title">Rendimiento mecánico y condición de autobloqueo</div>
+        $$\eta = \frac{T_0}{T_u} = \frac{F \cdot L}{2\,\pi\,T_u} \qquad \tan\lambda = \frac{L}{\pi\,d_m}$$
+        $$\text{Autobloqueo estático: } \mu \ge \frac{L}{\pi\,d_m}\cos\alpha = \tan\lambda \cos\alpha$$
+      </div>
+    </div>
+
+    <!-- LAB 1: POWER SCREW SIMULATOR -->
+    <div class="lab-panel" id="lab-1">
+      <div class="lab-header">
+        <div>
+          <span class="label">Laboratorio Interactivo 01</span>
+          <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Simulador de Tornillo de Potencia, Rendimiento y Autobloqueo</h3>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" onclick="applyScrewPreset('acme')">Gato ACME estándar</button>
+          <button type="button" class="btn btn-ghost" onclick="applyScrewPreset('multi')">Prensa 3 entradas</button>
+          <button type="button" class="btn btn-ghost" onclick="applyScrewPreset('ball')">Husillo CNC de bolas</button>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="controls-stack">
+          <div class="field-group">
+            <label class="field-label" for="sc-profile">Perfil de rosca</label>
+            <select id="sc-profile" class="carbon-select" onchange="onScrewProfileChange()">
+              <option value="acme" selected>Rosca ACME (2α = 29° · α = 14.5°)</option>
+              <option value="trapezoidal">Rosca Trapezoidal ISO (2α = 30° · α = 15°)</option>
+              <option value="square">Rosca Cuadrada (α = 0°)</option>
+              <option value="ball">Husillo de Bolas Recirculantes (rodadura)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sc-starts">Número de entradas (n<sub>e</sub>)</label>
+            <select id="sc-starts" class="carbon-select" onchange="updatePowerScrew()">
+              <option value="1" selected>1 entrada (rosca sencilla, L = p)</option>
+              <option value="2">2 entradas (rosca doble, L = 2p)</option>
+              <option value="3">3 entradas (rosca triple, L = 3p)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sc-dm-num"><span>Diámetro medio d<sub>m</sub> (mm)</span><span class="mono-num">16–80 mm</span></label>
+            <div class="slider-pair">
+              <input type="range" id="sc-dm-range" class="carbon-range" min="16" max="80" step="1" value="32" oninput="syncScrewDmSlider(this.value)">
+              <input type="number" id="sc-dm-num" class="carbon-input mono-num" min="16" max="80" step="1" value="32" oninput="syncScrewDmNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sc-p-num"><span>Paso p (mm)</span><span class="mono-num">3–12 mm</span></label>
+            <div class="slider-pair">
+              <input type="range" id="sc-p-range" class="carbon-range" min="3" max="12" step="0.5" value="6" oninput="syncScrewPSlider(this.value)">
+              <input type="number" id="sc-p-num" class="carbon-input mono-num" min="3" max="12" step="0.5" value="6" oninput="syncScrewPNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sc-f-num"><span>Carga axial F (kN)</span><span class="mono-num">1–60 kN</span></label>
+            <div class="slider-pair">
+              <input type="range" id="sc-f-range" class="carbon-range" min="1" max="60" step="0.5" value="15" oninput="syncScrewFSlider(this.value)">
+              <input type="number" id="sc-f-num" class="carbon-input mono-num" min="1" max="60" step="0.5" value="15" oninput="syncScrewFNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sc-mu-num"><span>Fricción en rosca μ</span><span class="mono-num">0.01–0.25</span></label>
+            <div class="slider-pair">
+              <input type="range" id="sc-mu-range" class="carbon-range" min="0.01" max="0.25" step="0.005" value="0.15" oninput="syncScrewMuSlider(this.value)">
+              <input type="number" id="sc-mu-num" class="carbon-input mono-num" min="0.01" max="0.25" step="0.005" value="0.15" oninput="syncScrewMuNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sc-muc-num"><span>Fricción collarín μ<sub>c</sub> (d<sub>c</sub> = 1.25 d<sub>m</sub>)</span><span class="mono-num">0.005–0.18</span></label>
+            <div class="slider-pair">
+              <input type="range" id="sc-muc-range" class="carbon-range" min="0.005" max="0.18" step="0.005" value="0.02" oninput="syncScrewMucSlider(this.value)">
+              <input type="number" id="sc-muc-num" class="carbon-input mono-num" min="0.005" max="0.18" step="0.005" value="0.02" oninput="syncScrewMucNumber(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-stack">
+          <div class="metrics-grid">
+            <div class="metric-card is-highlighted">
+              <span class="label">Par de elevación T<sub>u</sub></span>
+              <span class="metric-val" id="out-tu">—</span>
+              <span class="tile-sub" id="out-tu-split">Rosca: — · Collarín: —</span>
+            </div>
+            <div class="metric-card">
+              <span class="label">Par de descenso T<sub>d</sub></span>
+              <span class="metric-val" id="out-td">—</span>
+              <span class="tile-sub" id="out-lambda">Ángulo de avance λ: —</span>
+            </div>
+            <div class="metric-card">
+              <span class="label">Rendimiento total η</span>
+              <span class="metric-val" id="out-eta">—</span>
+              <span class="tile-sub" id="out-lead">Avance L: —</span>
+            </div>
+          </div>
+
+          <div id="sc-lock-banner" class="status-strip is-ok">
+            <span id="sc-lock-text">Calculando condición de autobloqueo…</span>
+            <span class="mono-num" id="sc-lock-ratio">μ vs tan(λ)cos(α)</span>
+          </div>
+
+          <div class="figure-box">
+            <div class="chart-legend">
+              <span class="legend-item"><span class="swatch" style="background: var(--data-1);"></span> Perfil actual</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--data-3);"></span> Bolas (μ = 0.02)</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--data-context);"></span> ACME estándar (μ = 0.15)</span>
+            </div>
+            <svg id="svg-screw-eff" viewBox="0 0 540 240" role="img" aria-label="Curva de rendimiento mecánico respecto al ángulo de avance"></svg>
+            <span class="tile-sub">Rendimiento $\eta$ (%) de la rosca en función del ángulo de avance $\lambda$ ($0^\circ\text{–}30^\circ$). El punto marca el diseño activo.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 3: TORNILLOS DE UNIÓN, NORMAS Y TENSIONES -->
+  <section id="sec-union" class="section-block">
+    <div class="section-head">
+      <span class="label">03 · Sujetadores roscados, normalización y análisis tensional</span>
+      <h2 class="headline">El área resistente a tracción y las normas <strong>definen la capacidad límite del vástago y del filete</strong></h2>
+    </div>
+
+    <p>
+      Los estándares técnicos distinguen por función entre <strong>perno</strong> (sujetador de vástago recto con cabeza que atraviesa agujeros pasantes y se asegura mediante tuerca), <strong>tornillo de máquina o capucha</strong> (enroscado directamente en un orificio roscado ciego aplicando par en la cabeza) y <strong>espárrago</strong> (barra roscada en ambos extremos).
+    </p>
+
+    <div class="two-col-asymmetric">
+      <div class="controls-stack">
+        <h3 class="subhead">Normas de roscas y área de esfuerzo a tracción (A<sub>t</sub>)</h3>
+        <p>
+          Tanto el estándar unificado americano <strong>UNS (UNC paso grueso, UNF paso fino)</strong> como el estándar <strong>Métrico ISO (DIN 13 / ISO 261)</strong> comparten un perfil triangular simétrico con ángulo incluido de $60^\circ$, crestas planas y raíces redondeadas para moderar la concentración de tensiones. Debido a la trayectoria helicoidal del filete, un corte transversal no coincide con el diámetro raíz mínimo $d_r$, por lo que se emplea el diámetro medio entre núcleo y primitivo:
+        </p>
+        <div class="formula-box">
+          <div class="formula-title">Área resistente a tracción</div>
+          $$\text{Métrica ISO } (Md \times P):\quad A_t = 0.7854\,\left(D - 0.9382\,P\right)^2$$
+          $$\text{Americana UNC/UNF}:\quad A_t = 0.7854\,\left(D - 0.9743\,p\right)^2 \quad \left(p = \frac{1}{n}\right)$$
+        </div>
+        <p style="margin-bottom: 0;">
+          A igual diámetro nominal, las roscas de <strong>paso fino</strong> (UNF o ISO fino) ofrecen mayor área $A_t$, menor ángulo de hélice (mayor resistencia al aflojamiento por vibración) y mayor capacidad de precarga que las de paso grueso.
+        </p>
+      </div>
+
+      <!-- SVG Failure distribution Peterson -->
+      <div class="figure-box">
+        <span class="label">Puntos críticos de falla por fatiga (Peterson)</span>
+        <svg viewBox="0 0 380 230" role="img" aria-label="Distribución de fallas en pernos roscados según Peterson">
+          <!-- Perno esquemático -->
+          <rect x="42" y="65" width="32" height="90" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.8"/>
+          <rect x="74" y="85" width="115" height="50" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.8"/>
+          <!-- Zona roscada -->
+          <path d="M 189 85 L 195 81 L 201 89 L 207 81 L 213 89 L 219 81 L 225 89 L 231 81 L 237 89 L 243 81 L 249 89 L 255 81 L 261 89 L 267 81 L 273 89 L 279 81 L 285 89 L 291 81 L 297 89 L 303 85 V 135 L 297 139 L 291 131 L 285 139 L 279 131 L 273 139 L 267 131 L 261 139 L 255 131 L 249 139 L 243 131 L 237 139 L 231 131 L 225 139 L 219 131 L 213 139 L 207 131 L 201 139 L 195 131 L 189 135 Z" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.6"/>
+          <!-- Tuerca -->
+          <rect x="237" y="68" width="46" height="84" fill="var(--primary-container)" fill-opacity="0.65" stroke="var(--primary)" stroke-width="2"/>
+
+          <!-- Marcadores de falla -->
+          <circle cx="74" cy="85" r="5" fill="var(--error)"/>
+          <line x1="74" y1="80" x2="74" y2="34" stroke="var(--error)" stroke-width="1.5"/>
+          <text x="74" y="24" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--error)" text-anchor="middle" font-weight="600">15 % bajo cabeza</text>
+
+          <circle cx="189" cy="85" r="5" fill="var(--data-2)"/>
+          <line x1="189" y1="80" x2="189" y2="48" stroke="var(--data-2)" stroke-width="1.5"/>
+          <text x="189" y="42" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--data-2)" text-anchor="middle" font-weight="600">20 % fin de rosca</text>
+
+          <circle cx="237" cy="85" r="6" fill="var(--primary)"/>
+          <line x1="237" y1="91" x2="237" y2="180" stroke="var(--primary)" stroke-width="1.8"/>
+          <text x="237" y="196" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--primary)" text-anchor="middle" font-weight="600">65 % primera cuerda</text>
+          <text x="237" y="210" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--on-surface-variant)" text-anchor="middle">en la cara de la tuerca</text>
+        </svg>
+        <span class="tile-sub">Las cuerdas laminadas (roladas en frío) comprimen la veta superficial del acero, elevando la resistencia a la fatiga hasta un 50 % frente a cuerdas talladas por arranque de viruta.</span>
+      </div>
+    </div>
+
+    <!-- Interactive Standards Explorer Table -->
+    <div class="layer" style="display: grid; gap: var(--space-md);">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+        <div>
+          <span class="label">Catálogo técnico normalizado</span>
+          <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Especificaciones de resistencia y roscas estándar</h3>
+        </div>
+        <div class="tab-bar" role="tablist" aria-label="Normas de sujetadores">
+          <button type="button" class="tab-btn is-active" id="std-tab-iso" onclick="switchStdTab('iso')">Métrico ISO 898-1</button>
+          <button type="button" class="tab-btn" id="std-tab-sae" onclick="switchStdTab('sae')">SAE J429 / ASTM</button>
+          <button type="button" class="tab-btn" id="std-tab-threads" onclick="switchStdTab('threads')">Dimensiones Roscas</button>
+        </div>
+      </div>
+
+      <div id="std-table-container" class="table-wrap"></div>
+    </div>
+
+    <!-- Stress equations -->
+    <div class="two-col-equal">
+      <div class="formula-box">
+        <div class="formula-title">Esfuerzos en el núcleo del vástago</div>
+        $$\sigma_{axial} = \frac{F}{A_t} \qquad \tau_{torsi\acute{o}n} = \frac{16\,T_{rosca}}{\pi\,d_r^3}$$
+        <span class="tile-sub">Durante el apriete coexisten tracción y torsión ($\sigma_{VM} = \sqrt{\sigma^2 + 3\tau^2}$). Tras el apriete, la torsión residual suele relajarse.</span>
+      </div>
+      <div class="formula-box">
+        <div class="formula-title">Esfuerzos en los filetes de la rosca ($n$ filetes activos)</div>
+        $$S_b = \frac{3\,W\,h}{2\,\pi\,n\,r_m\,b^2} \quad (\text{flexi}\acute{\text{o}}\text{n}) \qquad S_c = \frac{W}{2\,\pi\,n\,r_m\,b} \quad (\text{cortante})$$
+        <span class="tile-sub">La mayor parte de la carga se concentra en los 2 o 3 primeros filetes en contacto con la tuerca debido a la incompatibilidad de deformación.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 4: APRIETE ÓPTIMO Y FATIGA -->
+  <section id="sec-apriete" class="section-block">
+    <div class="section-head">
+      <span class="label">04 · Análisis elástico de la unión empernada</span>
+      <h2 class="headline">La precarga inicial y una junta rígida <strong>blindan al perno contra la fatiga y la separación</strong></h2>
+    </div>
+
+    <div class="two-col-asymmetric">
+      <div>
+        <p>
+          Cuando apretamos una unión empernada con una precarga inicial $F_i$, el perno se estira como un resorte de rigidez $k_b$, mientras que las placas sujetadas se comprimen como un resorte de rigidez $k_m$. Al aplicar una carga externa de tracción $P$ sobre la unión (suponiendo que las piezas no se separan), el alargamiento adicional $\Delta\delta$ del perno iguala a la recuperación elástica de las piezas:
+        </p>
+        <div class="formula-box" style="margin-bottom: var(--space-md);">
+          <div class="formula-title">Reparto elástico de la carga externa P</div>
+          $$P_b = C \cdot P \qquad P_m = (1 - C) \cdot P \qquad C = \frac{k_b}{k_b + k_m}$$
+          $$F_b = F_i + C \cdot P \qquad F_m = F_i - (1 - C) \cdot P$$
+        </div>
+        <p>
+          En una unión <strong>rígida metal-metal</strong> (sin empaquetadura blanda), la rigidez de los elementos es típicamente $k_m \approx 3\,k_b$ a $4\,k_b$, lo que da una constante de junta pequeña ($C \approx 0.20\text{–}0.25$). Esto significa que las placas absorben el 75–80 % de la carga externa fluctuante y el perno solo percibe un 20–25 %.
+        </p>
+      </div>
+
+      <div class="controls-stack">
+        <div class="callout is-positive">
+          <strong>Por qué la precarga mejora la resistencia a la fatiga</strong>
+          <span>
+            1. <strong>Menor amplitud alternante:</strong> Bajo una carga cíclica $0 \leftrightarrow P_{max}$, la variación de esfuerzo en el perno baja de $\frac{P_{max}}{2 A_t}$ a $\sigma_a = \frac{C\,P_{max}}{2 A_t}$.<br>
+            2. <strong>Resistencia al aflojamiento:</strong> La compresión permanente $F_m > 0$ mantiene alta fricción en las roscas y entre caras de contacto.<br>
+            3. <strong>Relajación post-apriete:</strong> Si el perno soporta el apriete inicial, rara vez falla en servicio: el cortante torsional desaparece gradualmente, reduciendo el esfuerzo principal $\sigma_1$.
+          </span>
+        </div>
+
+        <div class="callout is-error">
+          <strong>Peligro de las juntas blandas y de la separación</strong>
+          <span>
+            Si se interpone una empaquetadura blanda ($k_m \ll k_b$), $C \to 1$ y casi toda la carga cíclica pasa al perno. Del mismo modo, si $P \ge \frac{F_i}{1 - C}$, las placas se separan ($F_m = 0$) y el perno absorbe el 100 % de $P$.
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAB 2: BOLTED JOINT ELASTICITY & FATIGUE SIMULATOR -->
+    <div class="lab-panel" id="lab-2">
+      <div class="lab-header">
+        <div>
+          <span class="label">Laboratorio Interactivo 02</span>
+          <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Cálculo de Apriete Óptimo, Diagrama Elástico ($F\text{–}\delta$) y Fatiga</h3>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" onclick="applyJointPreset('rigid')">Acero-Acero rígida (C ≈ 0.22)</button>
+          <button type="button" class="btn btn-ghost" onclick="applyJointPreset('alu')">Acero-Aluminio (C ≈ 0.36)</button>
+          <button type="button" class="btn btn-ghost" onclick="applyJointPreset('gasket')">Junta blanda (C = 0.80)</button>
+          <button type="button" class="btn btn-ghost" onclick="applyJointPreset('sep')">Sobrecarga con separación</button>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="controls-stack">
+          <div class="field-group">
+            <label class="field-label" for="jt-size">Diámetro métrico del perno (ISO paso normal)</label>
+            <select id="jt-size" class="carbon-select" onchange="updateBoltedJoint()">
+              <option value="M8">M8 × 1.25 (At = 36.6 mm²)</option>
+              <option value="M10">M10 × 1.50 (At = 58.0 mm²)</option>
+              <option value="M12" selected>M12 × 1.75 (At = 84.3 mm²)</option>
+              <option value="M16">M16 × 2.00 (At = 156.7 mm²)</option>
+              <option value="M20">M20 × 2.50 (At = 244.8 mm²)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="jt-grade">Clase de resistencia ISO 898-1</label>
+            <select id="jt-grade" class="carbon-select" onchange="updateBoltedJoint()">
+              <option value="5.8">Clase 5.8 (Sp = 380 MPa · Sy = 400 MPa)</option>
+              <option value="8.8" selected>Clase 8.8 (Sp = 600 MPa · Sy = 640 MPa)</option>
+              <option value="10.9">Clase 10.9 (Sp = 830 MPa · Sy = 900 MPa)</option>
+              <option value="12.9">Clase 12.9 (Sp = 970 MPa · Sy = 1080 MPa)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="jt-km-ratio">Rigidez relativa de las piezas conectadas (k<sub>m</sub> / k<sub>b</sub>)</label>
+            <select id="jt-km-ratio" class="carbon-select" onchange="updateBoltedJoint()">
+              <option value="3.5" selected>Unión rígida metal-metal (km = 3.5 kb · C = 0.22)</option>
+              <option value="1.8">Placas acero-aluminio (km = 1.8 kb · C = 0.36)</option>
+              <option value="0.8">Junta semirrígida / arandela gruesa (km = 0.8 kb · C = 0.56)</option>
+              <option value="0.25">Empaquetadura blanda (km = 0.25 kb · C = 0.80)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="jt-grip-num"><span>Longitud de agarre L (mm)</span><span class="mono-num">15–120 mm</span></label>
+            <div class="slider-pair">
+              <input type="range" id="jt-grip-range" class="carbon-range" min="15" max="120" step="5" value="40" oninput="syncJointGripSlider(this.value)">
+              <input type="number" id="jt-grip-num" class="carbon-input mono-num" min="15" max="120" step="5" value="40" oninput="syncJointGripNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="jt-pct-num"><span>Precarga inicial (% de carga de prueba F<sub>p</sub>)</span><span class="mono-num">0–95 %</span></label>
+            <div class="slider-pair">
+              <input type="range" id="jt-pct-range" class="carbon-range" min="0" max="95" step="5" value="75" oninput="syncJointPctSlider(this.value)">
+              <input type="number" id="jt-pct-num" class="carbon-input mono-num" min="0" max="95" step="5" value="75" oninput="syncJointPctNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="jt-p-num"><span>Carga externa pulsante P<sub>max</sub> por perno (kN)</span><span class="mono-num">0–120 kN</span></label>
+            <div class="slider-pair">
+              <input type="range" id="jt-p-range" class="carbon-range" min="0" max="120" step="1" value="20" oninput="syncJointPSlider(this.value)">
+              <input type="number" id="jt-p-num" class="carbon-input mono-num" min="0" max="120" step="1" value="20" oninput="syncJointPNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="jt-k">Coeficiente de apriete K</label>
+            <select id="jt-k" class="carbon-select" onchange="updateBoltedJoint()">
+              <option value="0.20" selected>K = 0.20 (rosca limpia y seca)</option>
+              <option value="0.15">K = 0.15 (rosca lubricada / aceite residual)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="controls-stack">
+          <div class="metrics-grid">
+            <div class="metric-card is-highlighted">
+              <span class="label">Precarga F<sub>i</sub> / Prueba F<sub>p</sub></span>
+              <span class="metric-val" id="jt-out-fi">—</span>
+              <span class="tile-sub" id="jt-out-torque">Par apriete T: —</span>
+            </div>
+            <div class="metric-card">
+              <span class="label">Constante junta C</span>
+              <span class="metric-val" id="jt-out-c">—</span>
+              <span class="tile-sub" id="jt-out-stiff">kb: — · km: —</span>
+            </div>
+            <div class="metric-card">
+              <span class="label">Cargas en servicio</span>
+              <span class="metric-val" id="jt-out-fb">—</span>
+              <span class="tile-sub" id="jt-out-fm">Compresión piezas Fm: —</span>
+            </div>
+            <div class="metric-card">
+              <span class="label">Esfuerzo alternante σ<sub>a</sub></span>
+              <span class="metric-val" id="jt-out-sigma-a">—</span>
+              <span class="tile-sub" id="jt-out-fatigue-gain">Reducción fatiga: —</span>
+            </div>
+          </div>
+
+          <div id="jt-status-strip" class="status-strip is-ok">
+            <span id="jt-status-text">Evaluando estado de la junta…</span>
+            <span class="mono-num" id="jt-safety-factors">n_sep: — · n_prueba: —</span>
+          </div>
+
+          <div class="figure-box">
+            <div class="chart-legend">
+              <span class="legend-item"><span class="swatch" style="background: var(--data-1);"></span> Perno (+k<sub>b</sub>)</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--data-3);"></span> Piezas (-k<sub>m</sub>)</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--data-2);"></span> Carga externa P (P<sub>b</sub> + P<sub>m</sub>)</span>
+            </div>
+            <svg id="svg-joint-diagram" viewBox="0 0 540 265" role="img" aria-label="Diagrama elástico fuerza-deformación de la unión empernada"></svg>
+            <span class="tile-sub">Diagrama de triángulo de rigidez: muestra cómo la pendiente elevada de las piezas ($k_m$) absorbe la mayor parte de $P$ mientras no haya separación ($F_m &gt; 0$).</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 5: MÉTODOS DE AJUSTE -->
+  <section id="sec-metodos" class="section-block">
+    <div class="section-head">
+      <span class="label">05 · Control de la precarga en montaje</span>
+      <h2 class="headline">Superar la incertidumbre de la fricción: <strong>del torquímetro al tensionado hidráulico</strong></h2>
+    </div>
+
+    <p>
+      Al apretar una tuerca mediante par torsional, aproximadamente el <strong>50 %</strong> del par se consume venciendo la fricción bajo la cara de la tuerca, el <strong>40 %</strong> en la fricción entre filetes y apenas el <strong>10 %</strong> produce la tensión axial útil $F_i$. Por ello, en uniones críticas (bridas de alta presión, bielas, estructuras aeroespaciales o eólicas) se emplean métodos que miden o imponen directamente el estiramiento elástico.
+    </p>
+
+    <div class="table-wrap">
+      <table class="carbon-table">
+        <thead>
+          <tr>
+            <th>Método de ajuste</th>
+            <th>Principio de control</th>
+            <th>Dispersión típica en F<sub>i</sub></th>
+            <th>Ventajas y ámbito de uso</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Torquímetro / Llave dinamométrica</strong></td>
+            <td>Control indirecto mediante $T = K\,d\,F_i$.</td>
+            <td class="num">±30 % (seco)<br>±15 % (lubricado)</td>
+            <td>Rápido y universal; ideal para montaje general si las roscas están limpias y lubricadas.</td>
+          </tr>
+          <tr>
+            <td><strong>Giro controlado (vuelta de la tuerca)</strong></td>
+            <td>Apriete sin holgura ("contacto firme") + giro angular $\theta$ calculado según paso $p$.</td>
+            <td class="num">±10 – 15 %</td>
+            <td>Independiente de la fricción una vez asentadas las placas; estándar en acero estructural.</td>
+          </tr>
+          <tr>
+            <td><strong>Alargamiento controlado (micrómetro / ultrasonido)</strong></td>
+            <td>Medición directa de $\Delta L = \frac{F_i\,L_{eff}}{A\,E}$ o tiempo de vuelo de ondas acústicas.</td>
+            <td class="num">±3 – 5 %</td>
+            <td>Máxima exactitud sin necesidad de conocer $\mu$; requiere acceso a ambos extremos del perno (o sonda ultrasónica).</td>
+          </tr>
+          <tr>
+            <td><strong>Tuercas hidráulicas / Tensionadores axiales</strong></td>
+            <td>Tracción axial pura hidráulica sobre el vástago; la tuerca se asienta libre de carga y torsión.</td>
+            <td class="num">±3 – 8 %</td>
+            <td>Elimina el esfuerzo cortante torsional parásito ($\tau = 0$) y permite apriete simultáneo de múltiples pernos en bridas críticas.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- LAB 3: TIGHTENING METHOD CALCULATOR -->
+    <div class="lab-panel" id="lab-3">
+      <div class="lab-header">
+        <div>
+          <span class="label">Laboratorio Interactivo 03 · Sincronizado con el Lab 02</span>
+          <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Comparador Operativo de Métodos de Ajuste</h3>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="syncLab3FromLab2()">Tomar datos actuales del Lab 02</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="metric-card is-highlighted">
+          <span class="label">01 · Torquímetro</span>
+          <span class="metric-val" id="m-torque-val">—</span>
+          <span class="tile-sub" id="m-torque-band">Banda real ±30 %: —</span>
+        </div>
+        <div class="metric-card">
+          <span class="label">02 · Giro controlado</span>
+          <span class="metric-val" id="m-angle-val">—</span>
+          <span class="tile-sub" id="m-angle-turn">Fracción de vuelta tras contacto firme: —</span>
+        </div>
+        <div class="metric-card">
+          <span class="label">03 · Alargamiento / Ultrasonido</span>
+          <span class="metric-val" id="m-elong-val">—</span>
+          <span class="tile-sub" id="m-elong-um">Deformación axial pura del perno: —</span>
+        </div>
+        <div class="metric-card">
+          <span class="label">04 · Tuerca hidráulica</span>
+          <span class="metric-val" id="m-hyd-val">—</span>
+          <span class="tile-sub" id="m-hyd-note">Sin torsión residual (τ = 0 MPa)</span>
+        </div>
+      </div>
+
+      <details class="carbon-details">
+        <summary>Otros dispositivos de control y aseguramiento mecánico en servicio</summary>
+        <div class="two-col-equal" style="font-size: 0.9375rem;">
+          <div>
+            <strong>Control directo de tensión:</strong> Las <em>arandelas DTI</em> (Direct Tension Indicator) incorporan protuberancias calibradas que se aplastan hasta un espesor especificado al alcanzar $F_i$. Los <em>pernos de tensión controlada (cuello fusible)</em> poseen una extensión estriada que se fractura exactamente al alcanzarse el par nominal.
+          </div>
+          <div>
+            <strong>Dispositivos contra aflojamiento:</strong> Para impedir el retroceso de la tuerca ante vibración se utilizan contratuercas rebajadas (DIN 936), tuercas autoblocantes con inserto de nylon (DIN 985), arandelas elásticas Grower o dentadas, pasadores de chaveta con tuercas almenadas y el método de <em>apriete hasta la fluencia (LRM)</em>.
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 6: UNIONES FIJAS (SOLDADURAS Y ROBLONADOS) -->
+  <section id="sec-fijas" class="section-block">
+    <div class="section-head">
+      <span class="label">06 · Uniones permanentes de alta rigidez</span>
+      <h2 class="headline">Soldaduras y roblonados: <strong>análisis por plano de garganta y carga excéntrica</strong></h2>
+    </div>
+
+    <div class="two-col-equal">
+      <div class="controls-stack">
+        <h3 class="subhead">Soldaduras: generalidades y tensiones en filete</h3>
+        <p>
+          Las uniones soldadas logran continuidad metálica mediante fusión (arco eléctrico, TIG, MIG) en configuraciones <em>a tope</em>, <em>a solape</em>, <em>en T</em> o <em>en ángulo (filete)</em>. En las juntas a tope con penetración completa, la resistencia coincide con el metal base o electrodo a tracción/compresión.
+        </p>
+        <p>
+          En las <strong>soldaduras de filete</strong> (cateto $h$, ángulo $45^\circ$), la falla ocurre por esfuerzo cortante a través de la sección mínima o <strong>garganta teórica</strong> $t = h \cos 45^\circ = 0.707\,h$. Todo tipo de carga externa (paralela, transversal o excéntrica) se evalúa de manera conservadora sobre el área de garganta $A_w = 0.707\,h\,L$:
+        </p>
+        <div class="formula-box">
+          <div class="formula-title">Esfuerzo cortante en soldadura de filete</div>
+          $$t = 0.707\,h \qquad A_w = 0.707\,h\,L \qquad \tau = \frac{F}{0.707\,h\,L} \le \tau_{perm}$$
+        </div>
+      </div>
+
+      <div class="controls-stack">
+        <h3 class="subhead">Roblonados (remaches) y carga excéntrica</h3>
+        <p>
+          El roblonado une chapas superpuestas mediante un vástago cilíndrico cuya segunda cabeza se conforma por recalcado plástico (en caliente para aceros estructurales o en frío para aluminio y diámetros menores). El diseño debe verificar cuatro modos de falla: <strong>cortante</strong> en el vástago ($\tau = F / A_s$), <strong>aplastamiento</strong> en la chapa ($\sigma_b = F / (d \cdot e_c)$), <strong>tracción</strong> en la sección neta de placa y <strong>desgarramiento</strong> del borde.
+        </p>
+        <p>
+          Cuando la línea de acción de una carga $P$ no pasa por el centroide del grupo de $N$ roblones (brazo excéntrico $e$, momento $M = P \cdot e$), se superponen vectorialmente dos componentes sobre cada roblón $n$:
+        </p>
+        <div class="formula-box">
+          <div class="formula-title">Superposición vectorial en carga excéntrica</div>
+          $$F'_n = \frac{P}{N} \qquad F''_n = \frac{M\,r_n}{\sum r_i^2} \qquad \vec{R}_n = \vec{F}'_n + \vec{F}''_n$$
+        </div>
+      </div>
+    </div>
+
+    <!-- AWS Electrode Reference Table -->
+    <div class="table-wrap">
+      <table class="carbon-table">
+        <thead>
+          <tr>
+            <th>Electrodo AWS</th>
+            <th class="num">Resistencia tracción (kg/cm²)</th>
+            <th class="num">Resistencia tracción (psi / MPa)</th>
+            <th class="num">Límite de fluencia (psi / MPa)</th>
+            <th class="num">Cortante admisible filete τ<sub>perm</sub></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>E60xx</strong></td><td class="num">4 350</td><td class="num">62 000 / 427 MPa</td><td class="num">50 000 / 345 MPa</td><td class="num">128 MPa (0.30 S<sub>ut</sub>)</td></tr>
+          <tr><td><strong>E70xx</strong></td><td class="num">4 920</td><td class="num">70 000 / 483 MPa</td><td class="num">57 000 / 393 MPa</td><td class="num">145 MPa (0.30 S<sub>ut</sub>)</td></tr>
+          <tr><td><strong>E80xx</strong></td><td class="num">5 620</td><td class="num">80 000 / 552 MPa</td><td class="num">67 000 / 462 MPa</td><td class="num">165 MPa (0.30 S<sub>ut</sub>)</td></tr>
+          <tr><td><strong>E90xx</strong></td><td class="num">6 330</td><td class="num">90 000 / 621 MPa</td><td class="num">77 000 / 531 MPa</td><td class="num">186 MPa (0.30 S<sub>ut</sub>)</td></tr>
+          <tr><td><strong>E100xx</strong></td><td class="num">7 030</td><td class="num">100 000 / 689 MPa</td><td class="num">87 000 / 600 MPa</td><td class="num">207 MPa (0.30 S<sub>ut</sub>)</td></tr>
+          <tr><td><strong>E120xx</strong></td><td class="num">8 440</td><td class="num">120 000 / 827 MPa</td><td class="num">107 000 / 738 MPa</td><td class="num">248 MPa (0.30 S<sub>ut</sub>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- LAB 4: WELD & RIVET VERIFIER -->
+    <div class="lab-panel" id="lab-4">
+      <div class="lab-header">
+        <div>
+          <span class="label">Laboratorio Interactivo 04</span>
+          <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Verificador de Soldadura en Filete y Grupo Roblonado Excéntrico</h3>
+        </div>
+        <div class="tab-bar" role="tablist" aria-label="Modo del laboratorio de uniones fijas">
+          <button type="button" class="tab-btn is-active" id="fix-tab-weld" onclick="switchFixedLab('weld')">Soldadura en filete</button>
+          <button type="button" class="tab-btn" id="fix-tab-rivet" onclick="switchFixedLab('rivet')">Roblonado excéntrico</button>
+        </div>
+      </div>
+
+      <!-- Mode A: Weld -->
+      <div id="fix-panel-weld" class="lab-grid">
+        <div class="controls-stack">
+          <div class="field-group">
+            <label class="field-label" for="wd-elec">Electrodo AWS</label>
+            <select id="wd-elec" class="carbon-select" onchange="updateWeld()">
+              <option value="E60">E60xx (Sut = 427 MPa · τ_perm = 128 MPa)</option>
+              <option value="E70" selected>E70xx (Sut = 483 MPa · τ_perm = 145 MPa)</option>
+              <option value="E80">E80xx (Sut = 552 MPa · τ_perm = 165 MPa)</option>
+              <option value="E90">E90xx (Sut = 621 MPa · τ_perm = 186 MPa)</option>
+              <option value="E100">E100xx (Sut = 689 MPa · τ_perm = 207 MPa)</option>
+              <option value="E120">E120xx (Sut = 827 MPa · τ_perm = 248 MPa)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="wd-h-num"><span>Tamaño del cateto h (mm)</span><span class="mono-num">3–16 mm</span></label>
+            <div class="slider-pair">
+              <input type="range" id="wd-h-range" class="carbon-range" min="3" max="16" step="1" value="8" oninput="syncWeldHSlider(this.value)">
+              <input type="number" id="wd-h-num" class="carbon-input mono-num" min="3" max="16" step="1" value="8" oninput="syncWeldHNumber(this.value)">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="wd-l-num"><span>Longitud efectiva total L (mm)</span><span class="mono-num">40–400 mm</span></label>
+            <div class="slider-pair">
+              <input type="range" id="wd-l-range" class="carbon-range" min="40" max="400" step="10" value="160" oninput="syncWeldLSlider(this.value)">
+              <input type="number" id="wd-l-num" class="carbon-input mono-num" min="40" max="400" step="10" value="160" oninput="syncWeldLNumber(this.value)">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="wd-f-num"><span>Carga aplicada F (kN)</span><span class="mono-num">10–300 kN</span></label>
+            <div class="slider-pair">
+              <input type="range" id="wd-f-range" class="carbon-range" min="10" max="300" step="5" value="95" oninput="syncWeldFSlider(this.value)">
+              <input type="number" id="wd-f-num" class="carbon-input mono-num" min="10" max="300" step="5" value="95" oninput="syncWeldFNumber(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-stack">
+          <div class="metrics-grid">
+            <div class="metric-card is-highlighted">
+              <span class="label">Cortante en garganta τ</span>
+              <span class="metric-val" id="wd-out-tau">—</span>
+              <span class="tile-sub" id="wd-out-perm">Admisible: —</span>
+            </div>
+            <div class="metric-card">
+              <span class="label">Garganta teórica t</span>
+              <span class="metric-val" id="wd-out-throat">—</span>
+              <span class="tile-sub" id="wd-out-area">Área Aw: —</span>
+            </div>
+            <div class="metric-card">
+              <span class="label">Reserva frente a τ<sub>perm</sub></span>
+              <span class="metric-val" id="wd-out-ratio">—</span>
+              <span class="tile-sub">Utilización del cordón</span>
+            </div>
+          </div>
+
+          <div id="wd-status" class="status-strip is-ok">
+            <span id="wd-status-text">Evaluando cordón…</span>
+            <span class="mono-num" id="wd-status-badge">—</span>
+          </div>
+
+          <div class="figure-box">
+            <span class="label">Sección transversal del cordón en ángulo (45°)</span>
+            <svg id="svg-weld-section" viewBox="0 0 420 175" role="img" aria-label="Geometría de garganta en soldadura de filete"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode B: Eccentric Rivet Group -->
+      <div id="fix-panel-rivet" class="lab-grid" style="display: none;">
+        <div class="controls-stack">
+          <div class="field-group">
+            <label class="field-label" for="rv-pattern">Patrón de roblones (columnas × filas)</label>
+            <select id="rv-pattern" class="carbon-select" onchange="updateRivetGroup()">
+              <option value="2x2" selected>2 × 2 (4 roblones)</option>
+              <option value="2x3">2 × 3 (6 roblones)</option>
+              <option value="3x2">3 × 2 (6 roblones)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="rv-d-num"><span>Diámetro del roblón d (mm)</span><span class="mono-num">10–30 mm</span></label>
+            <div class="slider-pair">
+              <input type="range" id="rv-d-range" class="carbon-range" min="10" max="30" step="2" value="16" oninput="syncRivetDSlider(this.value)">
+              <input type="number" id="rv-d-num" class="carbon-input mono-num" min="10" max="30" step="2" value="16" oninput="syncRivetDNumber(this.value)">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="rv-sx-num"><span>Paso horizontal s<sub>x</sub> y vertical s<sub>y</sub> (mm)</span><span class="mono-num">40–140 mm</span></label>
+            <div class="slider-pair">
+              <input type="range" id="rv-sx-range" class="carbon-range" min="40" max="140" step="10" value="80" oninput="syncRivetSxSlider(this.value)">
+              <input type="number" id="rv-sx-num" class="carbon-input mono-num" min="40" max="140" step="10" value="80" oninput="syncRivetSxNumber(this.value)">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="rv-e-num"><span>Excentricidad e (mm)</span><span class="mono-num">0–350 mm</span></label>
+            <div class="slider-pair">
+              <input type="range" id="rv-e-range" class="carbon-range" min="0" max="350" step="10" value="200" oninput="syncRivetESlider(this.value)">
+              <input type="number" id="rv-e-num" class="carbon-input mono-num" min="0" max="350" step="10" value="200" oninput="syncRivetENumber(this.value)">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="rv-p-num"><span>Carga vertical P (kN)</span><span class="mono-num">5–120 kN</span></label>
+            <div class="slider-pair">
+              <input type="range" id="rv-p-range" class="carbon-range" min="5" max="120" step="5" value="25" oninput="syncRivetPSlider(this.value)">
+              <input type="number" id="rv-p-num" class="carbon-input mono-num" min="5" max="120" step="5" value="25" oninput="syncRivetPNumber(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-stack">
+          <div class="metrics-grid">
+            <div class="metric-card is-highlighted">
+              <span class="label">Resultante máxima R<sub>max</sub></span>
+              <span class="metric-val" id="rv-out-rmax">—</span>
+              <span class="tile-sub" id="rv-out-comp">F' = — · F'' = —</span>
+            </div>
+            <div class="metric-card">
+              <span class="label">Cortante máx. en roblón</span>
+              <span class="metric-val" id="rv-out-tau">—</span>
+              <span class="tile-sub" id="rv-out-moment">Momento M = —</span>
+            </div>
+          </div>
+
+          <div class="figure-box">
+            <div class="chart-legend">
+              <span class="legend-item"><span class="swatch" style="background: var(--data-context);"></span> F' directa</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--data-2);"></span> F'' por momento</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--data-1);"></span> Resultante R<sub>max</sub> (crítico)</span>
+            </div>
+            <svg id="svg-rivet-group" viewBox="0 0 540 260" role="img" aria-label="Diagrama vectorial de grupo de roblones bajo carga excéntrica"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCIÓN 7: AUTOEVALUACIÓN Y PROGRESO -->
+  <section id="sec-eval" class="section-block">
+    <div class="section-head">
+      <span class="label">07 · Verificación de capacidad</span>
+      <h2 class="headline">Autoevaluación aplicada y <strong>lista de comprobación de la Unidad II</strong></h2>
+    </div>
+
+    <div class="two-col-equal">
+      <div class="controls-stack">
+        <div class="quiz-card">
+          <span class="label">Pregunta 01 · Tornillos de potencia</span>
+          <strong>¿Qué sucede cuando reemplazamos un tornillo ACME de rosca sencilla por un husillo de bolas recirculantes?</strong>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(1, 0, false, this)">Aumenta la fricción por deslizamiento y mejora el autobloqueo estático.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(1, 1, true, this)">El rendimiento sube hasta ~90 %, pero pierde el autobloqueo y requiere freno.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(1, 2, false, this)">El rendimiento permanece cercano al 25 %, pero soporta mayor temperatura.</button>
+          </div>
+          <div id="qf-1" class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-card">
+          <span class="label">Pregunta 02 · Rigidez y fatiga</span>
+          <strong>¿Por qué una junta con empaquetadura muy blanda perjudica la resistencia a fatiga del perno?</strong>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(2, 0, true, this)">Porque al ser k<sub>m</sub> ≪ k<sub>b</sub>, la constante C tiende a 1 y el perno absorbe casi toda la carga cíclica.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(2, 1, false, this)">Porque reduce la constante C hacia 0 y sobrecarga la arandela.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(2, 2, false, this)">Porque elimina la componente de tracción axial durante el apriete.</button>
+          </div>
+          <div id="qf-2" class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-card">
+          <span class="label">Pregunta 03 · Métodos de ajuste</span>
+          <strong>¿Qué ventaja distintiva aporta una tuerca hidráulica o tensionador axial frente al torquímetro?</strong>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(3, 0, false, this)">Aumenta la fricción bajo la cabeza al 60 % para asegurar la tuerca.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(3, 1, true, this)">Estira el perno por tracción axial pura sin introducir esfuerzo cortante torsional (τ = 0).</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(3, 2, false, this)">Solo funciona en roscas cuadradas sin lubricación.</button>
+          </div>
+          <div id="qf-3" class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-card">
+          <span class="label">Pregunta 04 · Uniones fijas</span>
+          <strong>En una soldadura de filete a 45° con cateto h y longitud L, ¿sobre qué área mínima se verifica el cortante?</strong>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(4, 0, false, this)">Área del cateto completo: A = h · L.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(4, 1, true, this)">Área de la garganta teórica: A<sub>w</sub> = 0.707 · h · L.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(4, 2, false, this)">Área doble de solape: A = 1.414 · h · L.</button>
+          </div>
+          <div id="qf-4" class="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <div class="controls-stack">
+        <div class="layer" style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <span class="label">Seguimiento de capacidad</span>
+              <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Lista de dominio de la Unidad II</h3>
+            </div>
+            <span class="tag-pill mono-num" id="progress-badge">0 / 5 completados</span>
+          </div>
+
+          <div>
+            <label class="check-row"><input type="checkbox" id="chk-1" onchange="toggleChecklist()"><span>Calculé el par de elevación $T_u$, rendimiento $\eta$ y autobloqueo de un tornillo de potencia (Lab 01).</span></label>
+            <label class="check-row"><input type="checkbox" id="chk-2" onchange="toggleChecklist()"><span>Identifiqué el área resistente $A_t$ y los puntos críticos de falla en roscas UNC/UNF e ISO.</span></label>
+            <label class="check-row"><input type="checkbox" id="chk-3" onchange="toggleChecklist()"><span>Determiné la precarga óptima $F_i$, la constante $C$ y la reducción de $\sigma_a$ a fatiga (Lab 02).</span></label>
+            <label class="check-row"><input type="checkbox" id="chk-4" onchange="toggleChecklist()"><span>Comparé par de apriete, giro controlado, alargamiento $\Delta L$ y presión hidráulica (Lab 03).</span></label>
+            <label class="check-row"><input type="checkbox" id="chk-5" onchange="toggleChecklist()"><span>Verifiqué una soldadura en filete ($t = 0.707\,h$) y un grupo roblonado excéntrico (Lab 04).</span></label>
+          </div>
+
+          <div class="btn-row" style="border-top: var(--rule); padding-top: var(--space-md);">
+            <button type="button" class="btn btn-primary" onclick="exportSummaryReport()">
+              <span>Exportar memoria de cálculo (.txt)</span>
+              <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-secondary" id="reset-btn" onclick="resetAllState(this)">Restablecer parámetros</button>
+          </div>
+          <span id="action-feedback" class="tile-sub" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="doc-footer">
+    <span>Síntesis técnica elaborada a partir de Robert L. Mott (<em>Diseño de Elementos de Máquinas</em>), Robert L. Norton (<em>Diseño de Máquinas: Un Enfoque Integrado</em>), <em>Diseño de Elementos de Máquinas I</em>, <em>Elementos de Máquinas</em> y Beer &amp; Johnston (<em>Mecánica de Materiales</em>).</span>
+    <span class="mono-num">UNIDAD II · INGENIERÍA MECÁNICA</span>
+  </footer>
+
+</main>
+
+<api-shim></api-shim>
+
+<script>
+// Data tables grounded in Mott, Norton & course sources
+const ISO_CLASSES = [
+  { cls: `4.6`, sut: 400, sy: 240, sp: 225, app: `Estructuras ligeras y fijaciones de baja carga` },
+  { cls: `5.8`, sut: 500, sy: 400, sp: 380, app: `Maquinaria general, tapas y carcasas` },
+  { cls: `8.8`, sut: 800, sy: 640, sp: 600, app: `Uniones mecánicas estructurales y automoción` },
+  { cls: `9.8`, sut: 900, sy: 720, sp: 650, app: `Tornillería automotriz de diámetro medio` },
+  { cls: `10.9`, sut: 1000, sy: 900, sp: 830, app: `Alta resistencia a fatiga y bridas presurizadas` },
+  { cls: `12.9`, sut: 1200, sy: 1080, sp: 970, app: `Aplicaciones críticas con tornillos Allen DIN 912` }
+];
+
+const SAE_ASTM_GRADES = [
+  { cls: `SAE Grado 2`, sut: `74 ksi (510 MPa)`, sy: `57 ksi (393 MPa)`, sp: `55 ksi (379 MPa)`, app: `Acero bajo carbono, propósito general` },
+  { cls: `SAE Grado 5`, sut: `120 ksi (827 MPa)`, sy: `92 ksi (634 MPa)`, sp: `85 ksi (586 MPa)`, app: `Acero templado y revenido, maquinaria estándar` },
+  { cls: `SAE Grado 8`, sut: `150 ksi (1034 MPa)`, sy: `130 ksi (896 MPa)`, sp: `120 ksi (827 MPa)`, app: `Acero aleado de alta resistencia y fatiga` },
+  { cls: `ASTM A307`, sut: `60 ksi (414 MPa)`, sy: `—`, sp: `20 ksi adm. tensión`, app: `Pernos estructurales de acero al carbono` },
+  { cls: `ASTM A325`, sut: `120 ksi (827 MPa)`, sy: `92 ksi (634 MPa)`, sp: `44 ksi adm. / 17.5 ksi corte`, app: `Conexiones estructurales AISC de alta resistencia` },
+  { cls: `ASTM A490`, sut: `150 ksi (1034 MPa)`, sy: `130 ksi (896 MPa)`, sp: `54 ksi adm. / 22 ksi corte`, app: `Acero aleado para puentes y edificaciones` }
+];
+
+const THREAD_DIMS = [
+  { des: `M8 × 1.25 (ISO)`, d: `8.00 mm`, p: `1.25 mm`, at: `36.6 mm²`, k: `0.20 (std)` },
+  { des: `M10 × 1.50 (ISO)`, d: `10.00 mm`, p: `1.50 mm`, at: `58.0 mm²`, k: `0.20 (std)` },
+  { des: `M12 × 1.75 (ISO)`, d: `12.00 mm`, p: `1.75 mm`, at: `84.3 mm²`, k: `0.20 (std)` },
+  { des: `M16 × 2.00 (ISO)`, d: `16.00 mm`, p: `2.00 mm`, at: `156.7 mm²`, k: `0.15 (lub)` },
+  { des: `M20 × 2.50 (ISO)`, d: `20.00 mm`, p: `2.50 mm`, at: `244.8 mm²`, k: `0.15 (lub)` },
+  { des: `3/8-16 UNC`, d: `0.3750 in`, p: `16 HPP`, at: `0.0775 in²`, k: `0.204` },
+  { des: `1/2-13 UNC`, d: `0.5000 in`, p: `13 HPP`, at: `0.1419 in²`, k: `0.201` },
+  { des: `1/2-20 UNF`, d: `0.5000 in`, p: `20 HPP`, at: `0.1599 in²`, k: `0.195` },
+  { des: `3/4-10 UNC`, d: `0.7500 in`, p: `10 HPP`, at: `0.334 in²`, k: `0.194` }
+];
+
+const BOLT_CATALOG = {
+  M8:  { d: 8,  p: 1.25, at: 36.6,  apiston: 110 },
+  M10: { d: 10, p: 1.50, at: 58.0,  apiston: 165 },
+  M12: { d: 12, p: 1.75, at: 84.3,  apiston: 240 },
+  M16: { d: 16, p: 2.00, at: 156.7, apiston: 420 },
+  M20: { d: 20, p: 2.50, at: 244.8, apiston: 650 }
+};
+
+const GRADE_CATALOG = {
+  '5.8':  { sp: 380, sy: 400, sut: 500 },
+  '8.8':  { sp: 600, sy: 640, sut: 800 },
+  '10.9': { sp: 830, sy: 900, sut: 1000 },
+  '12.9': { sp: 970, sy: 1080, sut: 1200 }
+};
+
+const WELD_ELECTRODES = {
+  E60:  { name: `E60xx`,  sut: 427, perm: 128 },
+  E70:  { name: `E70xx`,  sut: 483, perm: 145 },
+  E80:  { name: `E80xx`,  sut: 552, perm: 165 },
+  E90:  { name: `E90xx`,  sut: 621, perm: 186 },
+  E100: { name: `E100xx`, sut: 689, perm: 207 },
+  E120: { name: `E120xx`, sut: 827, perm: 248 }
+};
+
+let currentStdTab = `iso`;
+let currentFixedMode = `weld`;
+let quizAnswers = {};
+
+// Standards Table Renderer
+function switchStdTab(tab) {
+  currentStdTab = tab;
+  const ids = [`iso`, `sae`, `threads`];
+  for (let i = 0; i < ids.length; i++) {
+    const btn = document.getElementById(`std-tab-` + ids[i]);
+    if (btn) btn.classList.toggle(`is-active`, ids[i] === tab);
+  }
+  renderStandardsTable();
+}
+
+function renderStandardsTable() {
+  const box = document.getElementById(`std-table-container`);
+  if (!box) return;
+
+  if (currentStdTab === `iso`) {
+    let rows = ``;
+    for (let i = 0; i < ISO_CLASSES.length; i++) {
+      const r = ISO_CLASSES[i];
+      rows += `<tr><td><strong>Clase ${r.cls}</strong></td><td class="num">${r.sut} MPa</td><td class="num">${r.sy} MPa</td><td class="num">${r.sp} MPa</td><td>${r.app}</td></tr>`;
+    }
+    box.innerHTML = `<table class="carbon-table"><thead><tr><th>Clase ISO 898-1</th><th class="num">Resistencia tracción S<sub>ut</sub></th><th class="num">Límite fluencia S<sub>y</sub></th><th class="num">Carga de prueba S<sub>p</sub></th><th>Aplicación habitual</th></tr></thead><tbody>${rows}</tbody></table>`;
+  } else if (currentStdTab === `sae`) {
+    let rows = ``;
+    for (let i = 0; i < SAE_ASTM_GRADES.length; i++) {
+      const r = SAE_ASTM_GRADES[i];
+      rows += `<tr><td><strong>${r.cls}</strong></td><td class="num">${r.sut}</td><td class="num">${r.sy}</td><td class="num">${r.sp}</td><td>${r.app}</td></tr>`;
+    }
+    box.innerHTML = `<table class="carbon-table"><thead><tr><th>Grado SAE / ASTM</th><th class="num">Tracción S<sub>ut</sub></th><th class="num">Fluencia S<sub>y</sub></th><th class="num">Prueba / Admisible</th><th>Notas de diseño</th></tr></thead><tbody>${rows}</tbody></table>`;
+  } else {
+    let rows = ``;
+    for (let i = 0; i < THREAD_DIMS.length; i++) {
+      const r = THREAD_DIMS[i];
+      rows += `<tr><td><strong>${r.des}</strong></td><td class="num">${r.d}</td><td class="num">${r.p}</td><td class="num">${r.at}</td><td class="num">${r.k}</td></tr>`;
+    }
+    box.innerHTML = `<table class="carbon-table"><thead><tr><th>Designación</th><th class="num">Diámetro mayor D</th><th class="num">Paso / HPP</th><th class="num">Área esfuerzo A<sub>t</sub></th><th class="num">Coef. K ref.</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+}
+
+// ==========================================
+// LAB 1: POWER SCREWS
+// ==========================================
+function syncScrewDmSlider(v) {
+  const num = document.getElementById(`sc-dm-num`);
+  if (num) num.value = v;
+  updatePowerScrew();
+}
+function syncScrewDmNumber(v) {
+  const rng = document.getElementById(`sc-dm-range`);
+  if (rng) rng.value = v;
+  updatePowerScrew();
+}
+function syncScrewPSlider(v) {
+  const num = document.getElementById(`sc-p-num`);
+  if (num) num.value = v;
+  updatePowerScrew();
+}
+function syncScrewPNumber(v) {
+  const rng = document.getElementById(`sc-p-range`);
+  if (rng) rng.value = v;
+  updatePowerScrew();
+}
+function syncScrewFSlider(v) {
+  const num = document.getElementById(`sc-f-num`);
+  if (num) num.value = v;
+  updatePowerScrew();
+}
+function syncScrewFNumber(v) {
+  const rng = document.getElementById(`sc-f-range`);
+  if (rng) rng.value = v;
+  updatePowerScrew();
+}
+function syncScrewMuSlider(v) {
+  const num = document.getElementById(`sc-mu-num`);
+  if (num) num.value = v;
+  updatePowerScrew();
+}
+function syncScrewMuNumber(v) {
+  const rng = document.getElementById(`sc-mu-range`);
+  if (rng) rng.value = v;
+  updatePowerScrew();
+}
+function syncScrewMucSlider(v) {
+  const num = document.getElementById(`sc-muc-num`);
+  if (num) num.value = v;
+  updatePowerScrew();
+}
+function syncScrewMucNumber(v) {
+  const rng = document.getElementById(`sc-muc-range`);
+  if (rng) rng.value = v;
+  updatePowerScrew();
+}
+
+function onScrewProfileChange() {
+  const prof = document.getElementById(`sc-profile`);
+  const muR = document.getElementById(`sc-mu-range`);
+  const muN = document.getElementById(`sc-mu-num`);
+  if (prof && muR && muN) {
+    if (prof.value === `ball`) {
+      muR.value = 0.015;
+      muN.value = 0.015;
+    } else if (parseFloat(muN.value) < 0.05) {
+      muR.value = 0.15;
+      muN.value = 0.15;
+    }
+  }
+  updatePowerScrew();
+}
+
+function applyScrewPreset(type) {
+  const prof = document.getElementById(`sc-profile`);
+  const st = document.getElementById(`sc-starts`);
+  const dmR = document.getElementById(`sc-dm-range`);
+  const dmN = document.getElementById(`sc-dm-num`);
+  const pR = document.getElementById(`sc-p-range`);
+  const pN = document.getElementById(`sc-p-num`);
+  const fR = document.getElementById(`sc-f-range`);
+  const fN = document.getElementById(`sc-f-num`);
+  const muR = document.getElementById(`sc-mu-range`);
+  const muN = document.getElementById(`sc-mu-num`);
+  const mucR = document.getElementById(`sc-muc-range`);
+  const mucN = document.getElementById(`sc-muc-num`);
+  if (!prof || !st || !dmR || !dmN || !pR || !pN || !fR || !fN || !muR || !muN || !mucR || !mucN) return;
+
+  if (type === `acme`) {
+    prof.value = `acme`; st.value = `1`;
+    dmR.value = dmN.value = 32;
+    pR.value = pN.value = 6;
+    fR.value = fN.value = 15;
+    muR.value = muN.value = 0.15;
+    mucR.value = mucN.value = 0.02;
+  } else if (type === `multi`) {
+    prof.value = `trapezoidal`; st.value = `3`;
+    dmR.value = dmN.value = 44;
+    pR.value = pN.value = 8;
+    fR.value = fN.value = 25;
+    muR.value = muN.value = 0.12;
+    mucR.value = mucN.value = 0.02;
+  } else if (type === `ball`) {
+    prof.value = `ball`; st.value = `1`;
+    dmR.value = dmN.value = 32;
+    pR.value = pN.value = 10;
+    fR.value = fN.value = 12;
+    muR.value = muN.value = 0.015;
+    mucR.value = mucN.value = 0.01;
+  }
+  updatePowerScrew();
+}
+
+function getAlphaRad(profile) {
+  if (profile === `acme`) return 14.5 * Math.PI / 180;
+  if (profile === `trapezoidal`) return 15.0 * Math.PI / 180;
+  return 0;
+}
+
+function calcScrewEffAtLambda(lambdaRad, mu, alphaRad) {
+  const secA = 1 / Math.cos(alphaRad);
+  const tanL = Math.tan(lambdaRad);
+  if (tanL <= 0) return 0;
+  const denom = 1 - mu * tanL * secA;
+  if (denom <= 0.05) return 0;
+  const trRatio = (tanL + mu * secA) / denom;
+  return (tanL / trRatio) * 100;
+}
+
+function updatePowerScrew() {
+  const profEl = document.getElementById(`sc-profile`);
+  const stEl = document.getElementById(`sc-starts`);
+  const dmEl = document.getElementById(`sc-dm-num`);
+  const pEl = document.getElementById(`sc-p-num`);
+  const fEl = document.getElementById(`sc-f-num`);
+  const muEl = document.getElementById(`sc-mu-num`);
+  const mucEl = document.getElementById(`sc-muc-num`);
+  if (!profEl || !stEl || !dmEl || !pEl || !fEl || !muEl || !mucEl) return;
+
+  const profile = profEl.value;
+  const starts = Math.max(1, parseInt(stEl.value, 10) || 1);
+  const dm = Math.max(10, Math.min(120, parseFloat(dmEl.value) || 32));
+  const p = Math.max(1, Math.min(20, parseFloat(pEl.value) || 6));
+  const F_kN = Math.max(0.5, Math.min(100, parseFloat(fEl.value) || 15));
+  const mu = Math.max(0.005, Math.min(0.4, parseFloat(muEl.value) || 0.15));
+  const muc = Math.max(0.002, Math.min(0.3, parseFloat(mucEl.value) || 0.02));
+
+  const L = starts * p; // mm
+  const F_N = F_kN * 1000;
+  const alpha = getAlphaRad(profile);
+  const secA = 1 / Math.cos(alpha);
+  const cosA = Math.cos(alpha);
+  const dc = 1.25 * dm;
+
+  const piDm = Math.PI * dm;
+  const lambdaRad = Math.atan(L / piDm);
+  const lambdaDeg = lambdaRad * 180 / Math.PI;
+
+  const denomUp = Math.max(0.01, piDm - mu * L * secA);
+  const T_thread_up = ((F_N * dm) / 2) * ((L + Math.PI * mu * dm * secA) / denomUp) / 1000; // N·m
+  const T_collar = ((F_N * muc * dc) / 2) / 1000; // N·m
+  const T_up = T_thread_up + T_collar;
+
+  const T_thread_down = ((F_N * dm) / 2) * ((Math.PI * mu * dm * secA - L) / (piDm + mu * L * secA)) / 1000; // N·m
+  const T_down = T_thread_down + T_collar;
+
+  const eta = ((F_N * L / 1000) / (2 * Math.PI * T_up)) * 100;
+  const muCrit = (L / piDm) * cosA;
+  const isSelfLocking = mu >= muCrit;
+
+  const elTu = document.getElementById(`out-tu`);
+  const elTuSplit = document.getElementById(`out-tu-split`);
+  const elTd = document.getElementById(`out-td`);
+  const elLambda = document.getElementById(`out-lambda`);
+  const elEta = document.getElementById(`out-eta`);
+  const elLead = document.getElementById(`out-lead`);
+  const banner = document.getElementById(`sc-lock-banner`);
+  const lockText = document.getElementById(`sc-lock-text`);
+  const lockRatio = document.getElementById(`sc-lock-ratio`);
+
+  if (elTu) elTu.textContent = `${T_up.toFixed(1)} N·m`;
+  if (elTuSplit) elTuSplit.textContent = `Rosca: ${T_thread_up.toFixed(1)} · Collarín: ${T_collar.toFixed(1)} N·m`;
+  if (elTd) elTd.textContent = `${T_down.toFixed(1)} N·m`;
+  if (elLambda) elLambda.textContent = `Ángulo avance λ: ${lambdaDeg.toFixed(2)}°`;
+  if (elEta) elEta.textContent = `${eta.toFixed(1)} %`;
+  if (elLead) elLead.textContent = `Avance L = ${L.toFixed(1)} mm/rev`;
+
+  if (banner && lockText && lockRatio) {
+    banner.classList.remove(`is-ok`, `is-danger`);
+    if (isSelfLocking) {
+      banner.classList.add(`is-ok`);
+      lockText.innerHTML = `<strong>AUTOBLOQUEANTE:</strong> La rosca sostiene la carga en reposo sin energía externa.`;
+    } else {
+      banner.classList.add(`is-danger`);
+      lockText.innerHTML = `<strong>REVERSIBLE (NO AUTOBLOQUEANTE):</strong> La carga hará retroceder el husillo; requiere freno.`;
+    }
+    lockRatio.textContent = `μ = ${mu.toFixed(3)} ${isSelfLocking ? `≥` : `<`} ${muCrit.toFixed(3)}`;
+  }
+
+  drawScrewEffChart(lambdaDeg, mu, alpha, eta);
+  saveAppStateDebounced();
+}
+
+function drawScrewEffChart(curLambdaDeg, curMu, curAlpha, curTotalEta) {
+  const svg = document.getElementById(`svg-screw-eff`);
+  if (!svg) return;
+
+  const W = 540, H = 240;
+  const padL = 48, padR = 24, padT = 20, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const xMap = (deg) => padL + (deg / 30) * plotW;
+  const yMap = (pct) => padT + plotH - (Math.min(100, Math.max(0, pct)) / 100) * plotH;
+
+  let grid = ``;
+  for (let p = 0; p <= 100; p += 25) {
+    const y = yMap(p);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${p === 0 ? `var(--outline)` : `var(--outline-variant)`}" stroke-width="1"/>`;
+    grid += `<text x="${padL - 8}" y="${y + 4}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)" text-anchor="end">${p}%</text>`;
+  }
+  for (let d = 0; d <= 30; d += 5) {
+    const x = xMap(d);
+    grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="var(--outline-variant)" stroke-width="1"/>`;
+    grid += `<text x="${x}" y="${H - 12}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)" text-anchor="middle">${d}°</text>`;
+  }
+
+  function buildPath(muVal, alphaVal) {
+    let pts = [];
+    for (let deg = 0.5; deg <= 30; deg += 0.5) {
+      const eff = calcScrewEffAtLambda(deg * Math.PI / 180, muVal, alphaVal);
+      pts.push(`${xMap(deg).toFixed(1)},${yMap(eff).toFixed(1)}`);
+    }
+    return `M ${pts.join(` L `)}`;
+  }
+
+  const pathAcmeRef = buildPath(0.15, 14.5 * Math.PI / 180);
+  const pathBallRef = buildPath(0.02, 0);
+  const pathCurrent = buildPath(curMu, curAlpha);
+
+  const clampedLam = Math.min(30, Math.max(0.5, curLambdaDeg));
+  const curThreadEff = calcScrewEffAtLambda(clampedLam * Math.PI / 180, curMu, curAlpha);
+  const px = xMap(clampedLam);
+  const py = yMap(curThreadEff);
+  const pyTotal = yMap(curTotalEta);
+
+  svg.innerHTML = `
+    ${grid}
+    <path d="${pathAcmeRef}" fill="none" stroke="var(--data-context)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <path d="${pathBallRef}" fill="none" stroke="var(--data-3)" stroke-width="1.8"/>
+    <path d="${pathCurrent}" fill="none" stroke="var(--data-1)" stroke-width="2.5"/>
+    <line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="var(--data-1)" stroke-width="1" stroke-dasharray="2 2"/>
+    <circle cx="${px}" cy="${py}" r="4.5" fill="var(--background)" stroke="var(--data-1)" stroke-width="2"/>
+    <circle cx="${px}" cy="${pyTotal}" r="5" fill="var(--data-1)"/>
+    <text x="${Math.min(px + 8, W - 125)}" y="${Math.max(pyTotal - 8, 22)}" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--data-1)" font-weight="600">η total = ${curTotalEta.toFixed(1)}%</text>
+    <text x="${W - padR}" y="${H - 12}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)" text-anchor="end">λ</text>
+  `;
+}
+
+// ==========================================
+// LAB 2 & LAB 3: BOLTED JOINT & METHODS
+// ==========================================
+function syncJointGripSlider(v) {
+  const num = document.getElementById(`jt-grip-num`);
+  if (num) num.value = v;
+  updateBoltedJoint();
+}
+function syncJointGripNumber(v) {
+  const rng = document.getElementById(`jt-grip-range`);
+  if (rng) rng.value = v;
+  updateBoltedJoint();
+}
+function syncJointPctSlider(v) {
+  const num = document.getElementById(`jt-pct-num`);
+  if (num) num.value = v;
+  updateBoltedJoint();
+}
+function syncJointPctNumber(v) {
+  const rng = document.getElementById(`jt-pct-range`);
+  if (rng) rng.value = v;
+  updateBoltedJoint();
+}
+function syncJointPSlider(v) {
+  const num = document.getElementById(`jt-p-num`);
+  if (num) num.value = v;
+  updateBoltedJoint();
+}
+function syncJointPNumber(v) {
+  const rng = document.getElementById(`jt-p-range`);
+  if (rng) rng.value = v;
+  updateBoltedJoint();
+}
+
+function applyJointPreset(type) {
+  const size = document.getElementById(`jt-size`);
+  const grade = document.getElementById(`jt-grade`);
+  const ratio = document.getElementById(`jt-km-ratio`);
+  const gripR = document.getElementById(`jt-grip-range`);
+  const gripN = document.getElementById(`jt-grip-num`);
+  const pctR = document.getElementById(`jt-pct-range`);
+  const pctN = document.getElementById(`jt-pct-num`);
+  const pR = document.getElementById(`jt-p-range`);
+  const pN = document.getElementById(`jt-p-num`);
+  if (!size || !grade || !ratio || !gripR || !gripN || !pctR || !pctN || !pR || !pN) return;
+
+  if (type === `rigid`) {
+    size.value = `M12`; grade.value = `8.8`; ratio.value = `3.5`;
+    gripR.value = gripN.value = 40;
+    pctR.value = pctN.value = 75;
+    pR.value = pN.value = 20;
+  } else if (type === `alu`) {
+    size.value = `M12`; grade.value = `8.8`; ratio.value = `1.8`;
+    gripR.value = gripN.value = 45;
+    pctR.value = pctN.value = 75;
+    pR.value = pN.value = 22;
+  } else if (type === `gasket`) {
+    size.value = `M12`; grade.value = `8.8`; ratio.value = `0.25`;
+    gripR.value = gripN.value = 40;
+    pctR.value = pctN.value = 75;
+    pR.value = pN.value = 20;
+  } else if (type === `sep`) {
+    size.value = `M12`; grade.value = `8.8`; ratio.value = `3.5`;
+    gripR.value = gripN.value = 40;
+    pctR.value = pctN.value = 45;
+    pR.value = pN.value = 42;
+  }
+  updateBoltedJoint();
+}
+
+let lastJointSnapshot = null;
+
+function updateBoltedJoint() {
+  const sizeEl = document.getElementById(`jt-size`);
+  const gradeEl = document.getElementById(`jt-grade`);
+  const ratioEl = document.getElementById(`jt-km-ratio`);
+  const gripEl = document.getElementById(`jt-grip-num`);
+  const pctEl = document.getElementById(`jt-pct-num`);
+  const pEl = document.getElementById(`jt-p-num`);
+  const kEl = document.getElementById(`jt-k`);
+  if (!sizeEl || !gradeEl || !ratioEl || !gripEl || !pctEl || !pEl || !kEl) return;
+
+  const bolt = BOLT_CATALOG[sizeEl.value] || BOLT_CATALOG.M12;
+  const grade = GRADE_CATALOG[gradeEl.value] || GRADE_CATALOG['8.8'];
+  const kmRatio = parseFloat(ratioEl.value) || 3.5;
+  const L = Math.max(15, Math.min(150, parseFloat(gripEl.value) || 40));
+  const pct = Math.max(0, Math.min(95, parseFloat(pctEl.value) || 75));
+  const P = Math.max(0, Math.min(150, parseFloat(pEl.value) || 20));
+  const K = parseFloat(kEl.value) || 0.20;
+
+  const Eb = 207; // kN/mm^2
+  const Ab = Math.PI * bolt.d * bolt.d / 4;
+  const lt = 0.4 * L;
+  const ls = 0.6 * L;
+  const kb = (bolt.at * Ab * Eb) / (Ab * lt + bolt.at * ls); // kN/mm
+  const km = kmRatio * kb; // kN/mm
+  const C = kb / (kb + km);
+
+  const Fp = (grade.sp * bolt.at) / 1000; // kN
+  const Fi = (pct / 100) * Fp; // kN
+
+  const P_sep = (1 - C) > 0.001 ? Fi / (1 - C) : 9999;
+  const separated = P >= P_sep && P > 0;
+
+  let Fb = 0;
+  let Fm = 0;
+  let sigmaA = 0;
+
+  if (!separated) {
+    Fb = Fi + C * P;
+    Fm = Fi - (1 - C) * P;
+    sigmaA = (C * P * 1000) / (2 * bolt.at);
+  } else {
+    Fb = P;
+    Fm = 0;
+    sigmaA = (Math.max(0, P - Fi) * 1000) / (2 * bolt.at);
+  }
+
+  const sigmaA_nopreload = (P * 1000) / (2 * bolt.at);
+  const fatigueRed = sigmaA_nopreload > 0 ? (1 - sigmaA / sigmaA_nopreload) * 100 : 0;
+
+  const torque = K * bolt.d * Fi; // N·m
+  const nSep = P > 0 ? P_sep / P : 99;
+  const nProof = Fb > 0 ? Fp / Fb : 99;
+
+  const outFi = document.getElementById(`jt-out-fi`);
+  const outTorque = document.getElementById(`jt-out-torque`);
+  const outC = document.getElementById(`jt-out-c`);
+  const outStiff = document.getElementById(`jt-out-stiff`);
+  const outFb = document.getElementById(`jt-out-fb`);
+  const outFm = document.getElementById(`jt-out-fm`);
+  const outSig = document.getElementById(`jt-out-sigma-a`);
+  const outGain = document.getElementById(`jt-out-fatigue-gain`);
+  const strip = document.getElementById(`jt-status-strip`);
+  const stText = document.getElementById(`jt-status-text`);
+  const sfText = document.getElementById(`jt-safety-factors`);
+
+  if (outFi) outFi.textContent = `${Fi.toFixed(1)} / ${Fp.toFixed(1)} kN`;
+  if (outTorque) outTorque.textContent = `Par T = ${torque.toFixed(1)} N·m (K = ${K.toFixed(2)})`;
+  if (outC) outC.textContent = C.toFixed(3);
+  if (outStiff) outStiff.textContent = `kb: ${kb.toFixed(0)} · km: ${km.toFixed(0)} kN/mm`;
+  if (outFb) outFb.textContent = `Fb = ${Fb.toFixed(1)} kN`;
+  if (outFm) outFm.textContent = `Compresión Fm = ${Fm.toFixed(1)} kN`;
+  if (outSig) outSig.textContent = `${sigmaA.toFixed(1)} MPa`;
+  if (outGain) outGain.textContent = P > 0 ? `-${fatigueRed.toFixed(0)} % vs. sin precarga (${sigmaA_nopreload.toFixed(1)} MPa)` : `Aplica carga P > 0 kN`;
+
+  if (strip && stText && sfText) {
+    strip.classList.remove(`is-ok`, `is-warn`, `is-danger`);
+    if (separated) {
+      strip.classList.add(`is-danger`);
+      stText.innerHTML = `<strong>SEPARACIÓN DE JUNTA (F<sub>m</sub> = 0):</strong> El perno absorbe el 100 % de P y pierde protección a fatiga.`;
+    } else if (Fb > Fp) {
+      strip.classList.add(`is-danger`);
+      stText.innerHTML = `<strong>SOBRECARGA EN PERNO:</strong> F<sub>b</sub> supera la carga de prueba F<sub>p</sub> (${Fp.toFixed(1)} kN).`;
+    } else if (C > 0.5) {
+      strip.classList.add(`is-warn`);
+      stText.innerHTML = `<strong>JUNTA BLANDA (C &gt; 0.50):</strong> El perno soporta la mayor parte de la carga cíclica; considere junta rígida.`;
+    } else {
+      strip.classList.add(`is-ok`);
+      stText.innerHTML = `<strong>UNIÓN ÓPTIMA:</strong> Placas comprimidas (sin separación) y baja amplitud a fatiga.`;
+    }
+    sfText.textContent = `n_sep: ${P > 0 ? nSep.toFixed(2) : `∞`} · n_prueba: ${Fb > 0 ? nProof.toFixed(2) : `∞`}`;
+  }
+
+  lastJointSnapshot = { bolt, grade, L, kb, km, C, Fp, Fi, P, Fb, Fm, torque, K, separated, sigmaA };
+  drawJointTriangleSVG(lastJointSnapshot);
+  updateTighteningLab(lastJointSnapshot);
+  saveAppStateDebounced();
+}
+
+function drawJointTriangleSVG(s) {
+  const svg = document.getElementById(`svg-joint-diagram`);
+  if (!svg) return;
+
+  const W = 540, H = 265;
+  const padL = 56, padR = 30, padT = 22, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const maxF = Math.max(s.Fp * 1.15, s.Fb * 1.15, s.P * 1.15, 30);
+  const deltaB_i = s.Fi / s.kb;
+  const deltaM_i = s.Fi / s.km;
+  const deltaExt = s.separated ? (s.P / s.kb - deltaB_i) : (s.P / (s.kb + s.km));
+  const totalSpan = Math.max(deltaB_i + deltaM_i + Math.max(0, deltaExt) + 0.05, 0.25);
+
+  const xMap = (d) => padL + (d / totalSpan) * plotW;
+  const yMap = (f) => padT + plotH - (Math.min(maxF, Math.max(0, f)) / maxF) * plotH;
+
+  const x0 = xMap(0);
+  const xPre = xMap(deltaB_i);
+  const xEndM = xMap(deltaB_i + deltaM_i);
+  const xService = xMap(deltaB_i + Math.max(0, deltaExt));
+
+  const y0 = yMap(0);
+  const yFi = yMap(s.Fi);
+  const yFp = yMap(s.Fp);
+  const yFb = yMap(s.Fb);
+  const yFm = yMap(s.Fm);
+
+  // Proof load dashed line
+  let proofLine = `<line x1="${padL}" y1="${yFp}" x2="${W - padR}" y2="${yFp}" stroke="var(--error)" stroke-width="1" stroke-dasharray="4 3"/>
+                   <text x="${W - padR}" y="${yFp - 4}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--error)" text-anchor="end">Fp = ${s.Fp.toFixed(1)} kN</text>`;
+
+  // Bolt & member triangle lines
+  const boltLine = `<line x1="${x0}" y1="${y0}" x2="${xService}" y2="${yFb}" stroke="var(--data-1)" stroke-width="2.5"/>`;
+  const memberLine = `<line x1="${xPre}" y1="${yFi}" x2="${xEndM}" y2="${y0}" stroke="var(--data-3)" stroke-width="2.5"/>`;
+
+  // Preload line
+  const preloadGuide = `<line x1="${xPre}" y1="${yFi}" x2="${xPre}" y2="${y0}" stroke="var(--outline)" stroke-width="1" stroke-dasharray="3 2"/>
+                        <circle cx="${xPre}" cy="${yFi}" r="4" fill="var(--on-surface)"/>
+                        <text x="${xPre}" y="${Math.max(yFi - 8, 16)}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface)" text-anchor="middle">Fi=${s.Fi.toFixed(1)}</text>`;
+
+  // Service load vertical segment P = Pb + Pm
+  let serviceOverlay = ``;
+  if (s.P > 0) {
+    serviceOverlay = `
+      <line x1="${xService}" y1="${yFm}" x2="${xService}" y2="${yFb}" stroke="var(--data-2)" stroke-width="3"/>
+      <line x1="${xPre}" y1="${yFi}" x2="${xService}" y2="${yFi}" stroke="var(--outline)" stroke-width="1" stroke-dasharray="2 2"/>
+      <circle cx="${xService}" cy="${yFb}" r="4.5" fill="var(--data-1)"/>
+      <circle cx="${xService}" cy="${yFm}" r="4.5" fill="var(--data-3)"/>
+      <text x="${Math.min(xService + 8, W - 95)}" y="${(yFb + yFm) / 2 + 4}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--data-2)" font-weight="600">P=${s.P.toFixed(0)} kN</text>
+    `;
+  }
+
+  svg.innerHTML = `
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${y0}" stroke="var(--outline)" stroke-width="1"/>
+    <line x1="${padL}" y1="${y0}" x2="${W - padR}" y2="${y0}" stroke="var(--on-surface)" stroke-width="1.2"/>
+    ${proofLine}
+    ${boltLine}
+    ${memberLine}
+    ${preloadGuide}
+    ${serviceOverlay}
+    <text x="${padL - 8}" y="${y0 + 4}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)" text-anchor="end">0</text>
+    <text x="${padL - 8}" y="${padT + 8}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)" text-anchor="end">F (kN)</text>
+    <text x="${xPre}" y="${H - 12}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)" text-anchor="middle">δb = ${deltaB_i.toFixed(3)} mm</text>
+    <text x="${W - padR}" y="${H - 12}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)" text-anchor="end">Deformación δ (mm)</text>
+  `;
+}
+
+// LAB 3: TIGHTENING METHODS
+function syncLab3FromLab2() {
+  if (lastJointSnapshot) {
+    updateTighteningLab(lastJointSnapshot);
+    const msg = document.getElementById(`action-feedback`);
+    if (msg) msg.textContent = `Métodos de ajuste actualizados para ${lastJointSnapshot.bolt.d} mm con Fi = ${lastJointSnapshot.Fi.toFixed(1)} kN.`;
+  }
+}
+
+function updateTighteningLab(s) {
+  if (!s) return;
+  const elTorque = document.getElementById(`m-torque-val`);
+  const elTorqueBand = document.getElementById(`m-torque-band`);
+  const elAngle = document.getElementById(`m-angle-val`);
+  const elTurn = document.getElementById(`m-angle-turn`);
+  const elElong = document.getElementById(`m-elong-val`);
+  const elElongUm = document.getElementById(`m-elong-um`);
+  const elHyd = document.getElementById(`m-hyd-val`);
+  const elHydNote = document.getElementById(`m-hyd-note`);
+
+  const fiMinDry = s.Fi * 0.70;
+  const fiMaxDry = s.Fi * 1.30;
+  if (elTorque) elTorque.textContent = `${s.torque.toFixed(1)} N·m`;
+  if (elTorqueBand) elTorqueBand.textContent = `Rango real ±30 %: ${fiMinDry.toFixed(1)}–${fiMaxDry.toFixed(1)} kN`;
+
+  const deltaBolt = s.kb > 0 ? s.Fi / s.kb : 0; // mm
+  const deltaMember = s.km > 0 ? s.Fi / s.km : 0; // mm
+  const deltaTotal = deltaBolt + deltaMember;
+  const turns = deltaTotal / s.bolt.p;
+  const deg = turns * 360;
+
+  if (elAngle) elAngle.textContent = `${deg.toFixed(0)}°`;
+  if (elTurn) elTurn.textContent = `${turns.toFixed(2)} vueltas (paso ${s.bolt.p} mm) tras contacto firme`;
+
+  if (elElong) elElong.textContent = `${deltaBolt.toFixed(3)} mm`;
+  if (elElongUm) elElongUm.textContent = `ΔL = ${(deltaBolt * 1000).toFixed(0)} µm en perno M${s.bolt.d} (L = ${s.L} mm)`;
+
+  // Hydraulic nut pressure (MPa * 10 = bar)
+  const pBar = (s.Fi * 1000 / s.bolt.apiston) * 10;
+  if (elHyd) elHyd.textContent = `${pBar.toFixed(0)} bar`;
+  if (elHydNote) elHydNote.textContent = `Pistón anular ~${s.bolt.apiston} mm² · τ = 0 MPa`;
+}
+
+// ==========================================
+// LAB 4: WELD & ECCENTRIC RIVET
+// ==========================================
+function switchFixedLab(mode) {
+  currentFixedMode = mode;
+  const tW = document.getElementById(`fix-tab-weld`);
+  const tR = document.getElementById(`fix-tab-rivet`);
+  const pW = document.getElementById(`fix-panel-weld`);
+  const pR = document.getElementById(`fix-panel-rivet`);
+  if (tW) tW.classList.toggle(`is-active`, mode === `weld`);
+  if (tR) tR.classList.toggle(`is-active`, mode === `rivet`);
+  if (pW) pW.style.display = mode === `weld` ? `grid` : `none`;
+  if (pR) pR.style.display = mode === `rivet` ? `grid` : `none`;
+}
+
+function syncWeldHSlider(v) { const n = document.getElementById(`wd-h-num`); if (n) n.value = v; updateWeld(); }
+function syncWeldHNumber(v) { const r = document.getElementById(`wd-h-range`); if (r) r.value = v; updateWeld(); }
+function syncWeldLSlider(v) { const n = document.getElementById(`wd-l-num`); if (n) n.value = v; updateWeld(); }
+function syncWeldLNumber(v) { const r = document.getElementById(`wd-l-range`); if (r) r.value = v; updateWeld(); }
+function syncWeldFSlider(v) { const n = document.getElementById(`wd-f-num`); if (n) n.value = v; updateWeld(); }
+function syncWeldFNumber(v) { const r = document.getElementById(`wd-f-range`); if (r) r.value = v; updateWeld(); }
+
+function updateWeld() {
+  const elEl = document.getElementById(`wd-elec`);
+  const hEl = document.getElementById(`wd-h-num`);
+  const lEl = document.getElementById(`wd-l-num`);
+  const fEl = document.getElementById(`wd-f-num`);
+  if (!elEl || !hEl || !lEl || !fEl) return;
+
+  const elec = WELD_ELECTRODES[elEl.value] || WELD_ELECTRODES.E70;
+  const h = Math.max(2, Math.min(25, parseFloat(hEl.value) || 8));
+  const L = Math.max(20, Math.min(600, parseFloat(lEl.value) || 160));
+  const F = Math.max(1, Math.min(500, parseFloat(fEl.value) || 95));
+
+  const t = 0.7071 * h;
+  const Aw = t * L; // mm^2
+  const tau = (F * 1000) / Aw; // MPa
+  const util = (tau / elec.perm) * 100;
+  const ok = tau <= elec.perm;
+
+  const oTau = document.getElementById(`wd-out-tau`);
+  const oPerm = document.getElementById(`wd-out-perm`);
+  const oTh = document.getElementById(`wd-out-throat`);
+  const oArea = document.getElementById(`wd-out-area`);
+  const oRatio = document.getElementById(`wd-out-ratio`);
+  const st = document.getElementById(`wd-status`);
+  const stTxt = document.getElementById(`wd-status-text`);
+  const stBdg = document.getElementById(`wd-status-badge`);
+
+  if (oTau) oTau.textContent = `${tau.toFixed(1)} MPa`;
+  if (oPerm) oPerm.textContent = `Admisible ${elec.name}: ${elec.perm} MPa`;
+  if (oTh) oTh.textContent = `${t.toFixed(2)} mm`;
+  if (oArea) oArea.textContent = `Área Aw = ${Aw.toFixed(0)} mm²`;
+  if (oRatio) oRatio.textContent = `${util.toFixed(0)} %`;
+
+  if (st && stTxt && stBdg) {
+    st.classList.remove(`is-ok`, `is-danger`);
+    st.classList.add(ok ? `is-ok` : `is-danger`);
+    stTxt.innerHTML = ok
+      ? `<strong>CUMPLE NORMA:</strong> El esfuerzo cortante en garganta está por debajo de τ<sub>perm</sub>.`
+      : `<strong>EXCEDE LÍMITE:</strong> Incremente el cateto h, la longitud L o cambie a un electrodo superior.`;
+    stBdg.textContent = ok ? `APROBADO` : `SOBRECARGA`;
+  }
+
+  drawWeldSVG(h, t, ok);
+  saveAppStateDebounced();
+}
+
+function drawWeldSVG(h, t, ok) {
+  const svg = document.getElementById(`svg-weld-section`);
+  if (!svg) return;
+  const col = ok ? `var(--primary)` : `var(--error)`;
+  svg.innerHTML = `
+    <!-- Placa vertical y horizontal -->
+    <rect x="65" y="20" width="32" height="105" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.6"/>
+    <rect x="65" y="125" width="220" height="30" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.6"/>
+    <!-- Cordón triangular -->
+    <polygon points="97,125 97,50 172,125" fill="var(--primary-container)" stroke="${col}" stroke-width="2.2"/>
+    <!-- Línea de garganta -->
+    <line x1="97" y1="125" x2="134.5" y2="87.5" stroke="${col}" stroke-width="2" stroke-dasharray="4 2"/>
+    <circle cx="134.5" cy="87.5" r="3.5" fill="${col}"/>
+    <text x="200" y="65" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)" font-weight="600">Cateto h = ${h.toFixed(0)} mm</text>
+    <text x="200" y="85" font-family="IBM Plex Mono, monospace" font-size="11" fill="${col}" font-weight="600">Garganta t = 0.707h = ${t.toFixed(2)} mm</text>
+    <text x="200" y="105" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="var(--on-surface-variant)">Plano crítico de corte a 45°</text>
+  `;
+}
+
+// Rivet sync
+function syncRivetDSlider(v) { const n = document.getElementById(`rv-d-num`); if (n) n.value = v; updateRivetGroup(); }
+function syncRivetDNumber(v) { const r = document.getElementById(`rv-d-range`); if (r) r.value = v; updateRivetGroup(); }
+function syncRivetSxSlider(v) { const n = document.getElementById(`rv-sx-num`); if (n) n.value = v; updateRivetGroup(); }
+function syncRivetSxNumber(v) { const r = document.getElementById(`rv-sx-range`); if (r) r.value = v; updateRivetGroup(); }
+function syncRivetESlider(v) { const n = document.getElementById(`rv-e-num`); if (n) n.value = v; updateRivetGroup(); }
+function syncRivetENumber(v) { const r = document.getElementById(`rv-e-range`); if (r) r.value = v; updateRivetGroup(); }
+function syncRivetPSlider(v) { const n = document.getElementById(`rv-p-num`); if (n) n.value = v; updateRivetGroup(); }
+function syncRivetPNumber(v) { const r = document.getElementById(`rv-p-range`); if (r) r.value = v; updateRivetGroup(); }
+
+function updateRivetGroup() {
+  const patEl = document.getElementById(`rv-pattern`);
+  const dEl = document.getElementById(`rv-d-num`);
+  const sxEl = document.getElementById(`rv-sx-num`);
+  const eEl = document.getElementById(`rv-e-num`);
+  const pEl = document.getElementById(`rv-p-num`);
+  if (!patEl || !dEl || !sxEl || !eEl || !pEl) return;
+
+  const pat = patEl.value;
+  const d = Math.max(8, Math.min(40, parseFloat(dEl.value) || 16));
+  const s = Math.max(30, Math.min(180, parseFloat(sxEl.value) || 80));
+  const e = Math.max(0, Math.min(450, parseFloat(eEl.value) || 200));
+  const P = Math.max(1, Math.min(200, parseFloat(pEl.value) || 25));
+
+  let cols = 2, rows = 2;
+  if (pat === `2x3`) { cols = 2; rows = 3; }
+  else if (pat === `3x2`) { cols = 3; rows = 2; }
+
+  const pts = [];
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      const x = (c - (cols - 1) / 2) * s;
+      const y = ((rows - 1) / 2 - r) * s; // +y up
+      pts.push({ x, y });
+    }
+  }
+
+  const N = pts.length;
+  let sumR2 = 0;
+  for (let i = 0; i < N; i++) {
+    sumR2 += pts[i].x * pts[i].x + pts[i].y * pts[i].y;
+  }
+
+  const M = P * e; // kN·mm (clockwise)
+  const Fy_prime = -P / N; // downward
+
+  let maxR = 0;
+  let critIdx = 0;
+  const forces = [];
+
+  for (let i = 0; i < N; i++) {
+    const pt = pts[i];
+    const Fx_sec = sumR2 > 0 ? (M * pt.y) / sumR2 : 0;
+    const Fy_sec = sumR2 > 0 ? (-M * pt.x) / sumR2 : 0;
+    const Rx = Fx_sec;
+    const Ry = Fy_prime + Fy_sec;
+    const R = Math.sqrt(Rx * Rx + Ry * Ry);
+    const Fsec = Math.sqrt(Fx_sec * Fx_sec + Fy_sec * Fy_sec);
+    forces.push({ pt, Fx_sec, Fy_sec, Fy_prime, Rx, Ry, R, Fsec });
+    if (R > maxR) {
+      maxR = R;
+      critIdx = i;
+    }
+  }
+
+  const As = Math.PI * d * d / 4;
+  const tauMax = (maxR * 1000) / As;
+  const crit = forces[critIdx];
+
+  const oRmax = document.getElementById(`rv-out-rmax`);
+  const oComp = document.getElementById(`rv-out-comp`);
+  const oTau = document.getElementById(`rv-out-tau`);
+  const oMom = document.getElementById(`rv-out-moment`);
+
+  if (oRmax) oRmax.textContent = `${maxR.toFixed(1)} kN`;
+  if (oComp) oComp.textContent = `F' = ${Math.abs(Fy_prime).toFixed(1)} kN · F'' = ${crit.Fsec.toFixed(1)} kN`;
+  if (oTau) oTau.textContent = `${tauMax.toFixed(1)} MPa`;
+  if (oMom) oMom.textContent = `M = ${(M / 1000).toFixed(2)} kN·m (N = ${N})`;
+
+  drawRivetSVG(forces, critIdx, P, e, s);
+  saveAppStateDebounced();
+}
+
+function drawRivetSVG(forces, critIdx, P, e, s) {
+  const svg = document.getElementById(`svg-rivet-group`);
+  if (!svg) return;
+
+  const cx = 195, cy = 130;
+  const scale = 0.65;
+  const maxForce = Math.max(forces[critIdx].R, P / forces.length, 5);
+  const vScale = 44 / maxForce;
+
+  const loadX = Math.min(500, cx + e * scale);
+  let markup = `
+    <!-- Placa soporte -->
+    <rect x="65" y="32" width="${Math.max(220, loadX - 45)}" height="196" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.2"/>
+    <!-- Centroide -->
+    <line x1="${cx - 10}" y1="${cy}" x2="${cx + 10}" y2="${cy}" stroke="var(--on-surface-variant)" stroke-width="1"/>
+    <line x1="${cx}" y1="${cy - 10}" x2="${cx}" y2="${cy + 10}" stroke="var(--on-surface-variant)" stroke-width="1"/>
+    <text x="${cx}" y="${cy + 20}" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--on-surface-variant)" text-anchor="middle">Centroide</text>
+    <!-- Brazo e y Carga P -->
+    <line x1="${cx}" y1="${cy}" x2="${loadX}" y2="${cy}" stroke="var(--on-surface-variant)" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="${(cx + loadX) / 2}" y="${cy - 6}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)" text-anchor="middle">e=${e} mm</text>
+    <line x1="${loadX}" y1="${cy}" x2="${loadX}" y2="${cy + 54}" stroke="var(--on-surface)" stroke-width="2.5"/>
+    <polygon points="${loadX - 5},${cy + 48} ${loadX + 5},${cy + 48} ${loadX},${cy + 58}" fill="var(--on-surface)"/>
+    <text x="${loadX}" y="${cy + 74}" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)" text-anchor="middle" font-weight="600">P=${P} kN</text>
+  `;
+
+  for (let i = 0; i < forces.length; i++) {
+    const f = forces[i];
+    const rx = cx + f.pt.x * scale;
+    const ry = cy - f.pt.y * scale; // SVG y down
+    const isCrit = i === critIdx;
+
+    // Vectors (screen coords: +y down so negate math y)
+    const fpEndY = ry - f.Fy_prime * vScale;
+    const fsEndX = rx + f.Fx_sec * vScale;
+    const fsEndY = ry - f.Fy_sec * vScale;
+    const rEndX = rx + f.Rx * vScale;
+    const rEndY = ry - f.Ry * vScale;
+
+    markup += `
+      <circle cx="${rx}" cy="${ry}" r="8" fill="${isCrit ? `var(--primary-container)` : `var(--background)`}" stroke="${isCrit ? `var(--primary)` : `var(--on-surface)`}" stroke-width="${isCrit ? 2.2 : 1.5}"/>
+      <line x1="${rx}" y1="${ry}" x2="${rx}" y2="${fpEndY}" stroke="var(--data-context)" stroke-width="1.5"/>
+      <line x1="${rx}" y1="${ry}" x2="${fsEndX}" y2="${fsEndY}" stroke="var(--data-2)" stroke-width="1.5"/>
+      <line x1="${rx}" y1="${ry}" x2="${rEndX}" y2="${rEndY}" stroke="${isCrit ? `var(--data-1)` : `var(--on-surface-variant)`}" stroke-width="${isCrit ? 2.4 : 1.2}"/>
+    `;
+    if (isCrit) {
+      markup += `<text x="${rEndX + 8}" y="${rEndY + 4}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--data-1)" font-weight="600">Rmax</text>`;
+    }
+  }
+
+  svg.innerHTML = markup;
+}
+
+// ==========================================
+// QUIZ & CHECKLIST & STATE PERSISTENCE
+// ==========================================
+const QUIZ_EXPLANATIONS = {
+  1: `Correcto: el contacto de rodadura reduce la fricción a μ ≈ 0.005–0.02 y eleva el rendimiento cerca del 90 %, por lo que la carga puede hacer girar al husillo en sentido inverso si no hay freno.`,
+  2: `Correcto: en C = kb / (kb + km), una junta muy blanda reduce km respecto a kb, haciendo que C → 1 y transfiriendo casi toda la carga pulsante al perno.`,
+  3: `Correcto: la tuerca o tensionador hidráulico estira el vástago axialmente antes de asentar la tuerca, eliminando el esfuerzo cortante torsional parásito durante el apriete.`,
+  4: `Correcto: en un cordón a 45° la sección crítica de corte es la garganta teórica t = 0.707 · h, dando Aw = 0.707 · h · L.`
+};
+
+function answerQuiz(qNum, optIdx, isCorrect, btn) {
+  const card = btn ? btn.closest(`.quiz-card`) : null;
+  if (card) {
+    const opts = card.querySelectorAll(`.quiz-opt`);
+    for (let i = 0; i < opts.length; i++) {
+      opts[i].classList.remove(`is-correct`, `is-wrong`);
+    }
+    btn.classList.add(isCorrect ? `is-correct` : `is-wrong`);
+  }
+  const fb = document.getElementById(`qf-` + qNum);
+  if (fb) {
+    fb.classList.add(`is-visible`);
+    fb.textContent = isCorrect
+      ? QUIZ_EXPLANATIONS[qNum]
+      : `Revisa ese concepto: ${QUIZ_EXPLANATIONS[qNum]}`;
+  }
+  quizAnswers[`q` + qNum] = { optIdx, isCorrect };
+  saveAppStateDebounced();
+}
+
+function toggleChecklist() {
+  let count = 0;
+  for (let i = 1; i <= 5; i++) {
+    const cb = document.getElementById(`chk-` + i);
+    if (cb && cb.checked) count++;
+  }
+  const badge = document.getElementById(`progress-badge`);
+  if (badge) badge.textContent = `${count} / 5 completados`;
+  saveAppStateDebounced();
+}
+
+function exportSummaryReport() {
+  const tu = document.getElementById(`out-tu`) ? document.getElementById(`out-tu`).textContent : `—`;
+  const eta = document.getElementById(`out-eta`) ? document.getElementById(`out-eta`).textContent : `—`;
+  const fi = document.getElementById(`jt-out-fi`) ? document.getElementById(`jt-out-fi`).textContent : `—`;
+  const cVal = document.getElementById(`jt-out-c`) ? document.getElementById(`jt-out-c`).textContent : `—`;
+  const sigA = document.getElementById(`jt-out-sigma-a`) ? document.getElementById(`jt-out-sigma-a`).textContent : `—`;
+  const tauW = document.getElementById(`wd-out-tau`) ? document.getElementById(`wd-out-tau`).textContent : `—`;
+  const rMax = document.getElementById(`rv-out-rmax`) ? document.getElementById(`rv-out-rmax`).textContent : `—`;
+
+  const txt = [
+    `MEMORIA DE CÁLCULO — UNIDAD II: UNIONES FIJAS Y DESMONTABLES`,
+    `=============================================================`,
+    `1. TORNILLO DE POTENCIA: Par elevación Tu = ${tu} | Rendimiento η = ${eta}`,
+    `2. UNIÓN EMPERNADA: Precarga/Prueba = ${fi} | Constante C = ${cVal} | Esfuerzo fatiga σa = ${sigA}`,
+    `3. SOLDADURA EN FILETE: Esfuerzo cortante garganta τ = ${tauW}`,
+    `4. ROBLONADO EXCÉNTRICO: Resultante crítica Rmax = ${rMax}`,
+    `=============================================================`
+  ].join(`\n`);
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+    window.notebookAppApi.triggerFileDownload({
+      content: txt,
+      contentType: `text/plain`,
+      encoding: `UTF-8`,
+      filename: `memoria_unidad2_uniones.txt`
+    });
+  } else {
+    const blob = new Blob([txt], { type: `text/plain;charset=utf-8` });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement(`a`);
+    a.href = url;
+    a.download = `memoria_unidad2_uniones.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  const msg = document.getElementById(`action-feedback`);
+  if (msg) msg.textContent = `Memoria de cálculo exportada (memoria_unidad2_uniones.txt).`;
+}
+
+function resetAllState(btn) {
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `Confirmar restablecimiento`;
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `Restablecer parámetros`;
+
+  applyScrewPreset(`acme`);
+  applyJointPreset(`rigid`);
+  for (let i = 1; i <= 5; i++) {
+    const cb = document.getElementById(`chk-` + i);
+    if (cb) cb.checked = false;
+  }
+  quizAnswers = {};
+  const fbAll = document.querySelectorAll(`.quiz-feedback`);
+  for (let i = 0; i < fbAll.length; i++) fbAll[i].classList.remove(`is-visible`);
+  const optAll = document.querySelectorAll(`.quiz-opt`);
+  for (let i = 0; i < optAll.length; i++) optAll[i].classList.remove(`is-correct`, `is-wrong`);
+
+  toggleChecklist();
+  const msg = document.getElementById(`action-feedback`);
+  if (msg) msg.textContent = `Parámetros restablecidos a valores iniciales de referencia.`;
+}
+
+let saveTimer = null;
+function saveAppStateDebounced() {
+  if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async function () {
+    const checks = [];
+    for (let i = 1; i <= 5; i++) {
+      const cb = document.getElementById(`chk-` + i);
+      checks.push(cb ? cb.checked : false);
+    }
+    const payload = {
+      screw: {
+        profile: document.getElementById(`sc-profile`) ? document.getElementById(`sc-profile`).value : `acme`,
+        starts: document.getElementById(`sc-starts`) ? document.getElementById(`sc-starts`).value : `1`,
+        dm: document.getElementById(`sc-dm-num`) ? document.getElementById(`sc-dm-num`).value : 32,
+        p: document.getElementById(`sc-p-num`) ? document.getElementById(`sc-p-num`).value : 6,
+        f: document.getElementById(`sc-f-num`) ? document.getElementById(`sc-f-num`).value : 15,
+        mu: document.getElementById(`sc-mu-num`) ? document.getElementById(`sc-mu-num`).value : 0.15,
+        muc: document.getElementById(`sc-muc-num`) ? document.getElementById(`sc-muc-num`).value : 0.02
+      },
+      joint: {
+        size: document.getElementById(`jt-size`) ? document.getElementById(`jt-size`).value : `M12`,
+        grade: document.getElementById(`jt-grade`) ? document.getElementById(`jt-grade`).value : `8.8`,
+        ratio: document.getElementById(`jt-km-ratio`) ? document.getElementById(`jt-km-ratio`).value : `3.5`,
+        grip: document.getElementById(`jt-grip-num`) ? document.getElementById(`jt-grip-num`).value : 40,
+        pct: document.getElementById(`jt-pct-num`) ? document.getElementById(`jt-pct-num`).value : 75,
+        p: document.getElementById(`jt-p-num`) ? document.getElementById(`jt-p-num`).value : 20,
+        k: document.getElementById(`jt-k`) ? document.getElementById(`jt-k`).value : `0.20`
+      },
+      checks: checks,
+      quizAnswers: quizAnswers
+    };
+    try {
+      await window.notebookAppApi.setAppState(payload);
+    } catch (err) {
+      // Ignore persistence errors silently
+    }
+  }, 250);
+}
+
+function restoreFromState(st) {
+  if (!st) return;
+  if (st.screw) {
+    const map = [
+      [`sc-profile`, st.screw.profile],
+      [`sc-starts`, st.screw.starts],
+      [`sc-dm-range`, st.screw.dm], [`sc-dm-num`, st.screw.dm],
+      [`sc-p-range`, st.screw.p], [`sc-p-num`, st.screw.p],
+      [`sc-f-range`, st.screw.f], [`sc-f-num`, st.screw.f],
+      [`sc-mu-range`, st.screw.mu], [`sc-mu-num`, st.screw.mu],
+      [`sc-muc-range`, st.screw.muc], [`sc-muc-num`, st.screw.muc]
+    ];
+    for (let i = 0; i < map.length; i++) {
+      const el = document.getElementById(map[i][0]);
+      if (el && map[i][1] !== undefined) el.value = map[i][1];
+    }
+  }
+  if (st.joint) {
+    const map = [
+      [`jt-size`, st.joint.size],
+      [`jt-grade`, st.joint.grade],
+      [`jt-km-ratio`, st.joint.ratio],
+      [`jt-grip-range`, st.joint.grip], [`jt-grip-num`, st.joint.grip],
+      [`jt-pct-range`, st.joint.pct], [`jt-pct-num`, st.joint.pct],
+      [`jt-p-range`, st.joint.p], [`jt-p-num`, st.joint.p],
+      [`jt-k`, st.joint.k]
+    ];
+    for (let i = 0; i < map.length; i++) {
+      const el = document.getElementById(map[i][0]);
+      if (el && map[i][1] !== undefined) el.value = map[i][1];
+    }
+  }
+  if (Array.isArray(st.checks)) {
+    for (let i = 0; i < st.checks.length; i++) {
+      const cb = document.getElementById(`chk-` + (i + 1));
+      if (cb) cb.checked = !!st.checks[i];
+    }
+  }
+  if (st.quizAnswers) {
+    quizAnswers = st.quizAnswers;
+    const cards = document.querySelectorAll(`.quiz-card`);
+    for (let q = 1; q <= 4; q++) {
+      const savedQ = quizAnswers[`q` + q];
+      const card = cards[q - 1];
+      if (savedQ && card) {
+        const opts = card.querySelectorAll(`.quiz-opt`);
+        const targetBtn = opts[savedQ.optIdx];
+        if (targetBtn) {
+          targetBtn.classList.add(savedQ.isCorrect ? `is-correct` : `is-wrong`);
+        }
+        const fb = document.getElementById(`qf-` + q);
+        if (fb) {
+          fb.classList.add(`is-visible`);
+          fb.textContent = savedQ.isCorrect
+            ? QUIZ_EXPLANATIONS[q]
+            : `Revisa ese concepto: ${QUIZ_EXPLANATIONS[q]}`;
+        }
+      }
+    }
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, async function () {
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+    try {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved) restoreFromState(saved);
+    } catch (err) {
+      // Proceed with default values
+    }
+  }
+
+  renderStandardsTable();
+  updatePowerScrew();
+  updateBoltedJoint();
+  updateWeld();
+  updateRivetGroup();
+  toggleChecklist();
+
+  if (typeof renderMathInElement === `function`) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: `$$`, right: `$$`, display: true },
+        { left: `$`, right: `$`, display: false }
+      ],
+      throwOnError: false
+    });
+  }
+
+  if (window.lucide && typeof window.lucide.createIcons === `function`) {
+    window.lucide.createIcons();
+  }
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+});
+</script>
+
+</body>
+</html>
