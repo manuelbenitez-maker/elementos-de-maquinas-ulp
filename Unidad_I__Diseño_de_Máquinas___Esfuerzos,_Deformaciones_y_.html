@@ -1,0 +1,3058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Unidad I: Diseño de Máquinas — Esfuerzos, Deformaciones y Teorías de Falla</title>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Figure style) */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+      --surface-tint-1: color-mix(in srgb, var(--data-1) 8%, var(--background));
+      --surface-tint-2: color-mix(in srgb, var(--data-2) 8%, var(--background));
+      --surface-tint-pos: color-mix(in srgb, var(--data-3) 9%, var(--background));
+      --surface-tint-err: color-mix(in srgb, var(--error) 8%, var(--background));
+
+      /* Shared semantic & focus tokens */
+      --positive: #146c53;
+      --warning: #9a5b00;
+      --focus: var(--primary);
+
+      /* Narrative type scale */
+      --display-size: clamp(2.35rem, 1.4rem + 3.6vw, 4.1rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.18rem, 1.05rem + 0.5vw, 1.42rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Ring & borders */
+      --focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--focus);
+      --border-input: 1px solid var(--outline);
+      --border-ink-2: 2px solid var(--on-surface);
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-sm);
+      display: block;
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      margin: 0 0 var(--space-md);
+      max-width: 22ch;
+      color: var(--on-surface);
+    }
+
+    .deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.35rem);
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      margin: 0 0 var(--space-lg);
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-md);
+      max-width: 32ch;
+      color: var(--on-surface);
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 65ch;
+    }
+
+    .prose p {
+      margin: 0 0 var(--space-md);
+    }
+
+    .prose ul, .prose ol {
+      margin: 0 0 var(--space-md);
+      padding-left: var(--space-lg);
+    }
+
+    .prose li {
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Color-keyed text highlights matching plotted series */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 var(--space-xs);
+    }
+
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 var(--space-xs);
+    }
+
+    /* Masthead & Navigation */
+    .masthead {
+      padding-bottom: var(--space-xl);
+      border-bottom: var(--border-ink-2);
+    }
+
+    .capacity-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .figure-value {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+      color: var(--on-surface);
+      display: block;
+      line-height: 1.15;
+    }
+
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      display: block;
+      margin-top: var(--space-xs);
+    }
+
+    .stat-delta-2 {
+      color: var(--secondary);
+    }
+
+    .stat-delta-pos {
+      color: var(--positive);
+    }
+
+    .stat-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: block;
+      margin-top: var(--space-xs);
+    }
+
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+    }
+
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    .toc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .toc-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .toc-link:hover {
+      background: var(--primary-container);
+      color: var(--on-surface);
+    }
+
+    /* Sections */
+    .story-section {
+      padding-top: var(--space-2xl);
+      border-top: var(--hairline);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .story-section:first-of-type {
+      border-top: none;
+      padding-top: var(--space-lg);
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .section-grid-wide {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    /* Equation & Formula Blocks */
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+
+    .eq-card {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+    }
+
+    .eq-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+
+    .eq-math {
+      font-family: var(--font-label);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      display: block;
+      margin: var(--space-xs) 0;
+    }
+
+    .eq-desc {
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Newsroom Figure / Chart Container */
+    .figure-block {
+      border-top: var(--border-ink-2);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .chart-sub, .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .figure-panel {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-xs);
+    }
+
+    .dual-input {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 86px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 44px;
+      margin: 0;
+    }
+
+    input[type="number"], select {
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      background: var(--background);
+      border: var(--border-input);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      width: 100%;
+    }
+
+    select {
+      padding-right: var(--space-lg);
+      cursor: pointer;
+    }
+
+    input[type="number"]:focus-visible, select:focus-visible {
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+      outline: none;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .btn {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      border: var(--border-input);
+      background: var(--background);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    .btn-primary, .btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover, .btn[aria-pressed="true"]:hover {
+      background: color-mix(in srgb, var(--primary) 85%, var(--on-surface-variant));
+    }
+
+    /* SVG Plot styling */
+    .svg-wrap {
+      width: 100%;
+      background: var(--background);
+      border-bottom: var(--ink-rule);
+      padding: var(--space-sm) 0;
+    }
+
+    .svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .gridline { stroke: var(--outline-variant); stroke-width: 1; stroke-dasharray: var(--grid-dash); }
+    .baseline { stroke: var(--on-surface); stroke-width: 1.2; }
+    .axis-tick { font-family: var(--font-label); font-size: 12px; fill: var(--on-surface-variant); }
+    .series-context { stroke: var(--data-context); stroke-width: var(--context-stroke); fill: none; }
+    .series-compare { stroke: var(--data-2); stroke-width: var(--compare-stroke); fill: none; stroke-linejoin: round; }
+    .series-story { stroke: var(--data-1); stroke-width: var(--story-stroke); fill: none; stroke-linejoin: round; }
+    .series-pos { stroke: var(--data-3); stroke-width: var(--compare-stroke); fill: none; stroke-linejoin: round; }
+    .series-story-end { fill: var(--data-1); }
+    .series-compare-end { fill: var(--data-2); }
+    .label-story { fill: var(--tertiary); font-family: var(--font-label); font-size: 12px; font-weight: 500; }
+    .label-compare { fill: var(--secondary); font-family: var(--font-label); font-size: 12px; font-weight: 500; }
+    .label-ink { fill: var(--on-surface); font-family: var(--font-label); font-size: 12px; font-weight: 500; }
+    .label-muted { fill: var(--on-surface-variant); font-family: var(--font-label); font-size: 12px; }
+    .leader-line { stroke: var(--on-surface); stroke-width: 1; fill: none; }
+
+    /* Stat readouts row inside figures */
+    .readout-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-md);
+      padding-top: var(--space-xs);
+    }
+
+    .status-banner {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--on-surface);
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .status-banner.is-safe {
+      border-left-color: var(--positive);
+      background: var(--surface-tint-pos);
+      color: var(--positive);
+    }
+
+    .status-banner.is-warn {
+      border-left-color: var(--tertiary);
+      background: var(--surface-tint-1);
+      color: var(--tertiary);
+    }
+
+    .status-banner.is-fail {
+      border-left-color: var(--error);
+      background: var(--surface-tint-err);
+      color: var(--error);
+    }
+
+    /* Tables */
+    .data-table-wrap {
+      overflow-x: auto;
+      margin: var(--space-sm) 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--border-ink-2);
+    }
+
+    td {
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Dual SVG container */
+    .dual-charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Progressive disclosure */
+    details.method-note {
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) 0;
+      margin: var(--space-sm) 0;
+      max-width: 65ch;
+    }
+
+    details.method-note summary {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    details.method-note .details-body {
+      padding-top: var(--space-sm);
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Quiz / Self-check */
+    .quiz-list {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .quiz-item {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .quiz-q {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.08rem;
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .quiz-opt {
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      background: var(--background);
+      border: var(--border-input);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-opt:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    .quiz-opt.is-selected-correct {
+      background: var(--surface-tint-pos);
+      border-color: var(--positive);
+      color: var(--positive);
+      font-weight: 500;
+    }
+
+    .quiz-opt.is-selected-wrong {
+      background: var(--surface-tint-err);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .quiz-feedback {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 65ch;
+      min-height: 1.4em;
+    }
+
+    /* Footer */
+    .sources-footer {
+      border-top: var(--border-ink-2);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .section-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-md);
+      }
+      .dual-input {
+        grid-template-columns: 1fr;
+      }
+      .controls-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+
+<style id="ulp-unified">
+/* ===== ULP · ajuste común de estilo y diseño adaptable (celular / tablet / PC) ===== */
+:root{
+  --ulp-navy:#0f2c59; --ulp-blue:#1d5d9b; --ulp-accent:#f4a261;
+  --ulp-bar-h:52px;
+}
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-padding-top:calc(var(--ulp-bar-h) + 12px); }
+body{ overflow-wrap:break-word; -webkit-tap-highlight-color:rgba(15,98,254,.12); }
+img,video,iframe{ max-width:100%; height:auto; }
+
+/* Barra superior común */
+.ulp-topbar{
+  position:sticky; top:0; z-index:1000;
+  display:flex; align-items:center; gap:.75rem;
+  min-height:var(--ulp-bar-h);
+  padding:.35rem max(1rem, env(safe-area-inset-right)) .35rem max(1rem, env(safe-area-inset-left));
+  background:linear-gradient(135deg,var(--ulp-navy),var(--ulp-blue));
+  color:#fff; border-bottom:3px solid var(--ulp-accent);
+  font-family:'Segoe UI',system-ui,-apple-system,'IBM Plex Sans',sans-serif;
+}
+.ulp-topbar a{
+  display:inline-flex; align-items:center; gap:.4rem; flex:0 0 auto;
+  min-height:40px; padding:0 .8rem; border-radius:6px;
+  background:rgba(255,255,255,.14); color:#fff; text-decoration:none;
+  font-size:.88rem; font-weight:600; white-space:nowrap;
+}
+.ulp-topbar a:hover,.ulp-topbar a:focus-visible{ background:rgba(255,255,255,.26); outline:2px solid #fff; outline-offset:1px; }
+.ulp-label-short{ display:none; }
+.ulp-topbar .ulp-title{
+  flex:1 1 auto; min-width:0; font-size:.9rem; font-weight:600; letter-spacing:.2px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; opacity:.96;
+}
+.ulp-topbar .ulp-top-btn{ border:0; cursor:pointer; font:inherit; font-size:.88rem; font-weight:600; min-height:40px; padding:0 .8rem; border-radius:6px; background:rgba(255,255,255,.14); color:#fff; }
+.ulp-topbar .ulp-top-btn:hover{ background:rgba(255,255,255,.26); }
+@media (max-width:480px){
+  .ulp-topbar{ gap:.5rem; }
+  .ulp-topbar .ulp-label-long{ display:none; }
+  .ulp-topbar .ulp-label-short{ display:inline; }
+  .ulp-topbar .ulp-title{ font-size:.82rem; }
+}
+
+/* Barra lateral fija: el contenedor no debe crear su propio scroll */
+.page-grid{ overflow:clip !important; }
+.side-nav{ top:calc(var(--ulp-bar-h) + 12px) !important; max-height:calc(100vh - var(--ulp-bar-h) - 24px); overflow-y:auto; overscroll-behavior:contain; }
+
+/* Fórmulas largas, tablas y gráficos */
+.katex-display{ overflow-x:auto; overflow-y:hidden; max-width:100%; padding:.25rem 0; -webkit-overflow-scrolling:touch; }
+.katex-display > .katex{ max-width:none; }
+.ulp-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%; position:relative; }
+.ulp-scroll > table{ min-width:560px; }
+.ulp-scroll:focus-visible{ outline:2px solid var(--ulp-blue); outline-offset:2px; }
+.ulp-hint{ display:none; font-size:.78rem; color:#64748b; margin:.25rem 0 .5rem; font-family:'Segoe UI',system-ui,sans-serif; }
+.ulp-svg-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%; }
+canvas{ max-width:100%; }
+
+/* Controles táctiles */
+input[type="checkbox"],input[type="radio"]{ width:22px; height:22px; flex:0 0 auto; }
+select,button,input[type="number"],input[type="text"]{ font-size:max(16px,1em); }
+@media (pointer:coarse){
+  input[type="range"]{ box-sizing:content-box; padding-block:12px; background-clip:content-box; touch-action:pan-y; }
+  button,[role="tab"],summary,select{ min-height:44px; }
+  label{ min-height:32px; }
+  .side-nav a,.toc-link,.index-nav a{ min-height:44px; display:flex; align-items:center; }
+}
+
+/* Celular */
+@media (max-width:640px){
+  .page-grid{ padding-inline:max(.9rem, env(safe-area-inset-left)) !important; }
+  .ulp-hint{ display:block; }
+  .ulp-scroll > table{ min-width:520px; }
+  h1{ overflow-wrap:anywhere; hyphens:auto; }
+  .katex{ font-size:1em; }
+}
+/* Pantallas muy anchas: línea de lectura cómoda */
+@media (min-width:1600px){ .page-grid{ max-width:1360px !important; } }
+
+@media print{ .ulp-topbar,.ulp-hint{ display:none !important; } .side-nav{ position:static !important; max-height:none; } }
+</style>
+</head>
+<body>
+<div class="ulp-topbar" role="navigation" aria-label="Navegación de la plataforma"><a href="index.html" aria-label="Volver al índice de Elementos de Máquina">← <span class="ulp-label-long">Elementos de Máquina</span><span class="ulp-label-short">Índice</span></a><span class="ulp-title">Unidad I · Diseño de Máquinas</span><button type="button" class="ulp-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Ir al inicio">↑</button></div>
+
+  <main class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <span class="kicker">Unidad I · Diseño de Máquinas · Capacidad de Análisis Estructural</span>
+      <h1>Esfuerzos, deformaciones y teorías de falla en elementos de máquinas</h1>
+      <p class="deck">
+        Analizar un elemento mecánico exige seguir la trayectoria de las cargas desde su origen hasta el bastidor, transformar tensiones simples en estados biaxiales críticos y elegir el criterio de falla —estático o por fatiga— acorde con la ductilidad del material.
+      </p>
+
+      <div class="capacity-strip" aria-label="Cifras clave de la unidad">
+        <div class="stat">
+          <span class="stat-label">Fluencia al corte dúctil</span>
+          <span class="figure-value">0.577 S<sub>y</sub></span>
+          <span class="stat-delta">Von Mises (0.50 S<sub>y</sub> en Tresca)</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Rodilla de fatiga en aceros</span>
+          <span class="figure-value">10<sup>6</sup> ciclos</span>
+          <span class="stat-delta stat-delta-2">S'<sub>e</sub> ≈ 0.50 S<sub>ut</sub> (si S<sub>ut</sub> &lt; 1400 MPa)</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Penalización por corrosión</span>
+          <span class="figure-value">−50 %</span>
+          <span class="stat-delta">Caída del límite de fatiga marino</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Coeficiente de seguridad</span>
+          <span class="figure-value">N = 1.5–4.0</span>
+          <span class="stat-note">Según carga, material y riesgo</span>
+        </div>
+      </div>
+
+      <nav class="toc-bar" aria-label="Índice de secciones de la Unidad I">
+        <a class="toc-link" href="#sec-conceptos">1. Diseño y materiales</a>
+        <a class="toc-link" href="#sec-mohr">2. Esfuerzos y Mohr</a>
+        <a class="toc-link" href="#sec-falla">3. Teorías de falla</a>
+        <a class="toc-link" href="#sec-galgas">4. Galgas extensiométricas</a>
+        <a class="toc-link" href="#sec-concentracion">5. Concentración K<sub>t</sub></a>
+        <a class="toc-link" href="#sec-fatiga">6. Fatiga, S-N y Goodman</a>
+        <a class="toc-link" href="#sec-seguridad">7. Coeficiente N</a>
+        <a class="toc-link" href="#sec-fracturas">8. Análisis de fracturas</a>
+        <a class="toc-link" href="#sec-autoevaluacion">Autoevaluación</a>
+      </nav>
+    </header>
+
+    <!-- SECCIÓN 1 -->
+    <section id="sec-conceptos" class="story-section reveal">
+      <span class="kicker">01 · Fundamentos del diseño mecánico</span>
+      <h2>El diseño de máquinas resuelve el bucle entre geometría, masa y trayectoria de carga</h2>
+
+      <div class="section-grid">
+        <div class="prose">
+          <p>
+            A diferencia de una estructura estática sin piezas móviles, un sistema mecánico transmite potencia y ejecuta movimientos acelerados. Como señala el enfoque integrado de ingeniería mecánica, las fuerzas reales sobre una pieza no siempre vienen predefinidas: dependen en gran parte de las aceleraciones de sus propias masas en movimiento, pero esas masas no se conocen hasta definir la geometría y verificar su resistencia.
+          </p>
+          <p>
+            Para romper ese círculo, el diseñador sigue la <strong>trayectoria de carga</strong> —desde el punto donde nace la fuerza, el momento flector o el par torsional, pasando por cada elemento transmisor (engranes, ejes, rodamientos, chavetas o resortes) hasta el armazón que la resiste— y ejecuta un ciclo iterativo: supone una geometría, selecciona un material, calcula esfuerzos y deflexiones, verifica la seguridad y redimensiona.
+          </p>
+          <p>
+            En ese cálculo, la selección del material divide el diseño en dos regímenes opuestos. Los <span class="hl-1">materiales dúctiles</span> (como aceros al bajo y medio carbono, con alargamiento ≥ 5 % o hasta 21 % en aceros estructurales) presentan un límite de fluencia <em>S<sub>y</sub></em> bien definido, se deforman plásticamente antes de fracturarse y son más débiles al corte. Los <span class="hl-2">materiales frágiles</span> (como el hierro fundido gris o aceros templados de muy alta dureza) se fracturan súbitamente sin fluencia apreciable, se diseñan frente a su resistencia última <em>S<sub>ut</sub></em> o <em>S<sub>uc</sub></em> y suelen resistir mucho más a compresión que a tracción.
+          </p>
+
+          <details class="method-note">
+            <summary>Propiedades obtenidas del ensayo normalizado de tracción</summary>
+            <div class="details-body">
+              En una probeta calibrada (longitud inicial <em>L</em><sub>0</sub> típica de 2.00 pulg o 50 mm), la pendiente inicial del diagrama esfuerzo–deformación define el <strong>módulo de elasticidad o de Young</strong> (<em>E = σ / ε</em>), que gobierna la rigidez y la deflexión elástica: todas las aleaciones de un mismo metal base comparten casi el mismo <em>E</em> (≈ 200–208 GPa en aceros; ≈ 70 GPa en aluminio), aunque su resistencia varíe con el tratamiento térmico. Cuando no existe un escalón de fluencia nítido, se aplica el criterio de desviación al 0.2 % (<em>ε</em> = 0.002) para fijar <em>S<sub>y</sub></em>.
+            </div>
+          </details>
+        </div>
+
+        <figure class="figure-block">
+          <figcaption>
+            <h3 class="chart-title">Curvas esfuerzo–deformación: comportamiento dúctil frente a frágil</h3>
+            <p class="chart-sub">Esfuerzo ingenieril σ (MPa) vs. deformación unitaria ε (mm/mm) · Probeta a tracción</p>
+          </figcaption>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 540 300" role="img" aria-label="Comparación de curvas esfuerzo-deformación de acero dúctil y hierro fundido frágil">
+              <!-- Gridlines -->
+              <line class="gridline" x1="56" y1="50" x2="510" y2="50"/>
+              <line class="gridline" x1="56" y1="100" x2="510" y2="100"/>
+              <line class="gridline" x1="56" y1="150" x2="510" y2="150"/>
+              <line class="gridline" x1="56" y1="200" x2="510" y2="200"/>
+              <line class="baseline" x1="56" y1="250" x2="510" y2="250"/>
+              <line class="baseline" x1="56" y1="30" x2="56" y2="250"/>
+
+              <!-- Y-axis ticks -->
+              <text class="axis-tick" x="48" y="254" text-anchor="end">0</text>
+              <text class="axis-tick" x="48" y="204" text-anchor="end">150</text>
+              <text class="axis-tick" x="48" y="154" text-anchor="end">300</text>
+              <text class="axis-tick" x="48" y="104" text-anchor="end">450</text>
+              <text class="axis-tick" x="48" y="54" text-anchor="end">600</text>
+              <text class="axis-tick" x="16" y="42" text-anchor="start">σ (MPa)</text>
+
+              <!-- X-axis ticks -->
+              <text class="axis-tick" x="56" y="268" text-anchor="middle">0</text>
+              <text class="axis-tick" x="146" y="268" text-anchor="middle">0.05</text>
+              <text class="axis-tick" x="236" y="268" text-anchor="middle">0.10</text>
+              <text class="axis-tick" x="326" y="268" text-anchor="middle">0.15</text>
+              <text class="axis-tick" x="416" y="268" text-anchor="middle">0.20</text>
+              <text class="axis-tick" x="498" y="268" text-anchor="end">ε (mm/mm)</text>
+
+              <!-- Elastic region shading -->
+              <rect x="56" y="30" width="14" height="220" fill="var(--surface-container)"/>
+              <text class="label-muted" x="74" y="44">Zona elástica (σ = E·ε)</text>
+
+              <!-- Ductile steel curve -->
+              <path class="series-story" d="M 56 250 L 66 136 L 78 138 C 110 138, 165 82, 260 72 C 330 66, 390 88, 435 112"/>
+              <circle class="series-story-end" cx="435" cy="112" r="4"/>
+              <text class="label-story" x="442" y="108">Acero dúctil</text>
+              <text class="label-muted" x="442" y="122">Rotura con estricción</text>
+
+              <!-- Brittle cast iron curve -->
+              <path class="series-compare" d="M 56 250 C 60 220, 68 192, 86 176"/>
+              <circle class="series-compare-end" cx="86" cy="176" r="4"/>
+              <text class="label-compare" x="95" y="179">Hierro fundido frágil (S<tspan dy="3" font-size="9">ut</tspan><tspan dy="-3"> ≈ 220 MPa)</tspan></text>
+
+              <!-- Key points annotations on ductile curve -->
+              <circle cx="66" cy="136" r="3" fill="var(--on-surface)"/>
+              <line class="leader-line" x1="66" y1="136" x2="108" y2="118"/>
+              <text class="label-ink" x="112" y="122">Fluencia S<tspan dy="3" font-size="9">y</tspan><tspan dy="-3"> ≈ 340 MPa</tspan></text>
+
+              <circle cx="260" cy="72" r="3" fill="var(--on-surface)"/>
+              <line class="leader-line" x1="260" y1="72" x2="260" y2="52"/>
+              <text class="label-ink" x="266" y="52">Resistencia última S<tspan dy="3" font-size="9">ut</tspan><tspan dy="-3"> ≈ 535 MPa</tspan></text>
+            </svg>
+          </div>
+          <p class="source">Fuente: Principios de ensayo a tracción (Norton, cap. 2; Beer &amp; Johnston, cap. 2; Timoshenko, cap. 1).</p>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2 -->
+    <section id="sec-mohr" class="story-section reveal">
+      <span class="kicker">02 · Mecánica de esfuerzos y transformaciones</span>
+      <h2>Incluso bajo tracción pura, el plano a 45° soporta un cortante igual a la mitad de la tensión</h2>
+
+      <div class="prose">
+        <p>
+          Todo elemento de máquina se somete a cuatro solicitaciones elementales que pueden superponerse mientras el material permanezca en el rango elástico lineal: tracción o compresión axial, cortante directo, flexión y torsión. Sin embargo, el diseñador no puede evaluar la seguridad mirando únicamente los ejes coordenados <em>x–y</em> del dibujo.
+        </p>
+      </div>
+
+      <div class="eq-grid">
+        <div class="eq-card">
+          <span class="eq-title">Carga axial y Ley de Hooke</span>
+          <span class="eq-math">σ = P / A &nbsp;|&nbsp; ε = δ / L &nbsp;|&nbsp; σ = E · ε</span>
+          <p class="eq-desc">Esfuerzo normal uniforme sobre el área neta; alargamiento elástico total <em>δ = PL / (AE)</em>.</p>
+        </div>
+        <div class="eq-card">
+          <span class="eq-title">Flexión en vigas</span>
+          <span class="eq-math">σ<sub>máx</sub> = M · c / I</span>
+          <p class="eq-desc">Máximo en la fibra extrema a distancia <em>c</em> del eje neutro; cortante transversal en vigas <em>τ = VQ / (It)</em>.</p>
+        </div>
+        <div class="eq-card">
+          <span class="eq-title">Torsión circular</span>
+          <span class="eq-math">τ<sub>máx</sub> = T · r / J &nbsp;|&nbsp; γ = r · θ / L</span>
+          <p class="eq-desc">Para ejes macizos <em>J = πd⁴ / 32</em>; el ángulo de giro elástico es <em>θ = TL / (GJ)</em>.</p>
+        </div>
+        <div class="eq-card">
+          <span class="eq-title">Esfuerzos principales (2D)</span>
+          <span class="eq-math">σ<sub>1,2</sub> = (σ<sub>x</sub>+σ<sub>y</sub>)/2 ± √[((σ<sub>x</sub>−σ<sub>y</sub>)/2)² + τ<sub>xy</sub>²]</span>
+          <p class="eq-desc">Orientación sin cortante a <em>tan(2θ<sub>p</sub>) = 2τ<sub>xy</sub> / (σ<sub>x</sub> − σ<sub>y</sub>)</em> y radio <em>R = τ<sub>máx</sub></em>.</p>
+        </div>
+      </div>
+
+      <div class="section-grid">
+        <div class="prose">
+          <p>
+            El <strong>Círculo de Mohr</strong> traduce geométricamente cualquier estado plano de esfuerzos (<em>σ<sub>x</sub></em>, <em>σ<sub>y</sub></em>, <em>τ<sub>xy</sub></em>) en las tensiones extremas que actúan sobre planos rotados. Su centro se sitúa en el esfuerzo promedio <em>C = (σ<sub>x</sub> + σ<sub>y</sub>)/2</em> y su radio equivale al esfuerzo cortante máximo en el plano.
+          </p>
+          <p>
+            Este hecho explica un resultado fundamental: en una barra sometida solo a tracción uniaxial (<em>σ<sub>x</sub></em> &gt; 0, <em>σ<sub>y</sub></em> = 0, <em>τ<sub>xy</sub></em> = 0), el círculo pasa por el origen y por <em>σ<sub>x</sub></em>, lo que genera un esfuerzo cortante principal de <em>τ<sub>máx</sub> = σ<sub>x</sub> / 2</em> sobre planos inclinados <strong>45°</strong> respecto al eje de carga. En estado plano (<em>σ<sub>3</sub> = 0</em>), cuando <em>σ<sub>1</sub></em> y <em>σ<sub>2</sub></em> tienen el mismo signo, el cortante máximo absoluto fuera del plano viene dado por <em>τ<sub>abs</sub> = máx(|σ<sub>1</sub>|/2, |σ<sub>2</sub>|/2, |σ<sub>1</sub> − σ<sub>2</sub>|/2)</em>.
+          </p>
+        </div>
+
+        <!-- INTERACTIVE LAB 1: MOHR'S CIRCLE -->
+        <figure class="figure-block">
+          <figcaption>
+            <h3 class="chart-title">Laboratorio interactivo: Círculo de Mohr y elemento principal</h3>
+            <p class="chart-sub">Ajusta las componentes locales (MPa) o carga un caso clásico de diseño mecánico</p>
+          </figcaption>
+
+          <div class="figure-panel">
+            <div class="btn-row" role="group" aria-label="Casos predefinidos para Círculo de Mohr">
+              <button type="button" class="btn" id="mohr-preset-uniaxial" onclick="setMohrPreset('uniaxial')">Tracción pura</button>
+              <button type="button" class="btn" id="mohr-preset-torsion" onclick="setMohrPreset('torsion')">Torsión pura</button>
+              <button type="button" class="btn btn-primary" id="mohr-preset-shaft" onclick="setMohrPreset('shaft')">Eje flexión + torsión</button>
+              <button type="button" class="btn" id="mohr-preset-vessel" onclick="setMohrPreset('vessel')">Recipiente a presión</button>
+            </div>
+
+            <div class="controls-row">
+              <div class="control-group">
+                <label class="control-label" for="input-sx">
+                  <span>Esfuerzo σ<sub>x</sub> (MPa)</span>
+                </label>
+                <div class="dual-input">
+                  <input type="range" id="slider-sx" min="-250" max="250" step="5" value="120" oninput="syncMohrFromSlider('sx', this.value)">
+                  <input type="number" id="input-sx" min="-250" max="250" step="5" value="120" oninput="syncMohrFromNumber('sx', this.value)">
+                </div>
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="input-sy">
+                  <span>Esfuerzo σ<sub>y</sub> (MPa)</span>
+                </label>
+                <div class="dual-input">
+                  <input type="range" id="slider-sy" min="-250" max="250" step="5" value="0" oninput="syncMohrFromSlider('sy', this.value)">
+                  <input type="number" id="input-sy" min="-250" max="250" step="5" value="0" oninput="syncMohrFromNumber('sy', this.value)">
+                </div>
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="input-txy">
+                  <span>Cortante τ<sub>xy</sub> (MPa)</span>
+                </label>
+                <div class="dual-input">
+                  <input type="range" id="slider-txy" min="-200" max="200" step="5" value="70" oninput="syncMohrFromSlider('txy', this.value)">
+                  <input type="number" id="input-txy" min="-200" max="200" step="5" value="70" oninput="syncMohrFromNumber('txy', this.value)">
+                </div>
+              </div>
+            </div>
+
+            <div class="svg-wrap">
+              <svg id="svg-mohr" viewBox="0 0 560 300" role="img" aria-label="Círculo de Mohr actualizado dinámicamente y elemento rotado"></svg>
+            </div>
+
+            <div class="readout-row">
+              <div class="stat">
+                <span class="stat-label">Principal σ<sub>1</sub></span>
+                <span class="figure-value" id="out-s1">—</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Principal σ<sub>2</sub></span>
+                <span class="figure-value" id="out-s2">—</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Cortante máx. plano</span>
+                <span class="figure-value" id="out-tmax">—</span>
+                <span class="stat-delta" id="out-tabs">Absoluto 3D: —</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Ángulo principal θ<sub>p</sub></span>
+                <span class="figure-value" id="out-thetap">—</span>
+                <span class="stat-note" id="out-center">Centro C: —</span>
+              </div>
+            </div>
+          </div>
+          <p class="source">Convención: tracción positiva (+); τ<sub>xy</sub> horario en la cara +x se grafica hacia abajo según Beer &amp; Johnston.</p>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3 -->
+    <section id="sec-falla" class="story-section reveal">
+      <span class="kicker">03 · Teorías de falla bajo carga estática</span>
+      <h2>Von Mises ajusta la fluencia dúctil; usar el esfuerzo normal máximo en metales dúctiles es inseguro</h2>
+
+      <div class="prose">
+        <p>
+          Una vez determinados los esfuerzos principales <em>σ<sub>1</sub></em> y <em>σ<sub>2</sub></em>, el ingeniero debe predecir cuándo fallará el elemento. La elección de la teoría depende de la naturaleza del material y de los signos relativos de las tensiones en los cuatro cuadrantes del plano <em>σ<sub>1</sub>–σ<sub>2</sub></em>.
+        </p>
+        <p>
+          En <strong>materiales dúctiles</strong>, la fluencia microscópica ocurre por deslizamiento entre planos atómicos inducido por corte. La <span class="hl-1">teoría de la máxima energía de distorsión (Von Mises-Hencky)</span> separa la energía asociada al cambio de volumen de la energía que distorsiona la forma y compara el esfuerzo equivalente de Von Mises (<em>σ'</em>) con la resistencia a la fluencia <em>S<sub>y</sub></em>. En torsión pura (<em>σ<sub>1</sub> = −σ<sub>2</sub> = τ</em>), predice fluencia cuando <em>τ<sub>y</sub> = S<sub>y</sub> / √3 ≈ 0.577 S<sub>y</sub></em>, en notable concordancia con ensayos experimentales (0.55–0.60 <em>S<sub>y</sub></em>). La <span class="hl-2">teoría del esfuerzo cortante máximo (Tresca)</span> traza un hexágono inscrito dentro de la elipse de Von Mises: supone <em>S<sub>ys</sub> = 0.50 S<sub>y</sub></em>, por lo que resulta hasta un 15.5 % más conservadora en torsión pura.
+        </p>
+        <p>
+          En <strong>materiales frágiles</strong> no hay fluencia: se produce fractura repentina. La teoría del <strong>esfuerzo normal máximo (Rankine)</strong> dibuja una envolvente cuadrada que coincide con Tresca en los cuadrantes I y III, pero sobresale ampliamente fuera de la elipse de Von Mises en los cuadrantes II y IV (tensión combinada con compresión perpendicular, como en torsión). Por ello, Rankine nunca debe usarse en metales dúctiles. Para estados biaxiales en fundiciones grises donde la resistencia a compresión supera a la de tracción (<em>S<sub>uc</sub> &gt; S<sub>ut</sub></em>), se emplea la teoría de <strong>Coulomb-Mohr o Mohr Modificado</strong>.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE LAB 2: FAILURE ENVELOPES -->
+      <figure class="figure-block">
+        <figcaption>
+          <h3 class="chart-title">Comparador biaxial de criterios de falla estática (σ<sub>1</sub> vs. σ<sub>2</sub>)</h3>
+          <p class="chart-sub">Evalúa el punto de operación y compara el factor de seguridad N en los cuatro cuadrantes</p>
+        </figcaption>
+
+        <div class="figure-panel">
+          <div class="controls-row">
+            <div class="control-group">
+              <label class="control-label" for="fail-material">Tipo de material</label>
+              <select id="fail-material" onchange="updateFailurePlot()">
+                <option value="ductile">Dúctil — Acero AISI 1060 (Sy = 450 MPa)</option>
+                <option value="brittle">Frágil — Hierro Fundido Gris (Sut = 210 MPa, Suc = 750 MPa)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="input-f-s1"><span>Esfuerzo σ<sub>1</sub> (MPa)</span></label>
+              <div class="dual-input">
+                <input type="range" id="slider-f-s1" min="-600" max="600" step="10" value="180" oninput="syncFailFromSlider('s1', this.value)">
+                <input type="number" id="input-f-s1" min="-600" max="600" step="10" value="180" oninput="syncFailFromNumber('s1', this.value)">
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="input-f-s2"><span>Esfuerzo σ<sub>2</sub> (MPa)</span></label>
+              <div class="dual-input">
+                <input type="range" id="slider-f-s2" min="-600" max="600" step="10" value="-180" oninput="syncFailFromSlider('s2', this.value)">
+                <input type="number" id="input-f-s2" min="-600" max="600" step="10" value="-180" oninput="syncFailFromNumber('s2', this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn" onclick="setFailPoint(180, -180)">Torsión pura (Cuadrante IV)</button>
+            <button type="button" class="btn" onclick="setFailPoint(220, 110)">Recipiente cilíndrico (Cuadrante I)</button>
+            <button type="button" class="btn" onclick="setFailPoint(260, -240)">Zona crítica Rankine vs. Von Mises</button>
+          </div>
+
+          <div class="section-grid">
+            <div class="svg-wrap">
+              <svg id="svg-failure" viewBox="0 0 460 390" role="img" aria-label="Envolventes de falla biaxial: Von Mises, Tresca, Rankine y Mohr Modificado"></svg>
+            </div>
+            <div style="display: grid; gap: var(--space-md);">
+              <div class="readout-row" style="grid-template-columns: 1fr 1fr;">
+                <div class="stat">
+                  <span class="stat-label" id="lbl-crit-1">N · Von Mises</span>
+                  <span class="figure-value" id="out-n-vm">—</span>
+                  <span class="stat-delta" id="out-svm">—</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label" id="lbl-crit-2">N · Tresca (Cort. máx.)</span>
+                  <span class="figure-value" id="out-n-tresca">—</span>
+                  <span class="stat-delta stat-delta-2" id="out-tmax-f">—</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label" id="lbl-crit-3">N · Esfuerzo normal máx.</span>
+                  <span class="figure-value" id="out-n-rankine">—</span>
+                  <span class="stat-note" id="out-rankine-note">—</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-label">Relación biaxial σ<sub>2</sub>/σ<sub>1</sub></span>
+                  <span class="figure-value" id="out-biaxial-ratio">—</span>
+                  <span class="stat-note" id="out-quadrant">—</span>
+                </div>
+              </div>
+              <div class="status-banner" id="fail-verdict">—</div>
+              <div class="data-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Teoría</th>
+                      <th>Ecuación de diseño</th>
+                      <th>Uso recomendado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Von Mises-Hencky</strong></td>
+                      <td class="num">σ' = √(σ<sub>1</sub>²−σ<sub>1</sub>σ<sub>2</sub>+σ<sub>2</sub>²) &lt; S<sub>y</sub>/N</td>
+                      <td>Dúctiles (más exacta)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Tresca (Cortante máx.)</strong></td>
+                      <td class="num">σ<sub>1</sub> − σ<sub>3</sub> &lt; S<sub>y</sub>/N</td>
+                      <td>Dúctiles (conservadora)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Normal máx. (Rankine)</strong></td>
+                      <td class="num">|σ<sub>1,2</sub>| &lt; S<sub>ut,c</sub>/N</td>
+                      <td>Frágiles uniaxiales</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Mohr Modificado</strong></td>
+                      <td class="num">σ<sub>1</sub>/S<sub>ut</sub> − (σ<sub>2</sub>+σ<sub>1</sub>)/S<sub>uc</sub> &lt; 1/N</td>
+                      <td>Frágiles biaxiales (II y IV)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="source">Fuente: Norton (cap. 3), Mott (cap. 5) y Beer &amp; Johnston (cap. 7). En esfuerzo plano, σ<sub>3</sub> = 0 se incluye al calcular σ<sub>1</sub> − σ<sub>3</sub> cuando σ<sub>1</sub> y σ<sub>2</sub> tienen igual signo.</p>
+      </figure>
+    </section>
+
+    <!-- SECCIÓN 4 -->
+    <section id="sec-galgas" class="story-section reveal">
+      <span class="kicker">04 · Análisis experimental de deformaciones</span>
+      <h2>Las galgas extensiométricas miden microdeformaciones superficiales para reconstruir los esfuerzos reales</h2>
+
+      <div class="section-grid">
+        <div class="prose">
+          <p>
+            En piezas de geometría compleja —como una rueda de competición bajo carga combinada de flexión, torsión y compresión, o el gancho de una grúa— las fórmulas elementales no bastan. Cuando el componente opera en servicio o en banco de pruebas, los ingenieros adhieren <strong>galgas extensiométricas</strong> (<em>strain gages</em>): un filamento metálico fino dispuesto en rejilla sobre una película aislante que se pega directamente a la superficie del elemento.
+          </p>
+          <p>
+            Al deformarse la pieza bajo carga, la galga se alarga o acorta exactamente igual que la superficie subyacente. Al alargarse el alambre, aumenta su longitud y disminuye su sección transversal, lo que incrementa su resistencia eléctrica de forma proporcional a la deformación unitaria <em>ε</em> (medida habitualmente en microdeformaciones, <em>με = 10⁻⁶ m/m</em>).
+          </p>
+          <p>
+            Una sola galga únicamente capta la deformación normal en su dirección de montaje. Para conocer el estado plano completo en un punto libre de la superficie (<em>ε<sub>x</sub></em>, <em>ε<sub>y</sub></em>, <em>γ<sub>xy</sub></em>), se instala una <strong>roseta de deformación</strong> de tres galgas. En la roseta rectangular estándar (0°, 45°, 90°), las medidas <em>ε<sub>a</sub></em> y <em>ε<sub>c</sub></em> entregan directamente <em>ε<sub>x</sub></em> y <em>ε<sub>y</sub></em>, mientras la galga diagonal <em>ε<sub>b</sub></em> a 45° permite despejar la distorsión angular: <strong><em>γ<sub>xy</sub> = 2ε<sub>b</sub> − (ε<sub>a</sub> + ε<sub>c</sub>)</em></strong>. A partir de las deformaciones principales, la Ley de Hooke generalizada en esfuerzo plano convierte las lecturas eléctricas en esfuerzos principales <em>σ<sub>1</sub></em> y <em>σ<sub>2</sub></em>.
+          </p>
+          <p>
+            Como técnica complementaria de campo completo, los modelos plásticos observados con filtros polarizadores (<strong>fotoelasticidad</strong>) revelan franjas oscuras muy juntas allí donde el gradiente de esfuerzos cambia con rapidez.
+          </p>
+        </div>
+
+        <!-- INTERACTIVE LAB 3: STRAIN GAUGE ROSETTE -->
+        <figure class="figure-block">
+          <figcaption>
+            <h3 class="chart-title">Simulador de roseta extensiométrica rectangular (0° / 45° / 90°)</h3>
+            <p class="chart-sub">Introduce las microdeformaciones medidas (με) para obtener deformaciones y esfuerzos principales</p>
+          </figcaption>
+
+          <div class="figure-panel">
+            <div class="controls-row">
+              <div class="control-group">
+                <label class="control-label" for="rosette-mat">Material de la pieza</label>
+                <select id="rosette-mat" onchange="updateRosette()">
+                  <option value="steel">Acero estructural (E = 200 GPa, ν = 0.30)</option>
+                  <option value="alu">Aluminio 7050 (E = 71 GPa, ν = 0.33)</option>
+                  <option value="cast">Hierro fundido (E = 110 GPa, ν = 0.26)</option>
+                </select>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" onclick="setRosettePreset(420, 165, -45)">Gancho de grúa</button>
+                <button type="button" class="btn" onclick="setRosettePreset(280, 120, -85)">Tanque a presión</button>
+                <button type="button" class="btn" onclick="setRosettePreset(0, 310, 0)">Cortante puro a 45°</button>
+              </div>
+            </div>
+
+            <div class="controls-row">
+              <div class="control-group">
+                <label class="control-label" for="input-ea"><span>Galga A · 0° (με)</span></label>
+                <div class="dual-input">
+                  <input type="range" id="slider-ea" min="-800" max="800" step="5" value="420" oninput="syncRosetteFromSlider('ea', this.value)">
+                  <input type="number" id="input-ea" min="-800" max="800" step="5" value="420" oninput="syncRosetteFromNumber('ea', this.value)">
+                </div>
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="input-eb"><span>Galga B · 45° (με)</span></label>
+                <div class="dual-input">
+                  <input type="range" id="slider-eb" min="-800" max="800" step="5" value="165" oninput="syncRosetteFromSlider('eb', this.value)">
+                  <input type="number" id="input-eb" min="-800" max="800" step="5" value="165" oninput="syncRosetteFromNumber('eb', this.value)">
+                </div>
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="input-ec"><span>Galga C · 90° (με)</span></label>
+                <div class="dual-input">
+                  <input type="range" id="slider-ec" min="-800" max="800" step="5" value="-45" oninput="syncRosetteFromSlider('ec', this.value)">
+                  <input type="number" id="input-ec" min="-800" max="800" step="5" value="-45" oninput="syncRosetteFromNumber('ec', this.value)">
+                </div>
+              </div>
+            </div>
+
+            <div class="svg-wrap">
+              <svg id="svg-rosette" viewBox="0 0 540 230" role="img" aria-label="Esquema de roseta de deformación 0, 45 y 90 grados con ejes principales"></svg>
+            </div>
+
+            <div class="readout-row">
+              <div class="stat">
+                <span class="stat-label">Distorsión γ<sub>xy</sub></span>
+                <span class="figure-value" id="out-gxy">—</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Deform. principales ε<sub>1</sub> / ε<sub>2</sub></span>
+                <span class="figure-value" id="out-e12">—</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Esfuerzos σ<sub>1</sub> / σ<sub>2</sub></span>
+                <span class="figure-value" id="out-ros-s12">—</span>
+                <span class="stat-delta" id="out-ros-vm">—</span>
+              </div>
+            </div>
+          </div>
+          <p class="source">Conversión: σ<sub>1,2</sub> = [E / (1 − ν²)] · (ε<sub>1,2</sub> + ν·ε<sub>2,1</sub>). Fuente: Beer &amp; Johnston, cap. 7 (Rosetas de deformación).</p>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5 -->
+    <section id="sec-concentracion" class="story-section reveal">
+      <span class="kicker">05 · Discontinuidades geométricas</span>
+      <h2>Las muescas y cambios de sección disparan la tensión local, pero su peligro depende de la carga y la ductilidad</h2>
+
+      <div class="prose">
+        <p>
+          Es casi imposible fabricar una máquina sin rebordes para asentar rodamientos, chaveteros, ranuras para anillos de retención, roscas o agujeros de lubricación. En cada cambio brusco de sección, el flujo de tensiones se comprime y genera picos locales muy superiores al esfuerzo promedio nominal: <strong><em>σ<sub>máx</sub> = K<sub>t</sub> · σ<sub>nom</sub></em></strong> (y <em>τ<sub>máx</sub> = K<sub>ts</sub> · τ<sub>nom</sub></em> para cortante).
+        </p>
+        <p>
+          El factor teórico geométrico <em>K<sub>t</sub></em> depende únicamente de la geometría (relaciones como <em>d/W</em> en una placa perforada o <em>D/d</em> y <em>r/d</em> en un eje escalonado) y se obtiene de las gráficas clásicas de Peterson, ensayos fotoelásticos o análisis por elementos finitos (FEA) con malla refinada en la entalla. Sin embargo, el diseñador aplica tres reglas estrictas según el material y la carga:
+        </p>
+        <ul>
+          <li><strong>Carga estática en materiales dúctiles:</strong> los factores <em>K<sub>t</sub></em> pueden ignorarse en primera instancia, porque si la fibra junto a la muesca supera <em>S<sub>y</sub></em>, cede localmente y redistribuye la carga hacia el resto de la sección sin fracturar la pieza.</li>
+          <li><strong>Carga estática en materiales frágiles:</strong> <em>K<sub>t</sub></em> debe aplicarse completo antes de evaluar la falla, ya que el material frágil no fluye ni redistribuye la carga.</li>
+          <li><strong>Cargas cíclicas (fatiga):</strong> <em>K<sub>t</sub></em> nunca se ignora ni siquiera en aceros muy dúctiles, porque las grietas de fatiga nacen justo en esos picos locales. Aquí se atenúa según la <strong>sensibilidad a la muesca</strong> <em>q</em> del material (entre 0 y 1): <strong><em>K<sub>f</sub> = 1 + q(K<sub>t</sub> − 1)</em></strong>.</li>
+        </ul>
+      </div>
+
+      <!-- INTERACTIVE LAB 4: STRESS CONCENTRATION Kt & Kf -->
+      <figure class="figure-block">
+        <figcaption>
+          <h3 class="chart-title">Perfil de esfuerzo en discontinuidades: de K<sub>t</sub> geométrico a K<sub>f</sub> en fatiga</h3>
+          <p class="chart-sub">Explora cómo el tamaño del orificio o radio del filete y el régimen de carga alteran el esfuerzo máximo local</p>
+        </figcaption>
+
+        <div class="figure-panel">
+          <div class="controls-row">
+            <div class="control-group">
+              <label class="control-label" for="kt-geom">Geometría de discontinuidad</label>
+              <select id="kt-geom" onchange="updateKt()">
+                <option value="hole">Placa plana con orificio central (tracción)</option>
+                <option value="step">Eje escalonado con filete (tracción/flexión, D/d = 1.66)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="kt-regime">Régimen y material</label>
+              <select id="kt-regime" onchange="updateKt()">
+                <option value="fatigue_steel">Fatiga · Acero medio carbono (Sut = 650 MPa)</option>
+                <option value="fatigue_hard">Fatiga · Acero alta resistencia (Sut = 1200 MPa)</option>
+                <option value="static_brittle">Estática · Material frágil (aplica Kt completo)</option>
+                <option value="static_ductile">Estática · Material dúctil (redistribución plástica)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="input-kt-ratio"><span id="lbl-kt-ratio">Relación d / W</span></label>
+              <div class="dual-input">
+                <input type="range" id="slider-kt-ratio" min="0.05" max="0.60" step="0.01" value="0.20" oninput="syncKtFromSlider('ratio', this.value)">
+                <input type="number" id="input-kt-ratio" min="0.05" max="0.60" step="0.01" value="0.20" oninput="syncKtFromNumber('ratio', this.value)">
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="input-kt-r"><span>Radio de muesca r (mm)</span></label>
+              <div class="dual-input">
+                <input type="range" id="slider-kt-r" min="0.5" max="12.0" step="0.5" value="3.0" oninput="syncKtFromSlider('r', this.value)">
+                <input type="number" id="input-kt-r" min="0.5" max="12.0" step="0.5" value="3.0" oninput="syncKtFromNumber('r', this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div class="svg-wrap">
+            <svg id="svg-kt" viewBox="0 0 640 240" role="img" aria-label="Distribución espacial de esfuerzos alrededor de una discontinuidad geométrica"></svg>
+          </div>
+
+          <div class="readout-row">
+            <div class="stat">
+              <span class="stat-label">Factor geométrico K<sub>t</sub></span>
+              <span class="figure-value" id="out-kt">—</span>
+              <span class="stat-note">Sobre sección neta</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Sensibilidad a entalla q</span>
+              <span class="figure-value" id="out-q">—</span>
+              <span class="stat-note" id="out-neuber">Constante Neuber √a</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Factor efectivo aplicado</span>
+              <span class="figure-value" id="out-keff">—</span>
+              <span class="stat-delta" id="out-keff-note">—</span>
+            </div>
+          </div>
+        </div>
+        <p class="source">Curvas ajustadas de Peterson / Norton (Apéndice G-13 para placa con orificio; ecuación de Neuber q = 1 / (1 + √a / √r)).</p>
+      </figure>
+    </section>
+
+    <!-- SECCIÓN 6 -->
+    <section id="sec-fatiga" class="story-section reveal">
+      <span class="kicker">06 · Falla por fatiga, diagramas S-N y Goodman</span>
+      <h2>La fatiga inicia una grieta subcrítica que rompe la pieza muy por debajo de su resistencia estática</h2>
+
+      <div class="prose">
+        <p>
+          Desde los ejes ferroviarios estudiados por Albert, Poncelet y Wöhler en el siglo XIX hasta las fallas aeronáuticas del Comet, la experiencia demostró que cargas repetidas millares o millones de veces fracturan una pieza con tensiones muy inferiores al límite de fluencia. Hoy sabemos que el metal no «se cristaliza»: la falla por fatiga progresa en tres fases: <strong>iniciación de microgrieta</strong> por deformación plástica cíclica en una muesca o marca superficial, <strong>propagación estable</strong> en cada ciclo de tracción y <strong>fractura súbita</strong> cuando la sección remanente ya no soporta la carga máxima.
+        </p>
+        <p>
+          Por debajo de 10³ ciclos se habla de <strong>fatiga de bajo ciclo (LCF)</strong>; por encima de 10³ ciclos domina la <strong>fatiga de alto ciclo (HCF)</strong>, modelada mediante curvas esfuerzo–vida (<strong>diagrama S-N</strong>). En los <span class="hl-1">aceros forjados y al carbono</span>, la curva desciende linealmente en escala log-log desde ~0.9 <em>S<sub>ut</sub></em> (en 10³ ciclos) hasta alcanzar una rodilla horizontal entre 10⁶ y 10⁷ ciclos: es el <strong>límite de fatiga</strong> (<em>S'<sub>e</sub> ≈ 0.50 S<sub>ut</sub></em>, con tope práctico alrededor de 700 MPa si <em>S<sub>ut</sub> ≥ 1400 MPa</em>), por debajo del cual la pieza resiste vida infinita. En contraste, el <span class="hl-2">aluminio y otras aleaciones no ferrosas</span> carecen de esa asíntota: su resistencia sigue descendiendo y se reporta como resistencia a la fatiga <em>S<sub>f</sub></em> para un número fijo de ciclos (típicamente 10⁷ o 5×10⁸).
+        </p>
+        <p>
+          El límite ideal de probeta pulida (<em>S'<sub>e</sub></em>) debe corregirse multiplicándolo por factores reductores que reflejan la pieza real: <strong>acabado superficial</strong> (superficies maquinadas o forjadas concentran microentallas; un entorno marino corrosivo puede reducir el límite hasta un 50 %), <strong>tamaño de sección</strong>, <strong>tipo de carga</strong> (axial, flexión o torsión), <strong>temperatura</strong> (por encima de ~350 °C desaparece la rodilla de vida infinita) y <strong>confiabilidad estadística</strong>. Cuando la carga combina un esfuerzo medio distinto de cero (<em>σ<sub>m</sub></em>) con una componente alternante (<em>σ<sub>a</sub></em>), el diseño para vida infinita se verifica en el <strong>Diagrama de Goodman Modificado</strong>, limitado además por la recta de fluencia de Langer en el primer ciclo.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE LAB 5: S-N + GOODMAN -->
+      <figure class="figure-block">
+        <figcaption>
+          <h3 class="chart-title">Laboratorio integrado de fatiga: curva S-N (Wöhler) y diagrama de Goodman modificado</h3>
+          <p class="chart-sub">Evalúa cómo el acabado superficial, la temperatura y los esfuerzos cíclicos definen la vida útil y el factor N<sub>f</sub></p>
+        </figcaption>
+
+        <div class="figure-panel">
+          <div class="controls-row">
+            <div class="control-group">
+              <label class="control-label" for="fat-alloy">Material base</label>
+              <select id="fat-alloy" onchange="updateFatigue()">
+                <option value="steel_med">Acero al medio carbono (Sut = 620 MPa, Sy = 420 MPa)</option>
+                <option value="steel_alloy">Acero aleado templado (Sut = 980 MPa, Sy = 780 MPa)</option>
+                <option value="aluminum">Aleación de Aluminio 2024/7050 (Sut = 470 MPa, Sy = 340 MPa)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="fat-surf">Acabado y ambiente</label>
+              <select id="fat-surf" onchange="updateFatigue()">
+                <option value="1.00">Pulido espejo en laboratorio (C_sup = 1.00)</option>
+                <option value="0.82" selected>Maquinado comercial (C_sup ≈ 0.82)</option>
+                <option value="0.62">Laminado en caliente / forjado (C_sup ≈ 0.62)</option>
+                <option value="0.50">Ambiente marino / corrosión (reducción −50 %)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="fat-temp">Temperatura y confiabilidad</label>
+              <select id="fat-temp" onchange="updateFatigue()">
+                <option value="1.00">Ambiente (20 °C) · 50 % conf. (C = 1.00)</option>
+                <option value="0.897" selected>Ambiente (20 °C) · 90 % conf. (C_conf = 0.90)</option>
+                <option value="0.814">Ambiente (20 °C) · 99 % conf. (C_conf = 0.81)</option>
+                <option value="0.72">Alta temperatura (&gt; 350 °C, sin rodilla infinita)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div class="control-group">
+              <label class="control-label" for="input-smax"><span>Esfuerzo máximo σ<sub>máx</sub> (MPa)</span></label>
+              <div class="dual-input">
+                <input type="range" id="slider-smax" min="0" max="700" step="10" value="260" oninput="syncFatFromSlider('max', this.value)">
+                <input type="number" id="input-smax" min="0" max="700" step="10" value="260" oninput="syncFatFromNumber('max', this.value)">
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="input-smin"><span>Esfuerzo mínimo σ<sub>mín</sub> (MPa)</span></label>
+              <div class="dual-input">
+                <input type="range" id="slider-smin" min="-400" max="400" step="10" value="-40" oninput="syncFatFromSlider('min', this.value)">
+                <input type="number" id="input-smin" min="-400" max="400" step="10" value="-40" oninput="syncFatFromNumber('min', this.value)">
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" onclick="setFatCycle(180, -180)">Invertido puro (R = −1)</button>
+              <button type="button" class="btn" onclick="setFatCycle(220, 0)">Repetido 0→σ (R = 0)</button>
+            </div>
+          </div>
+
+          <div class="dual-charts">
+            <div class="svg-wrap">
+              <svg id="svg-sn" viewBox="0 0 460 290" role="img" aria-label="Diagrama S-N logarítmico comparando acero con rodilla de fatiga y aluminio sin asíntota"></svg>
+            </div>
+            <div class="svg-wrap">
+              <svg id="svg-goodman" viewBox="0 0 460 290" role="img" aria-label="Diagrama de Goodman modificado con línea de fluencia de Langer"></svg>
+            </div>
+          </div>
+
+          <div class="readout-row">
+            <div class="stat">
+              <span class="stat-label">Límite corregido S<sub>e</sub> / S<sub>f</sub></span>
+              <span class="figure-value" id="out-se">—</span>
+              <span class="stat-note" id="out-se-base">Teórico S'e: —</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Componente alternante σ<sub>a</sub></span>
+              <span class="figure-value" id="out-sa">—</span>
+              <span class="stat-note" id="out-sm">Esfuerzo medio σ<sub>m</sub>: —</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Factor de seguridad fatiga N<sub>f</sub></span>
+              <span class="figure-value" id="out-nf">—</span>
+              <span class="stat-delta" id="out-life">—</span>
+            </div>
+          </div>
+          <div class="status-banner" id="fat-verdict">—</div>
+        </div>
+        <p class="source">Ecuación de Goodman modificada: σ<sub>a</sub>/S<sub>e</sub> + σ<sub>m</sub>/S<sub>ut</sub> = 1/N<sub>f</sub>; línea de fluencia: σ<sub>a</sub>/S<sub>y</sub> + σ<sub>m</sub>/S<sub>y</sub> = 1. Basado en Norton (cap. 4), Mott (cap. 5) y Timoshenko.</p>
+      </figure>
+    </section>
+
+    <!-- SECCIÓN 7 -->
+    <section id="sec-seguridad" class="story-section reveal">
+      <span class="kicker">07 · Fijación del coeficiente de seguridad</span>
+      <h2>El coeficiente de seguridad N absorbe la incertidumbre de las cargas, el material y el riesgo humano</h2>
+
+      <div class="section-grid">
+        <div class="prose">
+          <p>
+            Todo método de diseño exige que el esfuerzo de trabajo permanezca por debajo de un esfuerzo admisible o de diseño: <strong><em>σ<sub>d</sub> = S<sub>y</sub> / N</em></strong> en materiales dúctiles (evitando deformaciones permanentes) y <strong><em>σ<sub>d</sub> = S<sub>ut</sub> / N</em></strong> en materiales frágiles o quebradizos (evitando la fractura). Pero fijar <em>N</em> no es elegir un número arbitrario: un valor demasiado bajo arriesga la integridad física; un valor excesivo encarece y sobredimensiona la máquina.
+          </p>
+          <p>
+            Siguiendo los criterios clásicos de Timoshenko, Mott y Norton, <em>N</em> se dimensiona evaluando cuatro dimensiones: la precisión con la que se conocen las cargas (estáticas permanentes frente a cargas dinámicas, variables o súbitas), la homogeneidad del material y la calidad de sus ensayos, el entorno de operación (corrosión, temperatura o gradientes térmicos) y la gravedad de una eventual falla.
+          </p>
+          <div class="data-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Escenario de diseño</th>
+                  <th class="num">Rango típico N</th>
+                  <th>Criterio base</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Aeroespacial controlado, cargas medidas</td>
+                  <td class="num">1.25 – 1.50</td>
+                  <td>S<sub>y</sub> o S<sub>e</sub></td>
+                </tr>
+                <tr>
+                  <td>Acero dúctil, carga estática permanente</td>
+                  <td class="num">1.50 – 2.00</td>
+                  <td>S<sub>y</sub> (Timoshenko n = 2)</td>
+                </tr>
+                <tr>
+                  <td>Maquinaria industrial, cargas variables / choques</td>
+                  <td class="num">2.50 – 3.50</td>
+                  <td>S<sub>e</sub> + Goodman / S<sub>y</sub></td>
+                </tr>
+                <tr>
+                  <td>Materiales frágiles (fundición, hormigón, madera)</td>
+                  <td class="num">3.00 – 5.00+</td>
+                  <td>S<sub>ut</sub> o S<sub>uc</sub></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE LAB 6: SAFETY FACTOR SELECTOR -->
+        <figure class="figure-block">
+          <figcaption>
+            <h3 class="chart-title">Selector ponderado de coeficiente de seguridad N</h3>
+            <p class="chart-sub">Evalúa las cuatro incertidumbres del proyecto para fijar N y calcular el esfuerzo admisible σ<sub>d</sub></p>
+          </figcaption>
+
+          <div class="figure-panel">
+            <div class="controls-row">
+              <div class="control-group">
+                <label class="control-label" for="sf-loads">Incertidumbre de carga</label>
+                <select id="sf-loads" onchange="updateSafetyFactor()">
+                  <option value="1.15">Estática permanente bien conocida</option>
+                  <option value="1.35" selected>Operación industrial con fluctuaciones moderadas</option>
+                  <option value="1.65">Cargas súbitas, impactos o vibración severa</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="sf-mat">Homogeneidad del material</label>
+                <select id="sf-mat" onchange="updateSafetyFactor()">
+                  <option value="1.10">Acero forjado certificado con ensayo en lote</option>
+                  <option value="1.25" selected>Acero comercial laminado (valores de tabla)</option>
+                  <option value="1.50">Fundición / material frágil o alta dispersión</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="sf-env">Ambiente y fabricación</label>
+                <select id="sf-env" onchange="updateSafetyFactor()">
+                  <option value="1.05">Interior limpio a temperatura ambiente</option>
+                  <option value="1.20" selected>Taller industrial / humedad moderada</option>
+                  <option value="1.40">Corrosión, temperatura alta o soldadura crítica</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="sf-risk">Consecuencia de la falla</label>
+                <select id="sf-risk" onchange="updateSafetyFactor()">
+                  <option value="1.05">Falla menor sin riesgo (paro programado)</option>
+                  <option value="1.25" selected>Daño costoso de máquina o equipo</option>
+                  <option value="1.55">Riesgo grave para la seguridad humana</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="readout-row">
+              <div class="stat">
+                <span class="stat-label">Coeficiente N recomendado</span>
+                <span class="figure-value" id="out-sf-rec">—</span>
+                <span class="stat-bar"><span id="bar-sf-rec" style="width: 50%"></span></span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">σ<sub>d</sub> (Acero S<sub>y</sub> = 400 MPa)</span>
+                <span class="figure-value" id="out-sf-sd">—</span>
+                <span class="stat-note">Esfuerzo admisible de trabajo</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Clasificación del diseño</span>
+                <span class="figure-value" id="out-sf-class" style="font-size: 1.15rem;">—</span>
+                <span class="stat-delta" id="out-sf-note">—</span>
+              </div>
+            </div>
+          </div>
+          <p class="source">Criterio multiplicativo ponderado inspirado en los factores de proyecto de Norton, Mott y Timoshenko (ec. 5).</p>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 8 -->
+    <section id="sec-fracturas" class="story-section reveal">
+      <span class="kicker">08 · Diagnóstico forense de fallas</span>
+      <h2>La superficie de fractura registra si falló la carga estática, la fatiga cíclica o el contacto rodante</h2>
+
+      <div class="prose">
+        <p>
+          Cuando un componente real se rompe en servicio, la autopsia visual de la superficie de fractura revela la causa raíz y distingue un problema de sobrecarga accidental, un defecto de fabricación o un error de diseño frente a fatiga.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE LAB 7: FORENSIC FRACTURE ATLAS -->
+      <figure class="figure-block">
+        <figcaption>
+          <h3 class="chart-title">Atlas forense interactivo de superficies de fractura</h3>
+          <p class="chart-sub">Selecciona un patrón morfológico para inspeccionar sus zonas diagnósticas y la acción correctiva</p>
+        </figcaption>
+
+        <div class="figure-panel">
+          <div class="btn-row" role="group" aria-label="Patrones de fractura">
+            <button type="button" class="btn btn-primary" id="frac-btn-fatigue" onclick="setFractureMode('fatigue')">Fatiga por flexión rotativa</button>
+            <button type="button" class="btn" id="frac-btn-ductile" onclick="setFractureMode('ductile')">Sobrecarga estática dúctil</button>
+            <button type="button" class="btn" id="frac-btn-brittle" onclick="setFractureMode('brittle')">Fractura frágil / impacto</button>
+            <button type="button" class="btn" id="frac-btn-contact" onclick="setFractureMode('contact')">Fatiga superficial (Pitting)</button>
+          </div>
+
+          <div class="section-grid">
+            <div class="svg-wrap">
+              <svg id="svg-fracture" viewBox="0 0 440 280" role="img" aria-label="Diagrama morfológico de superficie de fractura"></svg>
+            </div>
+            <div style="display: grid; gap: var(--space-md); align-content: start;">
+              <h3 id="frac-title" style="margin: 0;">—</h3>
+              <p id="frac-desc" style="margin: 0; font-size: 1rem;">—</p>
+              <div class="data-table-wrap">
+                <table>
+                  <tbody>
+                    <tr>
+                      <th>Aspecto de superficie</th>
+                      <td id="frac-aspect">—</td>
+                    </tr>
+                    <tr>
+                      <th>Deformación previa</th>
+                      <td id="frac-deform">—</td>
+                    </tr>
+                    <tr>
+                      <th>Origen identificable</th>
+                      <td id="frac-origin">—</td>
+                    </tr>
+                    <tr>
+                      <th>Acción de rediseño</th>
+                      <td id="frac-fix">—</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="source">Síntesis forense basada en Norton (cap. 3, 4 y 5), Mott (cap. 3 y 5) y Beer &amp; Johnston (cap. 2).</p>
+      </figure>
+    </section>
+
+    <!-- AUTOEVALUACIÓN -->
+    <section id="sec-autoevaluacion" class="story-section reveal">
+      <span class="kicker">Comprobación de la capacidad</span>
+      <h2>Autoevaluación diagnóstica de la Unidad I</h2>
+      <div class="prose">
+        <p>
+          Verifica tu criterio ingenieril ante cuatro escenarios reales de diseño. Tus respuestas se conservan automáticamente si la sesión admite persistencia.
+        </p>
+      </div>
+
+      <div class="quiz-list" id="quiz-container">
+        <div class="quiz-item" data-q="q1">
+          <p class="quiz-q">1. Un eje de acero dúctil AISI 1020 opera en torsión pura (σ<sub>1</sub> = −σ<sub>2</sub>). ¿Qué criterio resulta inseguro en este cuadrante y por qué?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz('q1', 0, false)">Von Mises, porque subestima la fluencia por corte.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz('q1', 1, true)">Esfuerzo normal máximo (Rankine), porque su envolvente cuadrada excede la elipse real de fluencia en los cuadrantes II y IV.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz('q1', 2, false)">Tresca, porque asume que S<sub>ys</sub> = 0.75 S<sub>y</sub>.</button>
+          </div>
+          <p class="quiz-feedback" id="fb-q1"></p>
+        </div>
+
+        <div class="quiz-item" data-q="q2">
+          <p class="quiz-q">2. Tienes una barra con un chavetero fresado (K<sub>t</sub> = 2.8). ¿Cuándo puedes omitir K<sub>t</sub> en el cálculo del esfuerzo nominal y cuándo es obligatorio aplicarlo?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz('q2', 0, true)">Puede omitirse en carga estática sobre material dúctil (redistribución plástica), pero es obligatorio en fatiga (vía K<sub>f</sub>) y en materiales frágiles.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz('q2', 1, false)">Es obligatorio solo en carga estática dúctil y se omite en fatiga.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz('q2', 2, false)">Se omite siempre si el diámetro del eje supera 25 mm.</button>
+          </div>
+          <p class="quiz-feedback" id="fb-q2"></p>
+        </div>
+
+        <div class="quiz-item" data-q="q3">
+          <p class="quiz-q">3. En una roseta extensiométrica rectangular (0°, 45°, 90°), mides ε<sub>a</sub> = +400 με, ε<sub>b</sub> = +250 με y ε<sub>c</sub> = −100 με. ¿Cuál es la deformación cortante γ<sub>xy</sub>?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz('q3', 0, false)">γ<sub>xy</sub> = +550 με</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz('q3', 1, true)">γ<sub>xy</sub> = 2(250) − (400 − 100) = +200 με</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz('q3', 2, false)">γ<sub>xy</sub> = +150 με</button>
+          </div>
+          <p class="quiz-feedback" id="fb-q3"></p>
+        </div>
+
+        <div class="quiz-item" data-q="q4">
+          <p class="quiz-q">4. Al inspeccionar un eje fracturado observas ausencia de estricción, una zona lisa con anillos curvos concéntricos que parten de un filete agudo y otra zona granular opuesta. ¿Qué falló?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz('q4', 0, false)">Sobrecarga estática pura por tracción axial.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz('q4', 1, false)">Fluencia lenta por alta temperatura (arrastramiento).</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz('q4', 2, true)">Fatiga progresiva iniciada en la entalla (marcas de playa + rotura súbita final).</button>
+          </div>
+          <p class="quiz-feedback" id="fb-q4"></p>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top: var(--space-sm); align-items: center;">
+        <button type="button" class="btn" id="btn-reset-quiz" onclick="resetQuiz(this)">Reiniciar autoevaluación</button>
+        <span class="chart-sub" id="quiz-score-label">Progreso: 0 de 4 respondidas</span>
+      </div>
+    </section>
+
+    <footer class="sources-footer">
+      <span class="kicker">Fuentes de referencia de la unidad</span>
+      <p class="source">
+        Robert L. Norton, <em>Diseño de Máquinas: Un Enfoque Integrado</em> (caps. 1–4, apéndice G) · Robert L. Mott, <em>Diseño de Elementos de Máquinas</em> (caps. 2–5, 9, 12) · Ferdinand P. Beer, E. Russell Johnston Jr. et al., <em>Mecánica de Materiales</em>, 5.ª ed. (caps. 1–3, 7) · Stephen Timoshenko, <em>Resistencia de Materiales</em> (tomo I, caps. 1–3) · Compendio <em>Diseño de Elementos de Máquinas I</em> (caps. II–III).
+      </p>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    const APP_STATE = {
+      mohr: { sx: 120, sy: 0, txy: 70 },
+      fail: { mat: 'ductile', s1: 180, s2: -180 },
+      rosette: { mat: 'steel', ea: 420, eb: 165, ec: -45 },
+      kt: { geom: 'hole', regime: 'fatigue_steel', ratio: 0.20, r: 3.0 },
+      fatigue: { alloy: 'steel_med', surf: '0.82', temp: '0.897', smax: 260, smin: -40 },
+      fracture: 'fatigue',
+      quiz: {}
+    };
+
+    function clampNum(val, min, max, fallback) {
+      const n = parseFloat(val);
+      if (Number.isNaN(n)) return fallback;
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function el(id) {
+      return document.getElementById(id);
+    }
+
+    function svgEl(tag, attrs) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const k in attrs) {
+        node.setAttribute(k, String(attrs[k]));
+      }
+      return node;
+    }
+
+    function clearSvg(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    /* ==================== LAB 1: MOHR'S CIRCLE ==================== */
+    function setMohrPreset(type) {
+      const presets = {
+        uniaxial: { sx: 160, sy: 0, txy: 0 },
+        torsion: { sx: 0, sy: 0, txy: 110 },
+        shaft: { sx: 120, sy: 0, txy: 70 },
+        vessel: { sx: 140, sy: 70, txy: 0 }
+      };
+      const p = presets[type];
+      if (!p) return;
+      APP_STATE.mohr = { sx: p.sx, sy: p.sy, txy: p.txy };
+
+      const mapIds = ['uniaxial', 'torsion', 'shaft', 'vessel'];
+      mapIds.forEach(function (name) {
+        const b = el('mohr-preset-' + name);
+        if (b) b.classList.toggle('btn-primary', name === type);
+      });
+
+      syncMohrInputs();
+      updateMohr();
+      saveState();
+    }
+
+    function syncMohrInputs() {
+      const m = APP_STATE.mohr;
+      if (el('slider-sx')) el('slider-sx').value = m.sx;
+      if (el('input-sx')) el('input-sx').value = m.sx;
+      if (el('slider-sy')) el('slider-sy').value = m.sy;
+      if (el('input-sy')) el('input-sy').value = m.sy;
+      if (el('slider-txy')) el('slider-txy').value = m.txy;
+      if (el('input-txy')) el('input-txy').value = m.txy;
+    }
+
+    function syncMohrFromSlider(axis, val) {
+      const n = clampNum(val, -250, 250, 0);
+      APP_STATE.mohr[axis] = n;
+      const inp = el('input-' + axis);
+      if (inp) inp.value = n;
+      updateMohr();
+      saveState();
+    }
+
+    function syncMohrFromNumber(axis, val) {
+      const lim = axis === 'txy' ? 200 : 250;
+      const n = clampNum(val, -lim, lim, 0);
+      APP_STATE.mohr[axis] = n;
+      const sld = el('slider-' + axis);
+      if (sld) sld.value = n;
+      updateMohr();
+      saveState();
+    }
+
+    function updateMohr() {
+      const sx = APP_STATE.mohr.sx;
+      const sy = APP_STATE.mohr.sy;
+      const txy = APP_STATE.mohr.txy;
+
+      const avg = (sx + sy) / 2;
+      const dx = (sx - sy) / 2;
+      const R = Math.sqrt(dx * dx + txy * txy);
+      const s1 = avg + R;
+      const s2 = avg - R;
+      const tabs = Math.max(Math.abs(s1 - s2) / 2, Math.abs(s1) / 2, Math.abs(s2) / 2);
+      const thetaP = (Math.abs(dx) < 1e-6 && Math.abs(txy) < 1e-6) ? 0 : 0.5 * Math.atan2(txy, dx) * (180 / Math.PI);
+
+      if (el('out-s1')) el('out-s1').textContent = s1.toFixed(1) + ` MPa`;
+      if (el('out-s2')) el('out-s2').textContent = s2.toFixed(1) + ` MPa`;
+      if (el('out-tmax')) el('out-tmax').textContent = R.toFixed(1) + ` MPa`;
+      if (el('out-tabs')) el('out-tabs').textContent = `Absoluto 3D: ${tabs.toFixed(1)} MPa`;
+      if (el('out-thetap')) el('out-thetap').textContent = thetaP.toFixed(1) + `°`;
+      if (el('out-center')) el('out-center').textContent = `Centro C: ${avg.toFixed(1)} MPa`;
+
+      const svg = el('svg-mohr');
+      if (!svg) return;
+      clearSvg(svg);
+
+      const cx0 = 200;
+      const cy0 = 150;
+      const maxExtent = Math.max(120, Math.abs(s1) + 30, Math.abs(s2) + 30, R + 30);
+      const scale = 115 / maxExtent;
+
+      function mapX(s) { return cx0 + s * scale; }
+      function mapY(t) { return cy0 + t * scale; }
+
+      // Grid & axes
+      svg.appendChild(svgEl('line', { class: 'gridline', x1: 20, y1: cy0 - 110, x2: 375, y2: cy0 - 110 }));
+      svg.appendChild(svgEl('line', { class: 'gridline', x1: 20, y1: cy0 + 110, x2: 375, y2: cy0 + 110 }));
+      svg.appendChild(svgEl('line', { class: 'baseline', x1: 20, y1: cy0, x2: 380, y2: cy0 }));
+      svg.appendChild(svgEl('line', { class: 'baseline', x1: cx0, y1: 25, x2: cx0, y2: 275 }));
+
+      const txLbl = svgEl('text', { class: 'axis-tick', x: 378, y: cy0 - 8, 'text-anchor': 'end' });
+      txLbl.textContent = `σ (MPa)`;
+      svg.appendChild(txLbl);
+
+      const tyLbl = svgEl('text', { class: 'axis-tick', x: cx0 + 8, y: 34 });
+      tyLbl.textContent = `τ (horario ↓)`;
+      svg.appendChild(tyLbl);
+
+      // Mohr circle
+      const circleR = Math.max(2, R * scale);
+      svg.appendChild(svgEl('circle', {
+        cx: mapX(avg),
+        cy: cy0,
+        r: circleR,
+        stroke: 'var(--data-1)',
+        'stroke-width': '2.5',
+        fill: 'var(--surface-tint-1)'
+      }));
+
+      // Diameter X-Y
+      const x1 = mapX(sx), y1 = mapY(txy);
+      const x2 = mapX(sy), y2 = mapY(-txy);
+      svg.appendChild(svgEl('line', {
+        x1: x1, y1: y1, x2: x2, y2: y2,
+        stroke: 'var(--data-2)', 'stroke-width': '2'
+      }));
+
+      // Points X, Y, C, S1, S2
+      svg.appendChild(svgEl('circle', { cx: mapX(avg), cy: cy0, r: 3.5, fill: 'var(--on-surface)' }));
+      svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 4.5, fill: 'var(--data-2)' }));
+      svg.appendChild(svgEl('circle', { cx: x2, cy: y2, r: 4.5, fill: 'var(--data-2)' }));
+      svg.appendChild(svgEl('circle', { cx: mapX(s1), cy: cy0, r: 4.5, fill: 'var(--data-1)' }));
+      svg.appendChild(svgEl('circle', { cx: mapX(s2), cy: cy0, r: 4.5, fill: 'var(--data-1)' }));
+
+      const lblX = svgEl('text', { class: 'label-compare', x: x1 + 6, y: y1 + (txy >= 0 ? 14 : -8) });
+      lblX.textContent = `X(${sx}, ${txy})`;
+      svg.appendChild(lblX);
+
+      const lblS1 = svgEl('text', { class: 'label-story', x: mapX(s1) + 6, y: cy0 - 8 });
+      lblS1.textContent = `σ1=${s1.toFixed(0)}`;
+      svg.appendChild(lblS1);
+
+      const lblS2 = svgEl('text', { class: 'label-story', x: mapX(s2) - 6, y: cy0 + 16, 'text-anchor': 'end' });
+      lblS2.textContent = `σ2=${s2.toFixed(0)}`;
+      svg.appendChild(lblS2);
+
+      // Right side: Rotated principal element
+      const ex = 472, ey = 150;
+      const boxTitle = svgEl('text', { class: 'label-ink', x: ex, y: 40, 'text-anchor': 'middle' });
+      boxTitle.textContent = `Elemento principal (θp = ${thetaP.toFixed(1)}°)`;
+      svg.appendChild(boxTitle);
+
+      // Reference axes
+      svg.appendChild(svgEl('line', { class: 'gridline', x1: ex - 68, y1: ey, x2: ex + 68, y2: ey }));
+      svg.appendChild(svgEl('line', { class: 'gridline', x1: ex, y1: ey - 68, x2: ex, y2: ey + 68 }));
+
+      const gRot = svgEl('g', { transform: `translate(${ex}, ${ey}) rotate(${-thetaP.toFixed(2)})` });
+      gRot.appendChild(svgEl('rect', {
+        x: -28, y: -28, width: 56, height: 56,
+        fill: 'var(--surface-container)', stroke: 'var(--on-surface)', 'stroke-width': '1.8'
+      }));
+
+      // Principal stress arrows on rotated faces
+      const s1Dir = s1 >= 0 ? 1 : -1;
+      const s2Dir = s2 >= 0 ? 1 : -1;
+      if (Math.abs(s1) > 1) {
+        gRot.appendChild(svgEl('line', { x1: 28, y1: 0, x2: 52, y2: 0, stroke: 'var(--data-1)', 'stroke-width': '2' }));
+        gRot.appendChild(svgEl('line', { x1: -28, y1: 0, x2: -52, y2: 0, stroke: 'var(--data-1)', 'stroke-width': '2' }));
+        const a1 = s1Dir > 0 ? `M 47,-4 L 54,0 L 47,4` : `M 33,-4 L 26,0 L 33,4`;
+        const a2 = s1Dir > 0 ? `M -47,-4 L -54,0 L -47,4` : `M -33,-4 L -26,0 L -33,4`;
+        gRot.appendChild(svgEl('path', { d: a1, fill: 'none', stroke: 'var(--data-1)', 'stroke-width': '2' }));
+        gRot.appendChild(svgEl('path', { d: a2, fill: 'none', stroke: 'var(--data-1)', 'stroke-width': '2' }));
+      }
+      if (Math.abs(s2) > 1) {
+        gRot.appendChild(svgEl('line', { x1: 0, y1: -28, x2: 0, y2: -52, stroke: 'var(--data-2)', 'stroke-width': '2' }));
+        gRot.appendChild(svgEl('line', { x1: 0, y1: 28, x2: 0, y2: 52, stroke: 'var(--data-2)', 'stroke-width': '2' }));
+        const b1 = s2Dir > 0 ? `M -4,-47 L 0,-54 L 4,-47` : `M -4,-33 L 0,-26 L 4,-33`;
+        const b2 = s2Dir > 0 ? `M -4,47 L 0,54 L 4,47` : `M -4,33 L 0,26 L 4,33`;
+        gRot.appendChild(svgEl('path', { d: b1, fill: 'none', stroke: 'var(--data-2)', 'stroke-width': '2' }));
+        gRot.appendChild(svgEl('path', { d: b2, fill: 'none', stroke: 'var(--data-2)', 'stroke-width': '2' }));
+      }
+
+      const txtRot1 = svgEl('text', { class: 'label-story', x: 0, y: 5, 'text-anchor': 'middle' });
+      txtRot1.textContent = `τ=0`;
+      gRot.appendChild(txtRot1);
+      svg.appendChild(gRot);
+
+      const footNote = svgEl('text', { class: 'label-muted', x: ex, y: 245, 'text-anchor': 'middle' });
+      footNote.textContent = `Plano cortante máx. a ${(thetaP + 45).toFixed(1)}°`;
+      svg.appendChild(footNote);
+    }
+
+    /* ==================== LAB 2: FAILURE ENVELOPES ==================== */
+    function setFailPoint(s1, s2) {
+      APP_STATE.fail.s1 = s1;
+      APP_STATE.fail.s2 = s2;
+      if (el('slider-f-s1')) el('slider-f-s1').value = s1;
+      if (el('input-f-s1')) el('input-f-s1').value = s1;
+      if (el('slider-f-s2')) el('slider-f-s2').value = s2;
+      if (el('input-f-s2')) el('input-f-s2').value = s2;
+      updateFailurePlot();
+      saveState();
+    }
+
+    function syncFailFromSlider(which, val) {
+      const n = clampNum(val, -600, 600, 0);
+      APP_STATE.fail[which] = n;
+      const inp = el('input-f-' + which);
+      if (inp) inp.value = n;
+      updateFailurePlot();
+      saveState();
+    }
+
+    function syncFailFromNumber(which, val) {
+      const n = clampNum(val, -600, 600, 0);
+      APP_STATE.fail[which] = n;
+      const sld = el('slider-f-' + which);
+      if (sld) sld.value = n;
+      updateFailurePlot();
+      saveState();
+    }
+
+    function updateFailurePlot() {
+      const matSel = el('fail-material');
+      if (matSel) APP_STATE.fail.mat = matSel.value;
+      const isDuctile = APP_STATE.fail.mat === 'ductile';
+      const s1 = APP_STATE.fail.s1;
+      const s2 = APP_STATE.fail.s2;
+
+      const Sy = 450;
+      const Sut = 210;
+      const Suc = 750;
+
+      const svg = el('svg-failure');
+      if (!svg) return;
+      clearSvg(svg);
+
+      const cx = 240, cy = 195;
+      const maxAxis = isDuctile ? 650 : 850;
+      const scale = 155 / maxAxis;
+      function mx(v) { return cx + v * scale; }
+      function my(v) { return cy - v * scale; }
+
+      // Grid & axes
+      svg.appendChild(svgEl('line', { class: 'gridline', x1: 35, y1: my(isDuctile ? Sy : Sut), x2: 435, y2: my(isDuctile ? Sy : Sut) }));
+      svg.appendChild(svgEl('line', { class: 'gridline', x1: 35, y1: my(isDuctile ? -Sy : -Suc), x2: 435, y2: my(isDuctile ? -Sy : -Suc) }));
+      svg.appendChild(svgEl('line', { class: 'baseline', x1: 35, y1: cy, x2: 435, y2: cy }));
+      svg.appendChild(svgEl('line', { class: 'baseline', x1: cx, y1: 25, x2: cx, y2: 365 }));
+
+      const axX = svgEl('text', { class: 'axis-tick', x: 435, y: cy - 6, 'text-anchor': 'end' });
+      axX.textContent = `σ1 (MPa)`;
+      svg.appendChild(axX);
+      const axY = svgEl('text', { class: 'axis-tick', x: cx + 8, y: 34 });
+      axY.textContent = `σ2 (MPa)`;
+      svg.appendChild(axY);
+
+      if (isDuctile) {
+        // Rankine square
+        svg.appendChild(svgEl('rect', {
+          x: mx(-Sy), y: my(Sy),
+          width: 2 * Sy * scale, height: 2 * Sy * scale,
+          stroke: 'var(--data-context)', 'stroke-width': '1.6', 'stroke-dasharray': '5 4', fill: 'none'
+        }));
+
+        // Tresca hexagon: (Sy,0), (Sy,Sy), (0,Sy), (-Sy,0), (-Sy,-Sy), (0,-Sy)
+        const hexPts = [
+          [Sy, 0], [Sy, Sy], [0, Sy], [-Sy, 0], [-Sy, -Sy], [0, -Sy]
+        ].map(function (pt) { return mx(pt[0]).toFixed(1) + ',' + my(pt[1]).toFixed(1); }).join(' ');
+        svg.appendChild(svgEl('polygon', {
+          points: hexPts,
+          class: 'series-compare'
+        }));
+
+        // Von Mises ellipse sampled
+        let dVM = '';
+        for (let a = 0; a <= 360; a += 5) {
+          const rad = a * Math.PI / 180;
+          const c = Math.cos(rad), s = Math.sin(rad);
+          const denom = Math.sqrt(c * c - c * s + s * s);
+          const r = Sy / denom;
+          const px = mx(r * c), py = my(r * s);
+          dVM += (a === 0 ? 'M ' : ' L ') + px.toFixed(1) + ' ' + py.toFixed(1);
+        }
+        dVM += ' Z';
+        svg.appendChild(svgEl('path', {
+          d: dVM,
+          stroke: 'var(--data-1)', 'stroke-width': '2.5', fill: 'var(--surface-tint-1)'
+        }));
+
+        // Direct labels
+        const l1 = svgEl('text', { class: 'label-story', x: mx(Sy * 0.85), y: my(Sy * 1.15) });
+        l1.textContent = `Von Mises`;
+        svg.appendChild(l1);
+        const l2 = svgEl('text', { class: 'label-compare', x: mx(-Sy * 1.05), y: my(Sy * 0.25), 'text-anchor': 'end' });
+        l2.textContent = `Tresca`;
+        svg.appendChild(l2);
+        const l3 = svgEl('text', { class: 'label-muted', x: mx(Sy) + 4, y: my(-Sy) + 12 });
+        l3.textContent = `Rankine (insegura en II y IV)`;
+        svg.appendChild(l3);
+
+        // Compute safety factors
+        const svm = Math.sqrt(s1 * s1 - s1 * s2 + s2 * s2);
+        const nVM = svm > 0 ? Sy / svm : Infinity;
+        const sMax = Math.max(s1, s2, 0);
+        const sMin = Math.min(s1, s2, 0);
+        const tmax = (sMax - sMin) / 2;
+        const nTresca = tmax > 0 ? (0.5 * Sy) / tmax : Infinity;
+        const nRank = Math.max(Math.abs(s1), Math.abs(s2)) > 0 ? Sy / Math.max(Math.abs(s1), Math.abs(s2)) : Infinity;
+
+        if (el('lbl-crit-1')) el('lbl-crit-1').textContent = `N · Von Mises`;
+        if (el('lbl-crit-2')) el('lbl-crit-2').textContent = `N · Tresca (Cort. máx.)`;
+        if (el('lbl-crit-3')) el('lbl-crit-3').textContent = `N · Rankine (no usar en dúctil)`;
+        if (el('out-n-vm')) el('out-n-vm').textContent = Number.isFinite(nVM) ? nVM.toFixed(2) : '∞';
+        if (el('out-svm')) el('out-svm').textContent = `σ' = ${svm.toFixed(1)} MPa`;
+        if (el('out-n-tresca')) el('out-n-tresca').textContent = Number.isFinite(nTresca) ? nTresca.toFixed(2) : '∞';
+        if (el('out-tmax-f')) el('out-tmax-f').textContent = `τ_máx = ${tmax.toFixed(1)} MPa`;
+        if (el('out-n-rankine')) el('out-n-rankine').textContent = Number.isFinite(nRank) ? nRank.toFixed(2) : '∞';
+        if (el('out-rankine-note')) el('out-rankine-note').textContent = (s1 * s2 < 0) ? `Sobreestima resistencia aquí` : `Coincide en Q I y III`;
+
+        const vb = el('fail-verdict');
+        if (vb) {
+          vb.className = 'status-banner';
+          if (nVM < 1.0 && nRank >= 1.0) {
+            vb.classList.add('is-fail');
+            vb.textContent = `Alerta crítica: Von Mises predice fluencia (N = ${nVM.toFixed(2)} < 1), pero Rankine falsamente daría seguro (N = ${nRank.toFixed(2)}).`;
+          } else if (nVM < 1.0) {
+            vb.classList.add('is-fail');
+            vb.textContent = `Falla por fluencia dúctil (N_VM = ${nVM.toFixed(2)} < 1.0). Reducir carga o incrementar sección.`;
+          } else if (nTresca < 1.0 && nVM >= 1.0) {
+            vb.classList.add('is-warn');
+            vb.textContent = `Zona límite entre teorías: Von Mises resiste (N = ${nVM.toFixed(2)}), mientras Tresca más conservadora falla (N = ${nTresca.toFixed(2)}).`;
+          } else {
+            vb.classList.add('is-safe');
+            vb.textContent = `Estado seguro dentro de ambas envolventes dúctiles (N_VM = ${nVM.toFixed(2)}, N_Tresca = ${nTresca.toFixed(2)}).`;
+          }
+        }
+      } else {
+        // Brittle: Rankine box [-Suc..Sut] vs Modified Mohr
+        const rankPts = [
+          [Sut, Sut], [-Suc, Sut], [-Suc, -Suc], [Sut, -Suc]
+        ].map(function (pt) { return mx(pt[0]).toFixed(1) + ',' + my(pt[1]).toFixed(1); }).join(' ');
+        svg.appendChild(svgEl('polygon', {
+          points: rankPts,
+          stroke: 'var(--data-context)', 'stroke-width': '1.6', 'stroke-dasharray': '5 4', fill: 'none'
+        }));
+
+        // Modified Mohr polygon
+        const mmPts = [
+          [Sut, Sut], [-Sut, Sut], [-Suc, 0], [-Suc, -Suc], [0, -Suc], [Sut, -Sut]
+        ].map(function (pt) { return mx(pt[0]).toFixed(1) + ',' + my(pt[1]).toFixed(1); }).join(' ');
+        svg.appendChild(svgEl('polygon', {
+          points: mmPts,
+          stroke: 'var(--data-1)', 'stroke-width': '2.5', fill: 'var(--surface-tint-1)'
+        }));
+
+        const lm = svgEl('text', { class: 'label-story', x: mx(-Suc * 0.65), y: my(Sut * 0.85) });
+        lm.textContent = `Mohr Modificado`;
+        svg.appendChild(lm);
+        const lr = svgEl('text', { class: 'label-muted', x: mx(-Suc), y: my(Sut) - 8 });
+        lr.textContent = `Esfuerzo normal máx. (Sut / Suc)`;
+        svg.appendChild(lr);
+
+        // Compute Brittle safety factors
+        let invMM = 0;
+        const a = Math.max(s1, s2), b = Math.min(s1, s2);
+        if (a >= 0 && b >= 0) {
+          invMM = a / Sut;
+        } else if (a <= 0 && b <= 0) {
+          invMM = Math.abs(b) / Suc;
+        } else {
+          // a > 0, b < 0
+          if (Math.abs(b) <= a) {
+            invMM = a / Sut;
+          } else {
+            invMM = (Suc - Sut) * a / (Sut * Suc) - b / Suc;
+          }
+        }
+        const nMM = invMM > 0 ? 1 / invMM : Infinity;
+        const invRankB = Math.max(a > 0 ? a / Sut : 0, b < 0 ? Math.abs(b) / Suc : 0);
+        const nRankB = invRankB > 0 ? 1 / invRankB : Infinity;
+
+        if (el('lbl-crit-1')) el('lbl-crit-1').textContent = `N · Mohr Modificado`;
+        if (el('lbl-crit-2')) el('lbl-crit-2').textContent = `N · Esfuerzo normal máx.`;
+        if (el('lbl-crit-3')) el('lbl-crit-3').textContent = `Asimetría Suc / Sut`;
+        if (el('out-n-vm')) el('out-n-vm').textContent = Number.isFinite(nMM) ? nMM.toFixed(2) : '∞';
+        if (el('out-svm')) el('out-svm').textContent = `Criterio biaxial recomendado`;
+        if (el('out-n-tresca')) el('out-n-tresca').textContent = Number.isFinite(nRankB) ? nRankB.toFixed(2) : '∞';
+        if (el('out-tmax-f')) el('out-tmax-f').textContent = `Solo σ_max vs Sut/Suc`;
+        if (el('out-n-rankine')) el('out-n-rankine').textContent = (Suc / Sut).toFixed(2) + `×`;
+        if (el('out-rankine-note')) el('out-rankine-note').textContent = `Suc = ${Suc} MPa vs Sut = ${Sut} MPa`;
+
+        const vb = el('fail-verdict');
+        if (vb) {
+          vb.className = 'status-banner';
+          if (nMM < 1.0) {
+            vb.classList.add('is-fail');
+            vb.textContent = `Fractura frágil predicha por Mohr Modificado (N = ${nMM.toFixed(2)} < 1.0). Recuerda aplicar Kt completo.`;
+          } else {
+            vb.classList.add('is-safe');
+            vb.textContent = `Elemento frágil seguro según Mohr Modificado (N = ${nMM.toFixed(2)}).`;
+          }
+        }
+      }
+
+      // Plot active point
+      const px = mx(s1), py = my(s2);
+      svg.appendChild(svgEl('line', { x1: cx, y1: cy, x2: px, y2: py, stroke: 'var(--on-surface)', 'stroke-width': '1.2', 'stroke-dasharray': '3 3' }));
+      svg.appendChild(svgEl('circle', { cx: px, cy: py, r: 5.5, fill: 'var(--on-surface)', stroke: 'var(--background)', 'stroke-width': '1.5' }));
+      const pLbl = svgEl('text', { class: 'label-ink', x: px + 8, y: py - 8 });
+      pLbl.textContent = `(${s1}, ${s2})`;
+      svg.appendChild(pLbl);
+
+      if (el('out-biaxial-ratio')) {
+        el('out-biaxial-ratio').textContent = Math.abs(s1) > 0.1 ? (s2 / s1).toFixed(2) : '—';
+      }
+      if (el('out-quadrant')) {
+        let qTxt = 'Eje';
+        if (s1 > 0 && s2 > 0) qTxt = 'Cuadrante I (+, +)';
+        else if (s1 < 0 && s2 > 0) qTxt = 'Cuadrante II (−, +)';
+        else if (s1 < 0 && s2 < 0) qTxt = 'Cuadrante III (−, −)';
+        else if (s1 > 0 && s2 < 0) qTxt = 'Cuadrante IV (+, −)';
+        el('out-quadrant').textContent = qTxt;
+      }
+    }
+
+    /* ==================== LAB 3: STRAIN GAUGE ROSETTE ==================== */
+    function setRosettePreset(ea, eb, ec) {
+      APP_STATE.rosette.ea = ea;
+      APP_STATE.rosette.eb = eb;
+      APP_STATE.rosette.ec = ec;
+      ['ea', 'eb', 'ec'].forEach(function (k) {
+        if (el('slider-' + k)) el('slider-' + k).value = APP_STATE.rosette[k];
+        if (el('input-' + k)) el('input-' + k).value = APP_STATE.rosette[k];
+      });
+      updateRosette();
+      saveState();
+    }
+
+    function syncRosetteFromSlider(k, val) {
+      const n = clampNum(val, -800, 800, 0);
+      APP_STATE.rosette[k] = n;
+      if (el('input-' + k)) el('input-' + k).value = n;
+      updateRosette();
+      saveState();
+    }
+
+    function syncRosetteFromNumber(k, val) {
+      const n = clampNum(val, -800, 800, 0);
+      APP_STATE.rosette[k] = n;
+      if (el('slider-' + k)) el('slider-' + k).value = n;
+      updateRosette();
+      saveState();
+    }
+
+    function updateRosette() {
+      const matSel = el('rosette-mat');
+      if (matSel) APP_STATE.rosette.mat = matSel.value;
+      const mats = {
+        steel: { E: 200000, nu: 0.30 },
+        alu: { E: 71000, nu: 0.33 },
+        cast: { E: 110000, nu: 0.26 }
+      };
+      const m = mats[APP_STATE.rosette.mat] || mats.steel;
+      const ex = APP_STATE.rosette.ea;
+      const eb = APP_STATE.rosette.eb;
+      const ey = APP_STATE.rosette.ec;
+
+      const gxy = 2 * eb - (ex + ey);
+      const eAvg = (ex + ey) / 2;
+      const eRad = Math.sqrt(Math.pow((ex - ey) / 2, 2) + Math.pow(gxy / 2, 2));
+      const e1 = eAvg + eRad;
+      const e2 = eAvg - eRad;
+      const thetaP = (Math.abs(ex - ey) < 1e-6 && Math.abs(gxy) < 1e-6) ? 0 : 0.5 * Math.atan2(gxy, ex - ey) * (180 / Math.PI);
+
+      // Hooke's law in MPa (microstrain * 1e-6 * E_MPa)
+      const factor = m.E / (1 - m.nu * m.nu) * 1e-6;
+      const s1 = factor * (e1 + m.nu * e2);
+      const s2 = factor * (e2 + m.nu * e1);
+      const svm = Math.sqrt(s1 * s1 - s1 * s2 + s2 * s2);
+
+      if (el('out-gxy')) el('out-gxy').textContent = (gxy >= 0 ? '+' : '') + gxy.toFixed(0) + ` με`;
+      if (el('out-e12')) el('out-e12').textContent = `${e1.toFixed(0)} / ${e2.toFixed(0)} με`;
+      if (el('out-ros-s12')) el('out-ros-s12').textContent = `${s1.toFixed(1)} / ${s2.toFixed(1)} MPa`;
+      if (el('out-ros-vm')) el('out-ros-vm').textContent = `Von Mises σ' = ${svm.toFixed(1)} MPa · θp = ${thetaP.toFixed(1)}°`;
+
+      const svg = el('svg-rosette');
+      if (!svg) return;
+      clearSvg(svg);
+
+      const ox = 155, oy = 180;
+      svg.appendChild(svgEl('circle', { cx: ox, cy: oy, r: 5, fill: 'var(--on-surface)' }));
+
+      // Arm A (0 deg)
+      svg.appendChild(svgEl('line', { x1: ox, y1: oy, x2: ox + 135, y2: oy, stroke: 'var(--on-surface)', 'stroke-width': '2' }));
+      svg.appendChild(svgEl('rect', { x: ox + 45, y: oy - 11, width: 52, height: 22, fill: 'var(--surface-tint-1)', stroke: 'var(--data-1)', 'stroke-width': '1.8' }));
+      const tA = svgEl('text', { class: 'label-story', x: ox + 142, y: oy + 4 });
+      tA.textContent = `A (0°): ${ex} με`;
+      svg.appendChild(tA);
+
+      // Arm C (90 deg)
+      svg.appendChild(svgEl('line', { x1: ox, y1: oy, x2: ox, y2: oy - 135, stroke: 'var(--on-surface)', 'stroke-width': '2' }));
+      svg.appendChild(svgEl('rect', { x: ox - 11, y: oy - 97, width: 22, height: 52, fill: 'var(--surface-tint-2)', stroke: 'var(--data-2)', 'stroke-width': '1.8' }));
+      const tC = svgEl('text', { class: 'label-compare', x: ox - 12, y: oy - 144 });
+      tC.textContent = `C (90°): ${ey} με`;
+      svg.appendChild(tC);
+
+      // Arm B (45 deg)
+      svg.appendChild(svgEl('line', { x1: ox, y1: oy, x2: ox + 98, y2: oy - 98, stroke: 'var(--on-surface)', 'stroke-width': '2' }));
+      const gB = svgEl('g', { transform: `translate(${ox}, ${oy}) rotate(-45)` });
+      gB.appendChild(svgEl('rect', { x: 45, y: -11, width: 52, height: 22, fill: 'var(--surface-container)', stroke: 'var(--on-surface)', 'stroke-width': '1.8' }));
+      svg.appendChild(gB);
+      const tB = svgEl('text', { class: 'label-ink', x: ox + 104, y: oy - 98 });
+      tB.textContent = `B (45°): ${eb} με`;
+      svg.appendChild(tB);
+
+      // Right side: Principal direction readout diagram
+      const rx = 425, ry = 115;
+      svg.appendChild(svgEl('line', { class: 'gridline', x1: rx - 70, y1: ry, x2: rx + 70, y2: ry }));
+      svg.appendChild(svgEl('line', { class: 'gridline', x1: rx, y1: ry - 70, x2: rx, y2: ry + 70 }));
+      const gP = svgEl('g', { transform: `translate(${rx}, ${ry}) rotate(${-thetaP.toFixed(2)})` });
+      gP.appendChild(svgEl('line', { x1: -55, y1: 0, x2: 55, y2: 0, stroke: 'var(--data-1)', 'stroke-width': '2.5' }));
+      gP.appendChild(svgEl('line', { x1: 0, y1: -55, x2: 0, y2: 55, stroke: 'var(--data-2)', 'stroke-width': '2' }));
+      svg.appendChild(gP);
+
+      const p1 = svgEl('text', { class: 'label-ink', x: rx, y: 24, 'text-anchor': 'middle' });
+      p1.textContent = `Ejes principales (θp = ${thetaP.toFixed(1)}°)`;
+      svg.appendChild(p1);
+      const p2 = svgEl('text', { class: 'label-story', x: rx, y: 205, 'text-anchor': 'middle' });
+      p2.textContent = `σ1 = ${s1.toFixed(1)} MPa · σ2 = ${s2.toFixed(1)} MPa`;
+      svg.appendChild(p2);
+    }
+
+    /* ==================== LAB 4: STRESS CONCENTRATION Kt & Kf ==================== */
+    function syncKtFromSlider(which, val) {
+      const n = which === 'ratio' ? clampNum(val, 0.05, 0.60, 0.2) : clampNum(val, 0.5, 12.0, 3.0);
+      APP_STATE.kt[which] = n;
+      if (el('input-kt-' + which)) el('input-kt-' + which).value = n;
+      updateKt();
+      saveState();
+    }
+
+    function syncKtFromNumber(which, val) {
+      const n = which === 'ratio' ? clampNum(val, 0.05, 0.60, 0.2) : clampNum(val, 0.5, 12.0, 3.0);
+      APP_STATE.kt[which] = n;
+      if (el('slider-kt-' + which)) el('slider-kt-' + which).value = n;
+      updateKt();
+      saveState();
+    }
+
+    function updateKt() {
+      const geomEl = el('kt-geom');
+      const regEl = el('kt-regime');
+      if (geomEl) APP_STATE.kt.geom = geomEl.value;
+      if (regEl) APP_STATE.kt.regime = regEl.value;
+
+      const geom = APP_STATE.kt.geom;
+      const regime = APP_STATE.kt.regime;
+      const u = APP_STATE.kt.ratio;
+      const r = APP_STATE.kt.r;
+
+      if (el('lbl-kt-ratio')) {
+        el('lbl-kt-ratio').textContent = geom === 'hole' ? `Relación d / W (orificio/ancho)` : `Relación r / d (filete/diámetro)`;
+      }
+
+      let Kt = 1;
+      if (geom === 'hole') {
+        // Peterson / Norton Eq. G-13 polynomial fit
+        Kt = 3.0039 - 3.753 * u + 7.9735 * u * u - 9.2659 * Math.pow(u, 3) + 1.8145 * Math.pow(u, 4) + 2.9684 * Math.pow(u, 5);
+        Kt = Math.max(2.0, Math.min(3.0, Kt));
+      } else {
+        // Stepped shaft D/d ≈ 1.66 in tension/bending fit: Kt = 1 + A * (r/d)^(-b)
+        const rd = Math.max(0.03, u * 0.5);
+        Kt = 0.96 * Math.pow(rd, -0.25);
+        Kt = Math.max(1.25, Math.min(3.2, Kt));
+      }
+
+      // Neuber constant sqrt(a) in mm^0.5 (medium steel ~0.25 mm^0.5, high strength ~0.08 mm^0.5)
+      let sqrtA = 0.25;
+      if (regime === 'fatigue_hard') sqrtA = 0.08;
+      const q = 1 / (1 + sqrtA / Math.sqrt(r));
+
+      let Keff = Kt;
+      let effNote = `Carga frágil: aplica Kt íntegro`;
+      if (regime === 'static_ductile') {
+        Keff = 1.0;
+        effNote = `Fluencia local redistribuye picos`;
+      } else if (regime === 'fatigue_steel' || regime === 'fatigue_hard') {
+        Keff = 1 + q * (Kt - 1);
+        effNote = `Kf = 1 + q(Kt − 1)`;
+      }
+
+      if (el('out-kt')) el('out-kt').textContent = Kt.toFixed(2);
+      if (el('out-q')) el('out-q').textContent = (regime.startsWith('fatigue')) ? q.toFixed(2) : '—';
+      if (el('out-neuber')) el('out-neuber').textContent = (regime.startsWith('fatigue')) ? `√a = ${sqrtA} mm⁰·⁵` : `No aplica en carga estática`;
+      if (el('out-keff')) el('out-keff').textContent = Keff.toFixed(2) + `×`;
+      if (el('out-keff-note')) el('out-keff-note').textContent = effNote;
+
+      const svg = el('svg-kt');
+      if (!svg) return;
+      clearSvg(svg);
+
+      // Left schematic of plate/shaft
+      if (geom === 'hole') {
+        svg.appendChild(svgEl('rect', { x: 30, y: 40, width: 170, height: 150, fill: 'var(--surface-container)', stroke: 'var(--on-surface)', 'stroke-width': '1.8' }));
+        const holeR = Math.max(8, u * 62);
+        svg.appendChild(svgEl('circle', { cx: 115, cy: 115, r: holeR, fill: 'var(--background)', stroke: 'var(--on-surface)', 'stroke-width': '1.8' }));
+        svg.appendChild(svgEl('line', { class: 'gridline', x1: 115, y1: 30, x2: 115, y2: 205 }));
+        const gLbl = svgEl('text', { class: 'label-ink', x: 115, y: 222, 'text-anchor': 'middle' });
+        gLbl.textContent = `Sección crítica (d/W = ${u.toFixed(2)})`;
+        svg.appendChild(gLbl);
+      } else {
+        svg.appendChild(svgEl('path', {
+          d: `M 30 45 L 120 45 Q 132 45 132 72 L 210 72 L 210 158 L 132 158 Q 132 185 120 185 L 30 185 Z`,
+          fill: 'var(--surface-container)', stroke: 'var(--on-surface)', 'stroke-width': '1.8'
+        }));
+        svg.appendChild(svgEl('circle', { cx: 132, cy: 72, r: 5, fill: 'var(--data-1)' }));
+        const gLbl = svgEl('text', { class: 'label-ink', x: 120, y: 222, 'text-anchor': 'middle' });
+        gLbl.textContent = `Filete crítico (r = ${r.toFixed(1)} mm)`;
+        svg.appendChild(gLbl);
+      }
+
+      // Right plot: Stress profile across net ligament
+      const px0 = 265, py0 = 190, pw = 340, ph = 140;
+      svg.appendChild(svgEl('line', { class: 'gridline', x1: px0, y1: py0 - 45, x2: px0 + pw, y2: py0 - 45 }));
+      svg.appendChild(svgEl('line', { class: 'gridline', x1: px0, y1: py0 - 90, x2: px0 + pw, y2: py0 - 90 }));
+      svg.appendChild(svgEl('line', { class: 'gridline', x1: px0, y1: py0 - 135, x2: px0 + pw, y2: py0 - 135 }));
+      svg.appendChild(svgEl('line', { class: 'baseline', x1: px0, y1: py0, x2: px0 + pw, y2: py0 }));
+
+      // Nominal line (1.0x = 45px height)
+      svg.appendChild(svgEl('line', {
+        x1: px0, y1: py0 - 45, x2: px0 + pw, y2: py0 - 45,
+        stroke: 'var(--data-2)', 'stroke-width': '1.8', 'stroke-dasharray': '4 3'
+      }));
+      const nomLbl = svgEl('text', { class: 'label-compare', x: px0 + pw, y: py0 - 51, 'text-anchor': 'end' });
+      nomLbl.textContent = `Esfuerzo nominal (1.0× σ_nom)`;
+      svg.appendChild(nomLbl);
+
+      // Peak profile curve
+      const peakH = Math.min(142, Keff * 45);
+      const peakY = py0 - peakH;
+      const dProf = `M ${px0} ${peakY.toFixed(1)} C ${px0 + 45} ${peakY.toFixed(1)}, ${px0 + 95} ${py0 - 45}, ${px0 + pw} ${py0 - 42}`;
+      svg.appendChild(svgEl('path', {
+        d: dProf,
+        class: regime === 'static_ductile' ? 'series-pos' : 'series-story'
+      }));
+      svg.appendChild(svgEl('circle', { cx: px0, cy: peakY, r: 4.5, fill: regime === 'static_ductile' ? 'var(--data-3)' : 'var(--data-1)' }));
+
+      const pkLbl = svgEl('text', { class: 'label-story', x: px0 + 10, y: Math.max(24, peakY - 8) });
+      pkLbl.textContent = `Pico efectivo: ${Keff.toFixed(2)}× σ_nom (Kt = ${Kt.toFixed(2)})`;
+      svg.appendChild(pkLbl);
+
+      const xLbl = svgEl('text', { class: 'axis-tick', x: px0, y: py0 + 18 });
+      xLbl.textContent = `Borde de muesca (y = 0)`;
+      svg.appendChild(xLbl);
+      const xLbl2 = svgEl('text', { class: 'axis-tick', x: px0 + pw, y: py0 + 18, 'text-anchor': 'end' });
+      xLbl2.textContent = `Borde exterior de sección`;
+      svg.appendChild(xLbl2);
+    }
+
+    /* ==================== LAB 5: S-N & GOODMAN ==================== */
+    function setFatCycle(smax, smin) {
+      APP_STATE.fatigue.smax = smax;
+      APP_STATE.fatigue.smin = smin;
+      if (el('slider-smax')) el('slider-smax').value = smax;
+      if (el('input-smax')) el('input-smax').value = smax;
+      if (el('slider-smin')) el('slider-smin').value = smin;
+      if (el('input-smin')) el('input-smin').value = smin;
+      updateFatigue();
+      saveState();
+    }
+
+    function syncFatFromSlider(which, val) {
+      const n = which === 'max' ? clampNum(val, 0, 700, 260) : clampNum(val, -400, 400, -40);
+      APP_STATE.fatigue['s' + which] = n;
+      if (el('input-s' + which)) el('input-s' + which).value = n;
+      updateFatigue();
+      saveState();
+    }
+
+    function syncFatFromNumber(which, val) {
+      const n = which === 'max' ? clampNum(val, 0, 700, 260) : clampNum(val, -400, 400, -40);
+      APP_STATE.fatigue['s' + which] = n;
+      if (el('slider-s' + which)) el('slider-s' + which).value = n;
+      updateFatigue();
+      saveState();
+    }
+
+    function updateFatigue() {
+      const alloyEl = el('fat-alloy');
+      const surfEl = el('fat-surf');
+      const tempEl = el('fat-temp');
+      if (alloyEl) APP_STATE.fatigue.alloy = alloyEl.value;
+      if (surfEl) APP_STATE.fatigue.surf = surfEl.value;
+      if (tempEl) APP_STATE.fatigue.temp = tempEl.value;
+
+      const alloys = {
+        steel_med: { Sut: 620, Sy: 420, isSteel: true, label: `Acero medio C` },
+        steel_alloy: { Sut: 980, Sy: 780, isSteel: true, label: `Acero aleado` },
+        aluminum: { Sut: 470, Sy: 340, isSteel: false, label: `Aluminio` }
+      };
+      const a = alloys[APP_STATE.fatigue.alloy] || alloys.steel_med;
+      const cSurf = parseFloat(APP_STATE.fatigue.surf) || 0.82;
+      const cTemp = parseFloat(APP_STATE.fatigue.temp) || 0.897;
+      const highTemp = APP_STATE.fatigue.temp === '0.72';
+
+      const SeBase = a.isSteel ? Math.min(700, 0.50 * a.Sut) : 0.36 * a.Sut;
+      const Se = SeBase * cSurf * cTemp;
+      const Sm1000 = 0.90 * a.Sut;
+
+      let smax = APP_STATE.fatigue.smax;
+      let smin = APP_STATE.fatigue.smin;
+      if (smin > smax) {
+        const tmp = smax; smax = smin; smin = tmp;
+      }
+      const sa = (smax - smin) / 2;
+      const sm = (smax + smin) / 2;
+
+      // Goodman modified (for tensile mean stress; compressive mean stress does not penalize Goodman)
+      const smPos = Math.max(0, sm);
+      const invNfGood = (sa / Se) + (smPos / a.Sut);
+      const invNfYield = (sa + smPos) / a.Sy;
+      const nf = Math.min(invNfGood > 0 ? 1 / invNfGood : 99, invNfYield > 0 ? 1 / invNfYield : 99);
+
+      if (el('out-se')) el('out-se').textContent = Se.toFixed(0) + ` MPa`;
+      if (el('out-se-base')) el('out-se-base').textContent = `Teórico S'e = ${SeBase.toFixed(0)} MPa`;
+      if (el('out-sa')) el('out-sa').textContent = sa.toFixed(0) + ` MPa`;
+      if (el('out-sm')) el('out-sm').textContent = `Esfuerzo medio σm = ${sm.toFixed(0)} MPa`;
+      if (el('out-nf')) el('out-nf').textContent = nf > 50 ? '> 50' : nf.toFixed(2);
+
+      // Equivalent completely reversed stress for S-N plot
+      const saEq = smPos >= a.Sut ? a.Sut : sa / Math.max(0.05, 1 - smPos / a.Sut);
+      let lifeTxt = `Vida infinita (> 10⁶ ciclos)`;
+      if (!a.isSteel || highTemp) lifeTxt = `Sin asíntota infinita (verificar ciclos)`;
+      if (invNfYield >= 1) lifeTxt = `Fluencia en primer ciclo`;
+      else if (invNfGood >= 1) {
+        // Basquin interpolation between 10^3 (Sm1000) and 10^6 (Se)
+        const bExp = Math.log10(Se / Sm1000) / 3;
+        const nLog = 3 + Math.log10(Math.max(0.2, saEq / Sm1000)) / bExp;
+        const nCycles = Math.pow(10, Math.max(1, Math.min(8, nLog)));
+        lifeTxt = `Vida finita ≈ ${nCycles < 1e4 ? nCycles.toFixed(0) : (nCycles / 1e3).toFixed(1) + '×10³'} ciclos`;
+      }
+      if (el('out-life')) el('out-life').textContent = lifeTxt;
+
+      const vb = el('fat-verdict');
+      if (vb) {
+        vb.className = 'status-banner';
+        if (invNfYield >= 1) {
+          vb.classList.add('is-fail');
+          vb.textContent = `Falla estática inmediata: la combinación (σa + σm = ${(sa + smPos).toFixed(0)} MPa) excede la fluencia Sy = ${a.Sy} MPa.`;
+        } else if (invNfGood >= 1) {
+          vb.classList.add('is-warn');
+          vb.textContent = `Por encima de la línea de Goodman (Nf = ${nf.toFixed(2)} < 1.0): diseño en vida finita. ${lifeTxt}.`;
+        } else {
+          vb.classList.add('is-safe');
+          vb.textContent = `Dentro de la zona segura de Goodman y fluencia (Nf = ${nf.toFixed(2)}). ${a.isSteel && !highTemp ? 'Vida infinita esperada.' : 'Sin límite asintótico estricto.'}`;
+        }
+      }
+
+      /* Draw S-N Diagram */
+      const svgSN = el('svg-sn');
+      if (svgSN) {
+        clearSvg(svgSN);
+        const x0 = 56, y0 = 240, w = 370, h = 195;
+        svgSN.appendChild(svgEl('line', { class: 'gridline', x1: x0, y1: y0 - 65, x2: x0 + w, y2: y0 - 65 }));
+        svgSN.appendChild(svgEl('line', { class: 'gridline', x1: x0, y1: y0 - 130, x2: x0 + w, y2: y0 - 130 }));
+        svgSN.appendChild(svgEl('line', { class: 'baseline', x1: x0, y1: y0, x2: x0 + w, y2: y0 }));
+        svgSN.appendChild(svgEl('line', { class: 'baseline', x1: x0, y1: 35, x2: x0, y2: y0 }));
+
+        const snTitle = svgEl('text', { class: 'label-ink', x: x0, y: 22 });
+        snTitle.textContent = `Diagrama S-N (escala log N)`;
+        svgSN.appendChild(snTitle);
+
+        // Log N from 10^3 to 10^8 (5 decades)
+        const decLabels = ['10³', '10⁴', '10⁵', '10⁶', '10⁷', '10⁸'];
+        decLabels.forEach(function (lbl, idx) {
+          const tx = x0 + (idx / 5) * w;
+          svgSN.appendChild(svgEl('line', { class: 'gridline', x1: tx, y1: 35, x2: tx, y2: y0 }));
+          const t = svgEl('text', { class: 'axis-tick', x: tx, y: y0 + 16, 'text-anchor': 'middle' });
+          t.textContent = lbl;
+          svgSN.appendChild(t);
+        });
+
+        const yMaxS = Math.max(1000, a.Sut * 1.05);
+        function mapSY(s) { return y0 - (s / yMaxS) * h; }
+        function mapNX(expN) { return x0 + ((expN - 3) / 5) * w; }
+
+        // Context reference line: Aluminum if steel selected, or Steel if aluminum selected
+        if (a.isSteel) {
+          const alPath = `M ${mapNX(3)} ${mapSY(420)} L ${mapNX(6)} ${mapSY(185)} L ${mapNX(8)} ${mapSY(125)}`;
+          svgSN.appendChild(svgEl('path', { d: alPath, class: 'series-compare' }));
+          const alLbl = svgEl('text', { class: 'label-compare', x: mapNX(8) - 4, y: mapSY(125) - 6, 'text-anchor': 'end' });
+          alLbl.textContent = `Aluminio (sin límite)`;
+          svgSN.appendChild(alLbl);
+        } else {
+          const stPath = `M ${mapNX(3)} ${mapSY(558)} L ${mapNX(6)} ${mapSY(240)} L ${mapNX(8)} ${mapSY(240)}`;
+          svgSN.appendChild(svgEl('path', { d: stPath, class: 'series-context' }));
+          const stLbl = svgEl('text', { class: 'label-muted', x: mapNX(8) - 4, y: mapSY(240) - 6, 'text-anchor': 'end' });
+          stLbl.textContent = `Acero ref.`;
+          svgSN.appendChild(stLbl);
+        }
+
+        // Main selected curve
+        const kneeY = mapSY(Se);
+        const endY = (a.isSteel && !highTemp) ? kneeY : mapSY(Se * 0.72);
+        const mainPath = `M ${mapNX(3)} ${mapSY(Sm1000)} L ${mapNX(6)} ${kneeY} L ${mapNX(8)} ${endY}`;
+        svgSN.appendChild(svgEl('path', { d: mainPath, class: 'series-story' }));
+        svgSN.appendChild(svgEl('circle', { cx: mapNX(6), cy: kneeY, r: 4, fill: 'var(--data-1)' }));
+
+        const seLbl = svgEl('text', { class: 'label-story', x: mapNX(6) + 6, y: kneeY - 8 });
+        seLbl.textContent = (a.isSteel && !highTemp) ? `Se = ${Se.toFixed(0)} MPa` : `Sf(10⁶) = ${Se.toFixed(0)} MPa`;
+        svgSN.appendChild(seLbl);
+
+        // Operating equivalent alternating stress line
+        const opY = Math.max(38, Math.min(y0 - 2, mapSY(saEq)));
+        svgSN.appendChild(svgEl('line', {
+          x1: x0, y1: opY, x2: x0 + w, y2: opY,
+          stroke: 'var(--on-surface)', 'stroke-width': '1.4', 'stroke-dasharray': '4 3'
+        }));
+        const opLbl = svgEl('text', { class: 'label-ink', x: x0 + 6, y: opY - 6 });
+        opLbl.textContent = `Esfuerzo equiv. operando ≈ ${saEq.toFixed(0)} MPa`;
+        svgSN.appendChild(opLbl);
+      }
+
+      /* Draw Modified Goodman Diagram */
+      const svgG = el('svg-goodman');
+      if (svgG) {
+        clearSvg(svgG);
+        const gx0 = 60, gy0 = 240, gw = 365, gh = 195;
+        const maxG = a.Sut * 1.08;
+        function mxG(s) { return gx0 + Math.max(-0.25 * a.Sut, s) / maxG * gw * 0.8 + gw * 0.16; }
+        function myG(s) { return gy0 - (s / maxG) * gh; }
+
+        const zeroX = mxG(0);
+        svgG.appendChild(svgEl('line', { class: 'gridline', x1: gx0, y1: myG(Se), x2: gx0 + gw, y2: myG(Se) }));
+        svgG.appendChild(svgEl('line', { class: 'baseline', x1: gx0, y1: gy0, x2: gx0 + gw, y2: gy0 }));
+        svgG.appendChild(svgEl('line', { class: 'baseline', x1: zeroX, y1: 35, x2: zeroX, y2: gy0 }));
+
+        const gTitle = svgEl('text', { class: 'label-ink', x: gx0, y: 22 });
+        gTitle.textContent = `Diagrama de Goodman Modificado (σm vs. σa)`;
+        svgG.appendChild(gTitle);
+
+        // Safe zone polygon (intersection of Goodman & Langer yield)
+        const sYieldX = mxG(a.Sy), sYieldY = myG(a.Sy);
+        const sUtX = mxG(a.Sut), sEY = myG(Se);
+
+        // Langer yield line
+        svgG.appendChild(svgEl('line', {
+          x1: zeroX, y1: sYieldY, x2: sYieldX, y2: gy0,
+          class: 'series-compare', 'stroke-dasharray': '5 3'
+        }));
+        const yLbl = svgEl('text', { class: 'label-compare', x: sYieldX + 4, y: gy0 - 10 });
+        yLbl.textContent = `Sy=${a.Sy}`;
+        svgG.appendChild(yLbl);
+
+        // Goodman line
+        svgG.appendChild(svgEl('line', {
+          x1: gx0, y1: sEY, x2: zeroX, y2: sEY,
+          class: 'series-story'
+        }));
+        svgG.appendChild(svgEl('line', {
+          x1: zeroX, y1: sEY, x2: sUtX, y2: gy0,
+          class: 'series-story'
+        }));
+        const uLbl = svgEl('text', { class: 'label-story', x: sUtX, y: gy0 + 16, 'text-anchor': 'middle' });
+        uLbl.textContent = `Sut=${a.Sut}`;
+        svgG.appendChild(uLbl);
+
+        const gSeLbl = svgEl('text', { class: 'label-story', x: zeroX + 6, y: sEY - 6 });
+        gSeLbl.textContent = `Se=${Se.toFixed(0)}`;
+        svgG.appendChild(gSeLbl);
+
+        // Operating point
+        const ptX = Math.max(gx0 + 5, Math.min(gx0 + gw - 5, mxG(sm)));
+        const ptY = Math.max(40, Math.min(gy0 - 2, myG(sa)));
+        svgG.appendChild(svgEl('line', { x1: zeroX, y1: gy0, x2: ptX, y2: ptY, stroke: 'var(--on-surface)', 'stroke-width': '1.2', 'stroke-dasharray': '3 3' }));
+        svgG.appendChild(svgEl('circle', { cx: ptX, cy: ptY, r: 5.5, fill: 'var(--on-surface)', stroke: 'var(--background)', 'stroke-width': '1.5' }));
+        const pTxt = svgEl('text', { class: 'label-ink', x: ptX + 8, y: ptY - 6 });
+        pTxt.textContent = `(${sm.toFixed(0)}, ${sa.toFixed(0)})`;
+        svgG.appendChild(pTxt);
+      }
+    }
+
+    /* ==================== LAB 6: SAFETY FACTOR ==================== */
+    function updateSafetyFactor() {
+      const fLoad = parseFloat((el('sf-loads') || {}).value) || 1.35;
+      const fMat = parseFloat((el('sf-mat') || {}).value) || 1.25;
+      const fEnv = parseFloat((el('sf-env') || {}).value) || 1.20;
+      const fRisk = parseFloat((el('sf-risk') || {}).value) || 1.25;
+
+      const N = fLoad * fMat * fEnv * fRisk;
+      const Sy = 400;
+      const sd = Sy / N;
+
+      if (el('out-sf-rec')) el('out-sf-rec').textContent = N.toFixed(2);
+      if (el('out-sf-sd')) el('out-sf-sd').textContent = sd.toFixed(1) + ` MPa`;
+
+      const bar = el('bar-sf-rec');
+      if (bar) {
+        const pct = Math.min(100, Math.max(15, ((N - 1.0) / 4.5) * 100));
+        bar.style.width = pct.toFixed(0) + '%';
+      }
+
+      let cls = `Diseño estándar`;
+      let note = `Equilibrio entre peso y confiabilidad`;
+      if (N < 1.8) {
+        cls = `Diseño ligero / controlado`;
+        note = `Requiere datos validados en prototipo`;
+      } else if (N > 3.0) {
+        cls = `Diseño altamente conservador`;
+        note = `Justificado por impacto, fragilidad o riesgo vital`;
+      }
+      if (el('out-sf-class')) el('out-sf-class').textContent = cls;
+      if (el('out-sf-note')) el('out-sf-note').textContent = note;
+    }
+
+    /* ==================== LAB 7: FORENSIC FRACTURE ATLAS ==================== */
+    const FRACTURE_DATA = {
+      fatigue: {
+        title: `Falla por fatiga en eje con flexión rotativa`,
+        desc: `Se observan dos zonas claramente diferenciadas en un metal normalmente dúctil: una región lisa aterciopelada con anillos concéntricos llamados marcas de playa que irradian desde el foco (filete o chavetero), y una zona final rugosa y cristalina donde la sección neta remanente colapsó súbitamente.`,
+        aspect: `Bimodal: zona lisa con estrías/marcas de playa + zona final rugosa`,
+        deform: `Nula o imperceptible (apariencia frágil en acero dúctil)`,
+        origin: `Foco superficial en concentrador de tensiones (chavetero, soldadura, marca)`,
+        fix: `Aumentar radio de filete, mejorar acabado superficial, introducir compresión residual (granallado)`
+      },
+      ductile: {
+        title: `Sobrecarga estática en material dúctil (copa y cono)`,
+        desc: `La pieza excedió la resistencia a fluencia y alcanzó la rotura por esfuerzo cortante. Presenta reducción apreciable del diámetro (estricción), una zona fibrosa central opaca y labios perimetrales inclinados a 45° respecto al eje de tracción.`,
+        aspect: `Superficie mate, fibrosa, con bordes inclinados a 45°`,
+        deform: `Alta deformación plástica y estricción visible antes de romper`,
+        origin: `Interior del cuello de estricción por coalescencia de microhuecos`,
+        fix: `Incrementar sección transversal, seleccionar acero de mayor Sy o verificar sobrecargas accidentales`
+      },
+      brittle: {
+        title: `Fractura frágil rápida por clivaje`,
+        desc: `Ocurre de forma repentina por esfuerzo normal máximo de tracción sin deformación plástica previa. La superficie es plana, perpendicular a la carga principal y brillante; las marcas en forma de V (chevron) apuntan hacia el origen de la grieta.`,
+        aspect: `Plana, granular o brillante, normal a σ1, con marcas chevron`,
+        deform: `Prácticamente nula (sin estricción)`,
+        origin: `Vértice de las marcas chevron (entalla aguda o defecto de colada)`,
+        fix: `Reducir concentradores de tensión, evitar impactos a baja temperatura o cambiar a material tenaz`
+      },
+      contact: {
+        title: `Fatiga superficial por contacto (picadura y descascarado)`,
+        desc: `Propia de dientes de engranes, levas y pistas de rodamientos sometidos a presiones cíclicas de Hertz. Aunque el contacto es compresivo, el esfuerzo cortante subsuperficial nuclea microgrietas que desprenden trozos superficiales (pitting) y luego grandes láminas (spalling).`,
+        aspect: `Cráteres y cavidades irregulares en la zona de rodadura`,
+        deform: `Localizada en la pista de contacto; pérdida de acabado superficial`,
+        origin: `Subsuperficial (a profundidad del esfuerzo cortante máximo hertziano)`,
+        fix: `Endurecimiento superficial (cementado/templado), mejorar lubricación o reducir carga de contacto`
+      }
+    };
+
+    function setFractureMode(mode) {
+      APP_STATE.fracture = mode;
+      const modes = ['fatigue', 'ductile', 'brittle', 'contact'];
+      modes.forEach(function (m) {
+        const b = el('frac-btn-' + m);
+        if (b) b.classList.toggle('btn-primary', m === mode);
+      });
+
+      const d = FRACTURE_DATA[mode] || FRACTURE_DATA.fatigue;
+      if (el('frac-title')) el('frac-title').textContent = d.title;
+      if (el('frac-desc')) el('frac-desc').textContent = d.desc;
+      if (el('frac-aspect')) el('frac-aspect').textContent = d.aspect;
+      if (el('frac-deform')) el('frac-deform').textContent = d.deform;
+      if (el('frac-origin')) el('frac-origin').textContent = d.origin;
+      if (el('frac-fix')) el('frac-fix').textContent = d.fix;
+
+      const svg = el('svg-fracture');
+      if (!svg) return;
+      clearSvg(svg);
+
+      const cx = 180, cy = 140;
+      if (mode === 'fatigue') {
+        svg.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 92, fill: 'var(--surface-container-low)', stroke: 'var(--on-surface)', 'stroke-width': '2' }));
+        // Beach marks radiating from top-left origin
+        const ox = cx - 64, oy = cy - 64;
+        [28, 52, 78, 106, 134].forEach(function (rad) {
+          svg.appendChild(svgEl('circle', {
+            cx: ox, cy: oy, r: rad, fill: 'none', stroke: 'var(--data-2)', 'stroke-width': '1.4', 'clip-path': 'url(#shaft-clip)'
+          }));
+        });
+        const defs = svgEl('defs', {});
+        const cp = svgEl('clipPath', { id: 'shaft-clip' });
+        cp.appendChild(svgEl('circle', { cx: cx, cy: cy, r: 90 }));
+        defs.appendChild(cp);
+        svg.appendChild(defs);
+
+        // Final brittle fast-fracture crescent at bottom-right
+        svg.appendChild(svgEl('path', {
+          d: `M ${cx - 10} ${cy + 90} A 92 92 0 0 0 ${cx + 90} ${cy - 10} Q ${cx + 35} ${cy + 35} ${cx - 10} ${cy + 90} Z`,
+          fill: 'var(--surface-tint-1)', stroke: 'var(--data-1)', 'stroke-width': '2'
+        }));
+        svg.appendChild(svgEl('circle', { cx: ox, cy: oy, r: 5, fill: 'var(--error)' }));
+
+        const l1 = svgEl('text', { class: 'label-ink', x: 292, y: 58 });
+        l1.textContent = `Foco de grieta`;
+        svg.appendChild(l1);
+        svg.appendChild(svgEl('line', { class: 'leader-line', x1: ox + 4, y1: oy, x2: 286, y2: 55 }));
+
+        const l2 = svgEl('text', { class: 'label-compare', x: 292, y: 120 });
+        l2.textContent = `Marcas de playa`;
+        svg.appendChild(l2);
+        svg.appendChild(svgEl('line', { class: 'leader-line', x1: cx - 5, y1: cy - 10, x2: 286, y2: 117 }));
+
+        const l3 = svgEl('text', { class: 'label-story', x: 292, y: 205 });
+        l3.textContent = `Rotura súbita final`;
+        svg.appendChild(l3);
+        svg.appendChild(svgEl('line', { class: 'leader-line', x1: cx + 52, y1: cy + 52, x2: 286, y2: 202 }));
+      } else if (mode === 'ductile') {
+        // Side profile of necked cup-and-cone
+        svg.appendChild(svgEl('path', {
+          d: `M 40 70 L 115 70 C 145 70, 155 96, 175 96 L 175 184 C 155 184, 145 210, 115 210 L 40 210 Z`,
+          fill: 'var(--surface-container)', stroke: 'var(--on-surface)', 'stroke-width': '2'
+        }));
+        svg.appendChild(svgEl('path', {
+          d: `M 175 96 L 195 114 L 195 166 L 175 184`,
+          fill: 'var(--surface-tint-1)', stroke: 'var(--data-1)', 'stroke-width': '2.2'
+        }));
+        svg.appendChild(svgEl('path', {
+          d: `M 360 70 L 285 70 C 255 70, 245 96, 225 96 L 205 114 L 205 166 L 225 184 C 245 184, 255 210, 285 210 L 360 210 Z`,
+          fill: 'var(--surface-container)', stroke: 'var(--on-surface)', 'stroke-width': '2'
+        }));
+        const l1 = svgEl('text', { class: 'label-story', x: 200, y: 45, 'text-anchor': 'middle' });
+        l1.textContent = `Estricción plástica + labios de corte a 45°`;
+        svg.appendChild(l1);
+        const l2 = svgEl('text', { class: 'label-ink', x: 200, y: 245, 'text-anchor': 'middle' });
+        l2.textContent = `Morfología «copa y cono»`;
+        svg.appendChild(l2);
+      } else if (mode === 'brittle') {
+        svg.appendChild(svgEl('rect', { x: 60, y: 75, width: 280, height: 120, fill: 'var(--surface-container-low)', stroke: 'var(--on-surface)', 'stroke-width': '2' }));
+        // Chevron marks pointing left toward origin
+        svg.appendChild(svgEl('circle', { cx: 74, cy: 135, r: 5, fill: 'var(--error)' }));
+        [115, 160, 205, 250, 295].forEach(function (vx) {
+          svg.appendChild(svgEl('path', {
+            d: `M ${vx + 22} 92 L ${vx} 135 L ${vx + 22} 178`,
+            fill: 'none', stroke: 'var(--data-2)', 'stroke-width': '2'
+          }));
+        });
+        const l1 = svgEl('text', { class: 'label-ink', x: 74, y: 55 });
+        l1.textContent = `Origen (las V apuntan hacia aquí)`;
+        svg.appendChild(l1);
+        svg.appendChild(svgEl('line', { class: 'leader-line', x1: 74, y1: 130, x2: 74, y2: 60 }));
+        const l2 = svgEl('text', { class: 'label-compare', x: 220, y: 225, 'text-anchor': 'middle' });
+        l2.textContent = `Marcas chevron sobre plano cristalino sin estricción`;
+        svg.appendChild(l2);
+      } else {
+        // Contact pitting cross-section
+        svg.appendChild(svgEl('rect', { x: 55, y: 125, width: 320, height: 90, fill: 'var(--surface-container)', stroke: 'var(--on-surface)', 'stroke-width': '2' }));
+        // Roller pressing down
+        svg.appendChild(svgEl('circle', { cx: 215, cy: 82, r: 42, fill: 'var(--background)', stroke: 'var(--on-surface)', 'stroke-width': '2' }));
+        // Pitted craters
+        svg.appendChild(svgEl('path', {
+          d: `M 165 125 Q 178 145 192 125 M 212 125 Q 230 152 248 125`,
+          fill: 'var(--background)', stroke: 'var(--data-1)', 'stroke-width': '2.5'
+        }));
+        svg.appendChild(svgEl('ellipse', { cx: 215, cy: 148, rx: 22, ry: 8, fill: 'var(--surface-tint-1)', stroke: 'var(--data-1)', 'stroke-dasharray': '3 2' }));
+        const l1 = svgEl('text', { class: 'label-story', x: 215, y: 242, 'text-anchor': 'middle' });
+        l1.textContent = `Cortante hertziano subsuperficial → picadura (pitting)`;
+        svg.appendChild(l1);
+      }
+
+      saveState();
+    }
+
+    /* ==================== SELF-CHECK QUIZ ==================== */
+    const QUIZ_EXPLANATIONS = {
+      q1: `Correcto/referencia: La envolvente cuadrada de Rankine sobresale en los cuadrantes II y IV, prediciendo mayor resistencia al corte de la que poseen los aceros dúctiles.`,
+      q2: `Correcto/referencia: En carga estática dúctil la fluencia local redistribuye la tensión; en fatiga o en materiales frágiles el pico de esfuerzos dispara la grieta.`,
+      q3: `Correcto/referencia: γxy = 2·ε45° − (εx + εy) = 2(250) − (400 − 100) = +200 με.`,
+      q4: `Correcto/referencia: Las marcas de playa concéntricas desde una muesca junto con una zona final rugosa son la firma inequívoca de la fatiga.`
+    };
+
+    function answerQuiz(qId, optIdx, isCorrect) {
+      APP_STATE.quiz[qId] = { optIdx: optIdx, isCorrect: isCorrect };
+      renderQuizItem(qId);
+      updateQuizSummary();
+      saveState();
+    }
+
+    function renderQuizItem(qId) {
+      const item = document.querySelector(`.quiz-item[data-q="${qId}"]`);
+      if (!item) return;
+      const saved = APP_STATE.quiz[qId];
+      const btns = item.querySelectorAll('.quiz-opt');
+      btns.forEach(function (b, idx) {
+        b.classList.remove('is-selected-correct', 'is-selected-wrong');
+        if (saved && saved.optIdx === idx) {
+          b.classList.add(saved.isCorrect ? 'is-selected-correct' : 'is-selected-wrong');
+        }
+      });
+      const fb = el('fb-' + qId);
+      if (fb) {
+        if (!saved) {
+          fb.textContent = '';
+        } else {
+          fb.textContent = (saved.isCorrect ? 'Correcto. ' : 'Revisa el criterio: ') + QUIZ_EXPLANATIONS[qId].replace('Correcto/referencia: ', '');
+        }
+      }
+    }
+
+    function updateQuizSummary() {
+      const keys = Object.keys(APP_STATE.quiz);
+      let hits = 0;
+      keys.forEach(function (k) {
+        if (APP_STATE.quiz[k] && APP_STATE.quiz[k].isCorrect) hits++;
+      });
+      const lbl = el('quiz-score-label');
+      if (lbl) lbl.textContent = `Progreso: ${keys.length} de 4 respondidas (${hits} correctas)`;
+    }
+
+    function resetQuiz(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Pulsa otra vez para confirmar reinicio`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = `Reiniciar autoevaluación`;
+      }
+      APP_STATE.quiz = {};
+      ['q1', 'q2', 'q3', 'q4'].forEach(renderQuizItem);
+      updateQuizSummary();
+      saveState();
+    }
+
+    /* ==================== STATE PERSISTENCE & INIT ==================== */
+    async function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(APP_STATE);
+        } catch (e) {
+          /* ignore host save errors */
+        }
+      }
+    }
+
+    function restoreState(saved) {
+      if (!saved || typeof saved !== 'object') return;
+      if (saved.mohr) APP_STATE.mohr = saved.mohr;
+      if (saved.fail) APP_STATE.fail = saved.fail;
+      if (saved.rosette) APP_STATE.rosette = saved.rosette;
+      if (saved.kt) APP_STATE.kt = saved.kt;
+      if (saved.fatigue) APP_STATE.fatigue = saved.fatigue;
+      if (saved.fracture) APP_STATE.fracture = saved.fracture;
+      if (saved.quiz) APP_STATE.quiz = saved.quiz;
+
+      syncMohrInputs();
+      if (el('fail-material')) el('fail-material').value = APP_STATE.fail.mat;
+      if (el('slider-f-s1')) el('slider-f-s1').value = APP_STATE.fail.s1;
+      if (el('input-f-s1')) el('input-f-s1').value = APP_STATE.fail.s1;
+      if (el('slider-f-s2')) el('slider-f-s2').value = APP_STATE.fail.s2;
+      if (el('input-f-s2')) el('input-f-s2').value = APP_STATE.fail.s2;
+
+      if (el('rosette-mat')) el('rosette-mat').value = APP_STATE.rosette.mat;
+      ['ea', 'eb', 'ec'].forEach(function (k) {
+        if (el('slider-' + k)) el('slider-' + k).value = APP_STATE.rosette[k];
+        if (el('input-' + k)) el('input-' + k).value = APP_STATE.rosette[k];
+      });
+
+      if (el('kt-geom')) el('kt-geom').value = APP_STATE.kt.geom;
+      if (el('kt-regime')) el('kt-regime').value = APP_STATE.kt.regime;
+      if (el('slider-kt-ratio')) el('slider-kt-ratio').value = APP_STATE.kt.ratio;
+      if (el('input-kt-ratio')) el('input-kt-ratio').value = APP_STATE.kt.ratio;
+      if (el('slider-kt-r')) el('slider-kt-r').value = APP_STATE.kt.r;
+      if (el('input-kt-r')) el('input-kt-r').value = APP_STATE.kt.r;
+
+      if (el('fat-alloy')) el('fat-alloy').value = APP_STATE.fatigue.alloy;
+      if (el('fat-surf')) el('fat-surf').value = APP_STATE.fatigue.surf;
+      if (el('fat-temp')) el('fat-temp').value = APP_STATE.fatigue.temp;
+      if (el('slider-smax')) el('slider-smax').value = APP_STATE.fatigue.smax;
+      if (el('input-smax')) el('input-smax').value = APP_STATE.fatigue.smax;
+      if (el('slider-smin')) el('slider-smin').value = APP_STATE.fatigue.smin;
+      if (el('input-smin')) el('input-smin').value = APP_STATE.fatigue.smin;
+    }
+
+    function setupRevealObserver() {
+      const nodes = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) {
+        nodes.forEach(function (n) { n.classList.add('is-visible'); });
+        return;
+      }
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      nodes.forEach(function (n) { obs.observe(n); });
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) restoreState(saved);
+        } catch (e) {
+          /* ignore host load errors */
+        }
+      }
+
+      updateMohr();
+      updateFailurePlot();
+      updateRosette();
+      updateKt();
+      updateFatigue();
+      updateSafetyFactor();
+      setFractureMode(APP_STATE.fracture);
+      ['q1', 'q2', 'q3', 'q4'].forEach(renderQuizItem);
+      updateQuizSummary();
+      setupRevealObserver();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+
+<script id="ulp-unified-js">
+(function(){
+  function wrapTables(){
+    document.querySelectorAll('table').forEach(function(t){
+      var p=t.parentElement, ok=false;
+      while(p && p!==document.body){ var o=getComputedStyle(p).overflowX; if(o==='auto'||o==='scroll'){ ok=true; p.classList.add('ulp-scroll'); if(!p.hasAttribute('tabindex')) p.setAttribute('tabindex','0'); if(!p.dataset.ulpHint){ p.dataset.ulpHint='1'; var h=document.createElement('div'); h.className='ulp-hint'; h.textContent='↔ Desliza para ver toda la tabla'; p.parentNode.insertBefore(h,p);} break; } p=p.parentElement; }
+      if(!ok){ var w=document.createElement('div'); w.className='ulp-scroll'; w.tabIndex=0; t.parentNode.insertBefore(w,t); w.appendChild(t);
+        var h2=document.createElement('div'); h2.className='ulp-hint'; h2.textContent='↔ Desliza para ver toda la tabla'; w.parentNode.insertBefore(h2,w); }
+    });
+  }
+  function expandVB(s){
+    // amplía el viewBox si algún texto se sale del dibujo (evita textos cortados)
+    var texts=s.querySelectorAll('text'); if(!texts.length) return;
+    var vb=s.viewBox.baseVal, minX=vb.x, maxX=vb.x+vb.width, pad=8, changed=false;
+    texts.forEach(function(t){ try{ var b=t.getBBox(); if(!b.width) return;
+      if(b.x+b.width+pad>maxX){ maxX=b.x+b.width+pad; changed=true; }
+      if(b.x-pad<minX){ minX=b.x-pad; changed=true; } }catch(e){} });
+    if(changed){ s.setAttribute('viewBox',[minX,vb.y,maxX-minX,vb.height].join(' ')); }
+  }
+  function fitSvgs(){
+    var narrow = window.matchMedia('(max-width:640px)').matches;
+    document.querySelectorAll('svg[viewBox]').forEach(function(s){
+      if(s.closest('button,.icon,[class*="icon"]')) return;
+      expandVB(s);
+      var vb=s.viewBox.baseVal; if(!vb||!vb.width) return;
+      if(s.getBoundingClientRect().width<2 && !s.dataset.ulpMin) return;
+      if(vb.width>=420){
+        var box=s.parentElement;
+        if(!box.classList.contains('ulp-svg-scroll')) box.classList.add('ulp-svg-scroll');
+        s.style.minWidth = narrow ? Math.round(vb.width*0.9)+'px' : '';
+        s.dataset.ulpMin='1';
+      }
+    });
+  }
+  function init(){ wrapTables(); fitSvgs(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  window.addEventListener('load',function(){ fitSvgs(); });
+  var t; window.addEventListener('resize',function(){ clearTimeout(t); t=setTimeout(fitSvgs,150); });
+  // Tras renderizar KaTeX, vuelve a medir
+  setTimeout(fitSvgs,1200);
+  // SVG que se generan dinámicamente (pestañas, controles)
+  var mt; new MutationObserver(function(muts){
+    if(!muts.some(function(m){ return [].some.call(m.addedNodes,function(n){ return n.nodeType===1 && (n.tagName==='svg'||n.querySelector&&n.querySelector('svg')); }); })) return;
+    clearTimeout(mt); mt=setTimeout(fitSvgs,80);
+  }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+</body>
+</html>

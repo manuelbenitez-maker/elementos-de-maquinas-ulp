@@ -1,0 +1,2888 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Unidad VI: Estudio Cinemático de Engranajes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared semantic & focus */
+      --positive: #198038;
+      --warning: #8a6300;
+      --warning-container: #fdf4d7;
+      --positive-container: #defbe6;
+      --error-container: #fff1f1;
+      --focus: #0f62fe;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.125rem, 1.35rem + 3vw, 3.5rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--font-body);
+      color: var(--on-surface);
+      background-color: var(--background);
+    }
+
+    body {
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.12;
+      letter-spacing: 0;
+      margin: var(--space-sm) 0 var(--space-md) 0;
+    }
+    .display-title strong { font-weight: 600; }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .section-title strong { font-weight: 600; }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: var(--space-lg) 0 var(--space-sm) 0;
+    }
+
+    .prose {
+      max-width: 65ch;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+
+    .prose-muted {
+      max-width: 65ch;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface-variant);
+    }
+
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .mono-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Masthead / Hero */
+    .masthead {
+      grid-column: 1 / -1;
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+      padding-top: var(--space-md);
+    }
+
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-bottom: var(--space-sm);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 400;
+    }
+
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .hero-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    /* Carbon Layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+    .key-tile {
+      border-bottom: var(--indicator);
+    }
+
+    /* Side Navigation */
+    .side-nav {
+      position: sticky;
+      top: var(--space-lg);
+      align-self: start;
+      border-right: var(--rule);
+      padding-right: var(--space-md);
+    }
+
+    .side-nav-list {
+      list-style: none;
+      margin: var(--space-md) 0 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .side-nav-link {
+      display: block;
+      padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+      text-decoration: none;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      line-height: 1.35;
+      border-left: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .side-nav-link:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .side-nav-link.is-active {
+      border-left: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+      background-color: var(--surface-container);
+    }
+
+    .side-nav-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      margin-right: var(--space-xs);
+    }
+
+    /* Main Content Flow */
+    .main-flow {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+
+    .unit-section {
+      padding-top: var(--space-sm);
+    }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    /* Formula Block */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0 var(--space-lg) 0;
+    }
+
+    .formula-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+    }
+
+    .formula-expr {
+      font-family: var(--font-label);
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      margin: var(--space-sm) 0;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+
+    .formula-note {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Callout / Notification strip */
+    .callout {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      margin: var(--space-md) 0;
+      max-width: 65ch;
+    }
+    .callout.is-positive { border-left-color: var(--tertiary); }
+    .callout.is-warning { border-left-color: var(--warning); }
+    .callout.is-error { border-left-color: var(--error); }
+
+    .callout-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    /* Controls & Inputs (Carbon style) */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .input-box, .select-box {
+      height: 40px;
+      background: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .layer .input-box, .layer .select-box {
+      background: var(--background);
+    }
+    .select-box {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+
+    .range-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .range-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 24px;
+    }
+
+    /* Carbon Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      height: 44px;
+      padding: 0 var(--space-lg) 0 var(--space-md);
+      border-radius: 0;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-compact {
+      min-height: 40px;
+      height: 40px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-ghost {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      padding: 0 var(--space-md);
+    }
+    .btn-ghost:hover {
+      background: var(--outline-variant);
+    }
+    .btn-ghost.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Tabs (Carbon baseline indicator) */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Split Studio / Lab Layout (Asymmetric 8 + 4 or 7 + 5) */
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    .lab-split-reverse {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    .canvas-stage {
+      background: var(--background);
+      border: var(--rule);
+      position: relative;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-stage canvas {
+      width: 100%;
+      height: 360px;
+      display: block;
+    }
+
+    .svg-stage {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stage-caption {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      background: var(--surface-container);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .swatch-1 { background: var(--data-1); }
+    .swatch-2 { background: var(--data-2); }
+    .swatch-3 { background: var(--data-3); }
+    .swatch-4 { background: var(--data-4); }
+    .swatch-ctx { background: var(--data-context); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+      margin: var(--space-md) 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+
+    thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 500;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+
+    tbody tr {
+      border-top: var(--rule);
+    }
+
+    tbody tr.is-highlighted {
+      background: var(--primary-container);
+    }
+
+    td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+    }
+
+    .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Cards & Lists */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .metric-tile {
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .metric-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+    .metric-tile.is-positive {
+      border-bottom: 2px solid var(--tertiary);
+    }
+    .metric-tile.is-error {
+      border-bottom: 2px solid var(--error);
+    }
+    .metric-tile.is-warning {
+      border-bottom: 2px solid var(--warning);
+    }
+
+    .metric-val {
+      font-family: var(--font-label);
+      font-size: 1.375rem;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface);
+    }
+
+    /* Status badge */
+    .status-banner {
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--tertiary);
+      background: var(--positive-container);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      margin-top: var(--space-md);
+    }
+    .status-banner.is-warning {
+      border-left-color: var(--warning);
+      background: var(--warning-container);
+    }
+    .status-banner.is-error {
+      border-left-color: var(--error);
+      background: var(--error-container);
+    }
+
+    /* Gear Taxonomy Selector */
+    .gear-type-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gear-type-btn {
+      width: 100%;
+      background: var(--surface-container);
+      border: 0;
+      border-top: var(--rule);
+      border-left: 3px solid transparent;
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      min-height: 48px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .gear-type-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .gear-type-btn.is-active {
+      background: var(--background);
+      border-left: 3px solid var(--primary);
+      font-weight: 600;
+    }
+
+    /* Interactive Nomenclature Hotspot buttons */
+    .nomen-list {
+      display: flex;
+      flex-direction: column;
+      max-height: 420px;
+      overflow-y: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    .nomen-item {
+      background: transparent;
+      border: 0;
+      border-top: var(--rule);
+      border-left: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      min-height: 44px;
+    }
+    .nomen-item:first-child { border-top: 0; }
+    .nomen-item:hover { background: var(--surface-container-high); }
+    .nomen-item.is-active {
+      background: var(--primary-container);
+      border-left: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* SVG Styling via CSS Tokens */
+    .svg-ink { stroke: var(--on-surface); }
+    .svg-ink-fill { fill: var(--on-surface); }
+    .svg-muted { stroke: var(--on-surface-variant); }
+    .svg-muted-fill { fill: var(--on-surface-variant); }
+    .svg-ctx { stroke: var(--data-context); }
+    .svg-primary { stroke: var(--data-1); }
+    .svg-primary-fill { fill: var(--data-1); }
+    .svg-purple { stroke: var(--data-2); }
+    .svg-purple-fill { fill: var(--data-2); }
+    .svg-teal { stroke: var(--data-3); }
+    .svg-teal-fill { fill: var(--data-3); }
+    .svg-magenta { stroke: var(--data-4); }
+    .svg-magenta-fill { fill: var(--data-4); }
+    .svg-surface-fill { fill: var(--surface-container); }
+    .svg-high-fill { fill: var(--surface-container-high); }
+    .svg-bg-fill { fill: var(--background); }
+    .svg-label {
+      font-family: var(--font-label);
+      font-size: 12px;
+      fill: var(--on-surface);
+    }
+    .svg-label-muted {
+      font-family: var(--font-label);
+      font-size: 12px;
+      fill: var(--on-surface-variant);
+    }
+
+    /* Details progressive disclosure */
+    details.carbon-details {
+      background: var(--surface-container);
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+      margin: var(--space-md) 0;
+    }
+    details.carbon-details summary {
+      padding: var(--space-md);
+      cursor: pointer;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 44px;
+    }
+    details.carbon-details summary::-webkit-details-marker { display: none; }
+    details.carbon-details .details-body {
+      padding: 0 var(--space-md) var(--space-md) var(--space-md);
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+    }
+
+    /* Quiz */
+    .quiz-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+    .quiz-opt {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .quiz-opt:hover {
+      background: var(--surface-container-high);
+    }
+    .quiz-opt.is-correct {
+      background: var(--positive-container);
+      border-left-color: var(--tertiary);
+    }
+    .quiz-opt.is-wrong {
+      background: var(--error-container);
+      border-left-color: var(--error);
+    }
+
+    /* Footer */
+    .unit-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .lab-split, .lab-split-reverse {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      aside.side-nav {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+
+<style id="ulp-unified">
+/* ===== ULP · ajuste común de estilo y diseño adaptable (celular / tablet / PC) ===== */
+:root{
+  --ulp-navy:#0f2c59; --ulp-blue:#1d5d9b; --ulp-accent:#f4a261;
+  --ulp-bar-h:52px;
+}
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-padding-top:calc(var(--ulp-bar-h) + 12px); }
+body{ overflow-wrap:break-word; -webkit-tap-highlight-color:rgba(15,98,254,.12); }
+img,video,iframe{ max-width:100%; height:auto; }
+
+/* Barra superior común */
+.ulp-topbar{
+  position:sticky; top:0; z-index:1000;
+  display:flex; align-items:center; gap:.75rem;
+  min-height:var(--ulp-bar-h);
+  padding:.35rem max(1rem, env(safe-area-inset-right)) .35rem max(1rem, env(safe-area-inset-left));
+  background:linear-gradient(135deg,var(--ulp-navy),var(--ulp-blue));
+  color:#fff; border-bottom:3px solid var(--ulp-accent);
+  font-family:'Segoe UI',system-ui,-apple-system,'IBM Plex Sans',sans-serif;
+}
+.ulp-topbar a{
+  display:inline-flex; align-items:center; gap:.4rem; flex:0 0 auto;
+  min-height:40px; padding:0 .8rem; border-radius:6px;
+  background:rgba(255,255,255,.14); color:#fff; text-decoration:none;
+  font-size:.88rem; font-weight:600; white-space:nowrap;
+}
+.ulp-topbar a:hover,.ulp-topbar a:focus-visible{ background:rgba(255,255,255,.26); outline:2px solid #fff; outline-offset:1px; }
+.ulp-label-short{ display:none; }
+.ulp-topbar .ulp-title{
+  flex:1 1 auto; min-width:0; font-size:.9rem; font-weight:600; letter-spacing:.2px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; opacity:.96;
+}
+.ulp-topbar .ulp-top-btn{ border:0; cursor:pointer; font:inherit; font-size:.88rem; font-weight:600; min-height:40px; padding:0 .8rem; border-radius:6px; background:rgba(255,255,255,.14); color:#fff; }
+.ulp-topbar .ulp-top-btn:hover{ background:rgba(255,255,255,.26); }
+@media (max-width:480px){
+  .ulp-topbar{ gap:.5rem; }
+  .ulp-topbar .ulp-label-long{ display:none; }
+  .ulp-topbar .ulp-label-short{ display:inline; }
+  .ulp-topbar .ulp-title{ font-size:.82rem; }
+}
+
+/* Barra lateral fija: el contenedor no debe crear su propio scroll */
+.page-grid{ overflow:clip !important; }
+.side-nav{ top:calc(var(--ulp-bar-h) + 12px) !important; max-height:calc(100vh - var(--ulp-bar-h) - 24px); overflow-y:auto; overscroll-behavior:contain; }
+
+/* Fórmulas largas, tablas y gráficos */
+.katex-display{ overflow-x:auto; overflow-y:hidden; max-width:100%; padding:.25rem 0; -webkit-overflow-scrolling:touch; }
+.katex-display > .katex{ max-width:none; }
+.ulp-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%; position:relative; }
+.ulp-scroll > table{ min-width:560px; }
+.ulp-scroll:focus-visible{ outline:2px solid var(--ulp-blue); outline-offset:2px; }
+.ulp-hint{ display:none; font-size:.78rem; color:#64748b; margin:.25rem 0 .5rem; font-family:'Segoe UI',system-ui,sans-serif; }
+.ulp-svg-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%; }
+canvas{ max-width:100%; }
+
+/* Controles táctiles */
+input[type="checkbox"],input[type="radio"]{ width:22px; height:22px; flex:0 0 auto; }
+select,button,input[type="number"],input[type="text"]{ font-size:max(16px,1em); }
+@media (pointer:coarse){
+  input[type="range"]{ box-sizing:content-box; padding-block:12px; background-clip:content-box; touch-action:pan-y; }
+  button,[role="tab"],summary,select{ min-height:44px; }
+  label{ min-height:32px; }
+  .side-nav a,.toc-link,.index-nav a{ min-height:44px; display:flex; align-items:center; }
+}
+
+/* Celular */
+@media (max-width:640px){
+  .page-grid{ padding-inline:max(.9rem, env(safe-area-inset-left)) !important; }
+  .ulp-hint{ display:block; }
+  .ulp-scroll > table{ min-width:520px; }
+  h1{ overflow-wrap:anywhere; hyphens:auto; }
+  .katex{ font-size:1em; }
+}
+/* Pantallas muy anchas: línea de lectura cómoda */
+@media (min-width:1600px){ .page-grid{ max-width:1360px !important; } }
+
+@media print{ .ulp-topbar,.ulp-hint{ display:none !important; } .side-nav{ position:static !important; max-height:none; } }
+</style>
+</head>
+<body>
+<div class="ulp-topbar" role="navigation" aria-label="Navegación de la plataforma"><a href="index.html" aria-label="Volver al índice de Elementos de Máquina">← <span class="ulp-label-long">Elementos de Máquina</span><span class="ulp-label-short">Índice</span></a><span class="ulp-title">Unidad VI · Engranajes</span><button type="button" class="ulp-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Ir al inicio">↑</button></div>
+
+  <div class="page-grid">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div class="masthead-meta">
+        <span class="tag">Unidad VI · Elementos de Máquinas</span>
+        <span class="tag tag-neutral">Capacidad: Distingue los distintos tipos de engranajes</span>
+      </div>
+      <h1 class="display-title">Estudio Cinemático de <strong>Engranajes</strong></h1>
+      <p class="prose-muted">
+        Desde la ley fundamental de engrane y las curvas conjugadas de evolvente y cicloide hasta el dimensionamiento geométrico, el control de interferencia, la corrección de perfiles y la cinemática espacial de los engranajes helicoidales.
+      </p>
+
+      <div class="hero-kpi-strip">
+        <div class="layer key-tile">
+          <span class="label">Ley fundamental</span>
+          <div class="key-value">ω₁ / ω₂ = Z₂ / Z₁</div>
+          <p class="formula-note">Relación constante cuando la normal en contacto pasa por el punto de paso</p>
+        </div>
+        <div class="layer">
+          <span class="label">Límite sin interferencia (20°)</span>
+          <div class="key-value">Z<sub>mín</sub> = 18</div>
+          <p class="formula-note">Dientes en piñón de evolvente con profundidad total frente a cremallera</p>
+        </div>
+        <div class="layer">
+          <span class="label">Relación de contacto mín.</span>
+          <div class="key-value">m<sub>f</sub> ≥ 1.20</div>
+          <p class="formula-note">Promedio de dientes acoplados simultáneamente para marcha continua</p>
+        </div>
+        <div class="layer">
+          <span class="label">Dientes virtuales helicoidales</span>
+          <div class="key-value">Z<sub>v</sub> = Z / cos³ψ</div>
+          <p class="formula-note">Engrane recto equivalente en el plano normal al diente</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar Index -->
+    <aside class="side-nav" aria-label="Índice de la Unidad VI">
+      <span class="label">Contenido de la unidad</span>
+      <ul class="side-nav-list" id="side-nav-list">
+        <li><a class="side-nav-link is-active" href="#sec-clasificacion"><span class="side-nav-num">6.1</span>Tipos de engranajes</a></li>
+        <li><a class="side-nav-link" href="#sec-ley-fundamental"><span class="side-nav-num">6.2</span>Ley de engrane y conjugadas</a></li>
+        <li><a class="side-nav-link" href="#sec-curvas"><span class="side-nav-num">6.3</span>Cicloide vs. Evolvente</a></li>
+        <li><a class="side-nav-link" href="#sec-rectos"><span class="side-nav-num">6.4</span>Cilíndricos rectos y normas</a></li>
+        <li><a class="side-nav-link" href="#sec-interferencia"><span class="side-nav-num">6.5</span>Interferencia y corrección</a></li>
+        <li><a class="side-nav-link" href="#sec-helicoidales"><span class="side-nav-num">6.6</span>Cilíndricos helicoidales</a></li>
+        <li><a class="side-nav-link" href="#sec-evaluacion"><span class="side-nav-num">6.7</span>Verificación conceptual</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Narrative Flow -->
+    <main class="main-flow">
+
+      <!-- 6.1 CLASIFICACIÓN -->
+      <section class="unit-section" id="sec-clasificacion">
+        <div class="section-head">
+          <span class="label">6.1 · Taxonomía y cinemática de ejes</span>
+          <h2 class="section-title">La disposición espacial de los ejes define <strong>el tipo de engranaje</strong></h2>
+        </div>
+
+        <p class="prose">
+          Los engranajes son ruedas dentadas destinadas a transmitir movimiento rotatorio, par torsional y potencia de un eje a otro mediante empuje mecánico positivo entre dientes acoplados. La primera decisión de diseño consiste en distinguir qué geometría de rueda y diente corresponde a la orientación relativa entre el eje conductor y el eje conducido.
+        </p>
+
+        <div class="lab-split-reverse">
+          <div class="layer">
+            <span class="label">Seleccione una familia para inspeccionar</span>
+            <div class="gear-type-list" id="gear-type-list" role="tablist" aria-label="Tipos de engranajes">
+              <button type="button" class="gear-type-btn is-active" onclick="selectGearType('rectos', this)">
+                <span>Cilíndricos rectos</span>
+                <span class="mono-num">Ejes paralelos</span>
+              </button>
+              <button type="button" class="gear-type-btn" onclick="selectGearType('helicoidales', this)">
+                <span>Cilíndricos helicoidales</span>
+                <span class="mono-num">Ejes paralelos / cruzados</span>
+              </button>
+              <button type="button" class="gear-type-btn" onclick="selectGearType('cremallera', this)">
+                <span>Piñón y cremallera</span>
+                <span class="mono-num">Rotación → lineal</span>
+              </button>
+              <button type="button" class="gear-type-btn" onclick="selectGearType('conicos', this)">
+                <span>Cónicos (rectos, espirales, Zerol)</span>
+                <span class="mono-num">Ejes concurrentes (90°)</span>
+              </button>
+              <button type="button" class="gear-type-btn" onclick="selectGearType('sinfin', this)">
+                <span>Tornillo sinfín y corona</span>
+                <span class="mono-num">Ejes a 90° no secantes</span>
+              </button>
+              <button type="button" class="gear-type-btn" onclick="selectGearType('hipoides', this)">
+                <span>Hipoides y espiroides</span>
+                <span class="mono-num">Ejes desplazados</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="svg-stage">
+            <div id="gear-type-diagram" aria-live="polite"></div>
+            <div class="stage-caption" id="gear-type-caption"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo de engranaje</th>
+                <th>Relación entre ejes</th>
+                <th>Cargas sobre el eje</th>
+                <th>Relación típica i</th>
+                <th>Aplicación característica</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cilíndrico recto</strong></td>
+                <td>Paralelos</td>
+                <td>Radial y tangencial (sin empuje axial)</td>
+                <td class="num-col">1 : 1 a 6 : 1</td>
+                <td>Reductores simples, trenes de potencia, cajas de cambio</td>
+              </tr>
+              <tr>
+                <td><strong>Cilíndrico helicoidal</strong></td>
+                <td>Paralelos (o cruzados a 90°)</td>
+                <td>Radial, tangencial y <strong>empuje axial</strong></td>
+                <td class="num-col">1 : 1 a 8 : 1</td>
+                <td>Transmisiones automotrices, alta velocidad y bajo ruido</td>
+              </tr>
+              <tr>
+                <td><strong>Cónico (recto / espiral / Zerol)</strong></td>
+                <td>Se intersecan (típicamente 90°)</td>
+                <td>Radial, tangencial y axial</td>
+                <td class="num-col">1 : 1 a 5 : 1</td>
+                <td>Cambio de dirección a 90°, engranajes de inglete (1:1)</td>
+              </tr>
+              <tr>
+                <td><strong>Tornillo sinfín y corona</strong></td>
+                <td>Cruzados a 90°, no se intersecan</td>
+                <td>Axial alta en sinfín, radial y lateral</td>
+                <td class="num-col">5 : 1 a 70 : 1</td>
+                <td>Altas reducciones en una etapa, sistemas con autobloqueo</td>
+              </tr>
+              <tr>
+                <td><strong>Hipoide</strong></td>
+                <td>Cruzados con desplazamiento (offset)</td>
+                <td>Radial, tangencial y axial elevada</td>
+                <td class="num-col">3 : 1 a 10 : 1</td>
+                <td>Diferenciales automotrices (baja altura del cardán)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6.2 LEY FUNDAMENTAL DE ENGRANE -->
+      <section class="unit-section" id="sec-ley-fundamental">
+        <div class="section-head">
+          <span class="label">6.2 · Cinemática del contacto entre dientes</span>
+          <h2 class="section-title">La normal común en el punto de contacto debe pasar por <strong>un punto de paso fijo</strong></h2>
+        </div>
+
+        <p class="prose">
+          Si dos cuerpos giratorios transmiten potencia sin resbalamiento pero con aceleraciones y desaceleraciones instantáneas dentro de cada ciclo de diente, el sistema sufre vibraciones, ruido severo y oscilaciones torsionales peligrosas. Para evitarlo, la cinemática exige una relación constante de velocidades angulares desde el instante en que un diente inicia contacto hasta que se desengrana.
+        </p>
+
+        <div class="callout">
+          <p class="callout-title">Enunciado de la Ley Fundamental de Engrane</p>
+          <p class="prose" style="margin:0;">
+            La recta trazada normal (perpendicular) a las superficies de dos dientes en contacto, en el punto de contacto instantáneo, debe cortar siempre la línea que une los centros de ambos engranajes en el mismo punto fijo: el <strong>punto de paso</strong> (<em>P</em>).
+          </p>
+        </div>
+
+        <div class="formula-grid">
+          <div class="formula-card">
+            <span class="label">Relación cinemática y de transmisión</span>
+            <div class="formula-expr">i = ω₁ / ω₂ = n₁ / n₂ = r<sub>p2</sub> / r<sub>p1</sub> = Z₂ / Z₁</div>
+            <p class="formula-note">Donde <em>Z</em> es el número de dientes, <em>n</em> la velocidad en rpm y <em>r<sub>p</sub></em> el radio primitivo. Si <em>i &gt; 1</em> el par es reductor; si <em>i &lt; 1</em> es multiplicador.</p>
+          </div>
+          <div class="formula-card">
+            <span class="label">Igualdad de velocidad periférica</span>
+            <div class="formula-expr">v<sub>t</sub> = ω₁ · r<sub>p1</sub> = ω₂ · r<sub>p2</sub> = π · D<sub>p1</sub> · n₁ / 60</div>
+            <p class="formula-note">En el punto de paso, las superficies primitivas ruedan una sobre otra sin deslizamiento relativo (v<sub>deslizamiento</sub> = 0 solo en <em>P</em>).</p>
+          </div>
+        </div>
+
+        <p class="prose">
+          Los círculos imaginarios tangentes entre sí cuyo punto de tangencia coincide con <em>P</em> constituyen las <strong>superficies primitivas</strong> (o círculos de paso). Cinemáticamente, un par de engranajes cilíndricos equivale a dos cilindros lisos de diámetros <em>D<sub>p1</sub></em> y <em>D<sub>p2</sub></em> que ruedan entre sí sin patinar. Las curvas reales de los flancos que satisfacen la ley fundamental para cualquier posición de giro se denominan <strong>superficies conjugadas</strong>.
+        </p>
+      </section>
+
+      <!-- 6.3 CURVAS CICLOIDES VS EVOLVENTE + SIMULADOR -->
+      <section class="unit-section" id="sec-curvas">
+        <div class="section-head">
+          <span class="label">6.3 · Geometría de superficies conjugadas</span>
+          <h2 class="section-title">Por qué la <strong>evolvente</strong> desplazó a la cicloide en transmisiones industriales</h2>
+        </div>
+
+        <p class="prose">
+          Cualquier perfil elegido arbitrariamente en una rueda permite construir matemáticamente su perfil conjugado en la rueda compañera. En la historia de la ingeniería mecánica, solo dos familias geométricas alcanzaron uso práctico masivo: las <strong>curvas cicloides</strong> y las <strong>curvas de evolvente (involuta)</strong>.
+        </p>
+
+        <div class="card-grid" style="margin-bottom: var(--space-lg);">
+          <div class="layer">
+            <span class="label">Perfil cicloidal</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Epicicloide + Hipocicloide</h3>
+            <p class="prose" style="font-size: 0.9375rem;">
+              Se genera por un punto fijo sobre un círculo auxiliar (círculo generador) que rueda sin deslizar por el exterior de la circunferencia primitiva (cabeza del diente, epicicloide) y por el interior (pie del diente, hipocicloide).
+            </p>
+            <ul style="margin:0; padding-left: var(--space-md); font-size: 0.875rem; color: var(--on-surface-variant);">
+              <li>La <strong>línea de engrane</strong> es una S formada por dos arcos de los círculos generadores que pasan por <em>P</em>.</li>
+              <li>El ángulo de presión varía continuamente de un máximo en los extremos a 0° en el punto de paso.</li>
+              <li>No sufre interferencia por socavado y ofrece baja presión superficial, pero <strong>exige distancia entre centros exacta</strong>: cualquier variación ΔC destruye la ley fundamental.</li>
+            </ul>
+          </div>
+
+          <div class="layer key-tile">
+            <span class="label">Perfil estándar industrial</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Evolvente de círculo (Involuta)</h3>
+            <p class="prose" style="font-size: 0.9375rem;">
+              Se traza manteniendo tenso un cordón que se desenrolla de un cilindro fijo llamado <strong>círculo base</strong> (<em>D<sub>b</sub> = D<sub>p</sub> cos φ</em>). El cordón siempre es normal a la involuta y tangente al círculo base.
+            </p>
+            <ul style="margin:0; padding-left: var(--space-md); font-size: 0.875rem; color: var(--on-surface-variant);">
+              <li>La <strong>recta de acción</strong> (línea de engrane) es la tangente común a los dos círculos base: una línea recta inclinada un ángulo de presión constante <em>φ</em>.</li>
+              <li><strong>Insensibilidad a ΔC</strong>: si aumenta la distancia entre centros, los círculos base no cambian; la recta de acción simplemente se inclina a un nuevo ángulo <em>φ<sub>w</sub></em> constante, manteniendo exacta la relación <em>Z₂/Z₁</em>.</li>
+              <li>Su cremallera conjugada tiene dientes de flancos rectos, facilitando el tallado por generación (hobbing).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- SIMULADOR INTERACTIVO DE ENGRANE Y CURVAS CONJUGADAS -->
+        <div class="layer">
+          <div class="controls-row" style="justify-content: space-between;">
+            <div>
+              <span class="label">Laboratorio cinemático interactivo</span>
+              <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Simulador de línea de engrane, recta de acción y tolerancia entre centros</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-compact" id="sim-play-btn" onclick="toggleSimPlay()">Pausar giro</button>
+              <button type="button" class="btn btn-secondary btn-compact" onclick="resetSim()">Reiniciar</button>
+            </div>
+          </div>
+
+          <div class="tab-bar" role="tablist" aria-label="Tipo de curva conjugada">
+            <button type="button" class="tab-btn is-active" id="tab-involute" onclick="setCurveMode('involute')">Curva de Evolvente (Involuta)</button>
+            <button type="button" class="tab-btn" id="tab-cycloid" onclick="setCurveMode('cycloid')">Curva Cicloide (Epicicloide / Hipocicloide)</button>
+          </div>
+
+          <div class="lab-split">
+            <div class="canvas-stage">
+              <div class="legend-row">
+                <span class="legend-item"><span class="swatch swatch-1"></span>Recta de acción / Línea de engrane</span>
+                <span class="legend-item"><span class="swatch swatch-2"></span>Círculos base / generadores</span>
+                <span class="legend-item"><span class="swatch swatch-3"></span>Punto de contacto instantáneo</span>
+                <span class="legend-item"><span class="swatch swatch-ctx"></span>Círculos primitivos</span>
+              </div>
+              <canvas id="meshCanvas" width="640" height="360"></canvas>
+              <div class="stage-caption">
+                <span id="sim-caption-left">Evolvente: el contacto recorre la recta tangente común a los círculos base.</span>
+                <span class="mono-num" id="sim-caption-right">φ<sub>w</sub> = 20.00°</span>
+              </div>
+            </div>
+
+            <div class="layer" style="padding: var(--space-md);">
+              <div class="controls-grid" style="grid-template-columns: 1fr;">
+                <div class="field">
+                  <label for="sim-phi">Ángulo de presión nominal φ</label>
+                  <select id="sim-phi" class="select-box" onchange="updateSimParams()">
+                    <option value="14.5">14.5° (sistema clásico obsoleto)</option>
+                    <option value="20" selected>20° (estándar AGMA / ISO)</option>
+                    <option value="25">25° (alta capacidad)</option>
+                  </select>
+                </div>
+
+                <div class="range-wrap">
+                  <div class="range-header">
+                    <span class="label">Desviación entre centros ΔC</span>
+                    <span class="mono-num" id="sim-dc-label">+0.00 m</span>
+                  </div>
+                  <input type="range" id="sim-dc" min="0" max="0.60" step="0.02" value="0" oninput="updateSimDeltaC(this.value)">
+                  <p class="formula-note" id="sim-dc-note">Distancia teórica nominal C₀ = m(Z₁+Z₂)/2.</p>
+                </div>
+
+                <div class="range-wrap">
+                  <div class="range-header">
+                    <span class="label">Ángulo de rotación manual θ₁</span>
+                    <span class="mono-num" id="sim-theta-label">0°</span>
+                  </div>
+                  <input type="range" id="sim-theta" min="0" max="360" step="1" value="0" oninput="scrubSimTheta(this.value)">
+                </div>
+              </div>
+
+              <div class="metric-grid" style="margin-top: var(--space-md);">
+                <div class="metric-tile is-primary">
+                  <span class="label">Ángulo de funcionamiento φ<sub>w</sub></span>
+                  <div class="metric-val" id="sim-phiw-val">20.00°</div>
+                </div>
+                <div class="metric-tile" id="sim-law-tile">
+                  <span class="label">Ley de engrane</span>
+                  <div class="metric-val" id="sim-law-val" style="font-size: 1rem;">Constante</div>
+                </div>
+              </div>
+
+              <div class="status-banner" id="sim-status-banner">
+                En evolvente, incrementar ΔC modifica φ<sub>w</sub> y reduce la relación de contacto, pero <strong>conserva constante la relación de velocidades ω₁/ω₂</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6.4 ENGRANAJES CILÍNDRICOS RECTOS: NOMENCLATURA Y SISTEMAS NORMALIZADOS -->
+      <section class="unit-section" id="sec-rectos">
+        <div class="section-head">
+          <span class="label">6.4 · Engranajes cilíndricos rectos</span>
+          <h2 class="section-title">Nomenclatura del diente, determinación de la forma y <strong>sistemas normalizados</strong></h2>
+        </div>
+
+        <p class="prose">
+          En los engranajes cilíndricos rectos, los dientes son paralelos al eje de rotación. El tamaño físico del diente se define mediante el <strong>módulo (<em>m</em>)</strong> en el sistema métrico ISO (milímetros de diámetro primitivo por diente) o el <strong>paso diametral (<em>P<sub>d</sub></em>)</strong> en el sistema inglés AGMA (dientes por pulgada). La relación de conversión entre ambos es exacta: <em>m = 25.4 / P<sub>d</sub></em>.
+        </p>
+
+        <!-- DIAGRAMA INTERACTIVO DE NOMENCLATURA -->
+        <div class="lab-split">
+          <div class="svg-stage">
+            <svg id="nomenSvg" viewBox="0 0 560 330" width="100%" aria-label="Diagrama de nomenclatura de diente de engranaje recto">
+              <!-- Pitch circle arc -->
+              <path d="M 40 190 Q 280 155 520 190" fill="none" class="svg-primary" stroke-width="1.8" stroke-dasharray="6 4" />
+              <!-- Addendum circle arc -->
+              <path d="M 40 112 Q 280 77 520 112" fill="none" class="svg-teal" stroke-width="1.5" stroke-dasharray="4 3" />
+              <!-- Dedendum / Root circle arc -->
+              <path d="M 40 278 Q 280 243 520 278" fill="none" class="svg-purple" stroke-width="1.5" stroke-dasharray="4 3" />
+              <!-- Clearance circle -->
+              <path d="M 40 256 Q 280 221 520 256" fill="none" class="svg-ctx" stroke-width="1" stroke-dasharray="2 3" />
+
+              <!-- Gear body & teeth profile (two full teeth and space between) -->
+              <path d="M 60 275 L 95 270 Q 108 268 112 248 L 126 178 Q 134 134 148 96 L 194 94 Q 208 134 216 178 L 230 248 Q 234 264 252 262 L 296 260 Q 314 261 318 245 L 332 175 Q 340 131 354 94 L 400 96 Q 414 134 422 178 L 436 248 Q 440 268 456 270 L 500 276 L 500 315 L 60 315 Z"
+                    class="svg-surface-fill svg-ink" stroke-width="2" />
+
+              <!-- Highlight overlays toggled by JS -->
+              <g id="hl-addendum">
+                <line x1="171" y1="95" x2="171" y2="172" class="svg-teal" stroke-width="3" />
+                <circle cx="171" cy="95" r="4" class="svg-teal-fill" />
+                <circle cx="171" cy="172" r="4" class="svg-teal-fill" />
+              </g>
+              <g id="hl-dedendum" opacity="0.25">
+                <line x1="274" y1="172" x2="274" y2="260" class="svg-purple" stroke-width="3" />
+                <circle cx="274" cy="172" r="4" class="svg-purple-fill" />
+                <circle cx="274" cy="260" r="4" class="svg-purple-fill" />
+              </g>
+              <g id="hl-espesor" opacity="0.25">
+                <line x1="127" y1="175" x2="215" y2="175" class="svg-primary" stroke-width="3.5" />
+              </g>
+              <g id="hl-paso" opacity="0.25">
+                <line x1="171" y1="162" x2="377" y2="162" class="svg-magenta" stroke-width="2.5" />
+                <circle cx="171" cy="162" r="3.5" class="svg-magenta-fill" />
+                <circle cx="377" cy="162" r="3.5" class="svg-magenta-fill" />
+              </g>
+              <g id="hl-holgura" opacity="0.25">
+                <line x1="468" y1="240" x2="468" y2="272" class="svg-ink" stroke-width="2.5" />
+              </g>
+              <g id="hl-cara" opacity="0.25">
+                <path d="M 332 175 Q 340 131 354 94" fill="none" class="svg-primary" stroke-width="4" />
+              </g>
+              <g id="hl-flanco" opacity="0.25">
+                <path d="M 318 245 L 332 175" fill="none" class="svg-purple" stroke-width="4" />
+              </g>
+
+              <!-- Static reference labels -->
+              <text x="48" y="106" class="svg-label-muted">Círculo exterior (Dₑ)</text>
+              <text x="48" y="182" class="svg-label">Círculo primitivo (Dₚ)</text>
+              <text x="48" y="294" class="svg-label-muted">Círculo de raíz (Dᵣ)</text>
+              <text x="155" y="84" class="svg-label">Cabeza</text>
+              <text x="242" y="284" class="svg-label">Fondo / Raíz</text>
+            </svg>
+            <div class="stage-caption">
+              <span id="nomen-detail-text">Addendum (a): distancia radial desde el círculo primitivo hasta el diámetro exterior del diente (a = 1.00 m).</span>
+            </div>
+          </div>
+
+          <div class="layer">
+            <span class="label" style="margin-bottom: var(--space-sm);">Elementos del perfil (haga clic para resaltar)</span>
+            <div class="nomen-list" id="nomen-list">
+              <button type="button" class="nomen-item is-active" onclick="selectNomen('addendum', this)"><strong>Addendum / Cabeza (a)</strong> — 1.00 m</button>
+              <button type="button" class="nomen-item" onclick="selectNomen('dedendum', this)"><strong>Dedendum / Pie (b)</strong> — 1.25 m</button>
+              <button type="button" class="nomen-item" onclick="selectNomen('espesor', this)"><strong>Espesor del diente (t)</strong> — p / 2 = πm / 2</button>
+              <button type="button" class="nomen-item" onclick="selectNomen('paso', this)"><strong>Paso circular (p)</strong> — π · m = π · Dₚ / Z</button>
+              <button type="button" class="nomen-item" onclick="selectNomen('holgura', this)"><strong>Holgura de fondo (c)</strong> — b − a = 0.25 m</button>
+              <button type="button" class="nomen-item" onclick="selectNomen('cara', this)"><strong>Cara del diente</strong> — Superficie sobre el círculo primitivo</button>
+              <button type="button" class="nomen-item" onclick="selectNomen('flanco', this)"><strong>Flanco del diente</strong> — Superficie bajo el círculo primitivo</button>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subhead">Sistemas normalizados, ángulo de presión y arco de engrane</h3>
+        <p class="prose">
+          Para garantizar la intercambiabilidad entre engranajes de cualquier número de dientes, la norma ISO (módulos preferidos Serie I: 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16 y 20 mm) y la norma AGMA fijan proporciones estandarizadas. El <strong>ángulo de presión nominal (φ)</strong> determina la curvatura del diente: <strong>14.5°</strong> se considera obsoleto por su alta tendencia a la interferencia; <strong>20°</strong> es el estándar industrial universal; y <strong>25°</strong> otorga mayor espesor en la base del diente (mayor resistencia a la flexión) a costa de incrementar la fuerza radial sobre los cojinetes.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parámetro geométrico</th>
+                <th>Símbolo</th>
+                <th>Sistema Modular ISO (φ = 20°)</th>
+                <th>AGMA Paso Grueso (P<sub>d</sub> &lt; 20)</th>
+                <th>AGMA Paso Fino (P<sub>d</sub> ≥ 20)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Altura de cabeza (Addendum)</td>
+                <td class="mono-num">a</td>
+                <td class="mono-num">1.00 · m</td>
+                <td class="mono-num">1.00 / P<sub>d</sub></td>
+                <td class="mono-num">1.00 / P<sub>d</sub></td>
+              </tr>
+              <tr>
+                <td>Altura de pie (Dedendum)</td>
+                <td class="mono-num">b</td>
+                <td class="mono-num">1.25 · m</td>
+                <td class="mono-num">1.25 / P<sub>d</sub></td>
+                <td class="mono-num">1.200 / P<sub>d</sub> + 0.002"</td>
+              </tr>
+              <tr>
+                <td>Holgura en raíz (Clearance)</td>
+                <td class="mono-num">c</td>
+                <td class="mono-num">0.25 · m</td>
+                <td class="mono-num">0.25 / P<sub>d</sub></td>
+                <td class="mono-num">0.200 / P<sub>d</sub> + 0.002"</td>
+              </tr>
+              <tr>
+                <td>Profundidad total / de trabajo</td>
+                <td class="mono-num">h<sub>t</sub> / h<sub>k</sub></td>
+                <td class="mono-num">2.25 m / 2.00 m</td>
+                <td class="mono-num">2.25 / P<sub>d</sub> / 2.00 / P<sub>d</sub></td>
+                <td class="mono-num">a + b / 2.00 / P<sub>d</sub></td>
+              </tr>
+              <tr>
+                <td>Diámetro primitivo y exterior</td>
+                <td class="mono-num">D<sub>p</sub> / D<sub>e</sub></td>
+                <td class="mono-num">m·Z / m·(Z + 2)</td>
+                <td class="mono-num">N / P<sub>d</sub> / (N + 2) / P<sub>d</sub></td>
+                <td class="mono-num">N / P<sub>d</sub> / (N + 2) / P<sub>d</sub></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="formula-grid">
+          <div class="formula-card">
+            <span class="label">Relación de contacto / Grado de recubrimiento</span>
+            <div class="formula-expr">m<sub>f</sub> = [ √(R<sub>e1</sub>² − R<sub>b1</sub>²) + √(R<sub>e2</sub>² − R<sub>b2</sub>²) − C·sen(φ) ] / (p·cos φ)</div>
+            <p class="formula-note">Cociente entre la longitud activa de la recta de acción y el paso base <em>p<sub>b</sub> = p cos φ</em>. Se recomienda <strong>m<sub>f</sub> ≥ 1.20</strong> (valores típicos 1.4–1.7).</p>
+          </div>
+          <div class="formula-card">
+            <span class="label">Arco de engrane (aproximación + retroceso)</span>
+            <div class="formula-expr">Arco de engrane = m<sub>f</sub> · p = Arco<sub>aprox</sub> + Arco<sub>retroceso</sub></div>
+            <p class="formula-note">El contacto inicia en la aproximación (cabeza del conducido contra flanco del motriz) y termina en el retroceso (cara del motriz contra flanco del conducido).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6.5 INTERFERENCIA Y CORRECCIÓN DE DENTADOS -->
+      <section class="unit-section" id="sec-interferencia">
+        <div class="section-head">
+          <span class="label">6.5 · Interferencia y modificación de perfiles</span>
+          <h2 class="section-title">Cómo evitar el socavado, ajustar centros no normalizados y <strong>optimizar cajas multiplicadoras</strong></h2>
+        </div>
+
+        <p class="prose">
+          La curva de evolvente existe únicamente por fuera del círculo base. Si la cabeza del diente de la rueda mayor penetra más allá del punto de tangencia de la recta de acción con el círculo base del piñón, la punta endurecida intenta invadir la zona no evolvente (chaflán de raíz) del piñón. Durante el tallado por generación, la herramienta corta y debilita la base del diente (<strong>socavación</strong>); en funcionamiento, los dientes se traban: es la <strong>interferencia</strong>.
+        </p>
+
+        <div class="card-grid" style="margin-bottom: var(--space-lg);">
+          <div class="layer">
+            <span class="label">Caso 1 · Corrección por interferencia</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Desplazamiento positivo (x₁ &gt; 0)</h3>
+            <p class="prose" style="font-size: 0.9375rem;">
+              Si <em>Z₁ &lt; 2 / sen²φ</em> (18 dientes para φ=20°, 32 para 14.5°, 12 para 25°), se aleja la herramienta cremallera del centro del piñón una magnitud <strong>+x₁·m</strong>. Con corrección cero en suma (<em>x₁ + x₂ = 0</em>), se aplica <em>x₂ = −x₁</em> en la rueda mayor para conservar la distancia entre centros estándar <em>C₀</em>.
+            </p>
+            <div class="formula-expr" style="font-size: 0.9375rem;">x<sub>mín</sub> = 1 − (Z₁ · sen²φ) / 2</div>
+          </div>
+
+          <div class="layer">
+            <span class="label">Caso 2 · Distancia entre centros no estándar</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Corrección general (x₁ + x₂ ≠ 0)</h3>
+            <p class="prose" style="font-size: 0.9375rem;">
+              Cuando una carcasa exige una distancia entre centros <em>C' ≠ m(Z₁+Z₂)/2</em>, se elige <em>x₁ + x₂</em> para ajustar los diámetros sin juego excesivo. Esto eleva o reduce el ángulo de presión de trabajo <em>φ<sub>w</sub></em> según la ecuación de involuta:
+            </p>
+            <div class="formula-expr" style="font-size: 0.9375rem;">inv(φ<sub>w</sub>) = inv(φ) + 2(x₁+x₂)·tan(φ) / (Z₁+Z₂)</div>
+          </div>
+
+          <div class="layer">
+            <span class="label">Caso 3 · Cajas multiplicadoras</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Control del arco de aproximación</h3>
+            <p class="prose" style="font-size: 0.9375rem;">
+              En una <strong>caja multiplicadora de velocidad</strong>, la rueda grande (<em>Z₂</em>) impulsa al piñón pequeño (<em>Z₁</em>). Durante el arco de aproximación, el rozamiento actúa en sentido desfavorable y eleva las pérdidas y el desgaste. Desplazando el perfil para reducir el addendum del conducido (<em>x₂ &gt; 0</em>, <em>x₁</em> reducido o acortado en cabeza) se acorta la aproximación y se favorece el suave arco de retroceso.
+            </p>
+          </div>
+        </div>
+
+        <!-- CALCULADORA DE CORRECCIÓN DE DENTADOS -->
+        <div class="layer">
+          <div class="controls-row" style="justify-content: space-between;">
+            <div>
+              <span class="label">Calculadora de corrección de dentados (ISO / DIN 3960)</span>
+              <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Evaluador de interferencia, desplazamiento de perfil (x) y ángulo de funcionamiento</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost btn-compact" onclick="applyShiftPreset('standard')">Estándar (x=0)</button>
+              <button type="button" class="btn btn-ghost btn-compact" onclick="applyShiftPreset('vzero')">Corregido V-cero (Z₁=14)</button>
+              <button type="button" class="btn btn-ghost btn-compact" onclick="applyShiftPreset('center')">Centro C' ampliado</button>
+              <button type="button" class="btn btn-ghost btn-compact" onclick="applyShiftPreset('multiplier')">Caja multiplicadora</button>
+            </div>
+          </div>
+
+          <div class="controls-grid" style="margin-bottom: var(--space-md);">
+            <div class="field">
+              <label for="calc-z1">Dientes piñón Z₁</label>
+              <input type="number" id="calc-z1" class="input-box" min="8" max="60" value="14" oninput="computeGearShift()">
+            </div>
+            <div class="field">
+              <label for="calc-z2">Dientes corona Z₂</label>
+              <input type="number" id="calc-z2" class="input-box" min="15" max="150" value="42" oninput="computeGearShift()">
+            </div>
+            <div class="field">
+              <label for="calc-m">Módulo m (mm)</label>
+              <select id="calc-m" class="select-box" onchange="computeGearShift()">
+                <option value="1.5">1.5 mm</option>
+                <option value="2">2.0 mm</option>
+                <option value="2.5">2.5 mm</option>
+                <option value="3" selected>3.0 mm</option>
+                <option value="4">4.0 mm</option>
+                <option value="5">5.0 mm</option>
+                <option value="6">6.0 mm</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="calc-phi">Ángulo de presión φ</label>
+              <select id="calc-phi" class="select-box" onchange="computeGearShift()">
+                <option value="14.5">14.5°</option>
+                <option value="20" selected>20°</option>
+                <option value="25">25°</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="calc-mode">Sentido de transmisión</label>
+              <select id="calc-mode" class="select-box" onchange="computeGearShift()">
+                <option value="reducer" selected>Reductor (Z₁ impulsa a Z₂)</option>
+                <option value="multiplier">Multiplicador (Z₂ impulsa a Z₁)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="lab-split">
+            <div class="layer" style="background: var(--background); border: var(--rule);">
+              <div class="controls-grid" style="margin-bottom: var(--space-md);">
+                <div class="range-wrap">
+                  <div class="range-header">
+                    <span class="label">Factor corrección piñón x₁</span>
+                    <span class="mono-num" id="calc-x1-label">+0.00</span>
+                  </div>
+                  <input type="range" id="calc-x1-slider" min="-0.5" max="0.8" step="0.02" value="0" oninput="syncX1FromSlider(this.value)">
+                  <input type="number" id="calc-x1-num" class="input-box" min="-0.5" max="0.8" step="0.02" value="0" oninput="syncX1FromNumber(this.value)" aria-label="Valor numérico x1">
+                </div>
+
+                <div class="range-wrap">
+                  <div class="range-header">
+                    <span class="label">Factor corrección corona x₂</span>
+                    <span class="mono-num" id="calc-x2-label">+0.00</span>
+                  </div>
+                  <input type="range" id="calc-x2-slider" min="-0.5" max="0.8" step="0.02" value="0" oninput="syncX2FromSlider(this.value)">
+                  <input type="number" id="calc-x2-num" class="input-box" min="-0.5" max="0.8" step="0.02" value="0" oninput="syncX2FromNumber(this.value)" aria-label="Valor numérico x2">
+                </div>
+              </div>
+
+              <div class="metric-grid">
+                <div class="metric-tile is-primary">
+                  <span class="label">Distancia real C'</span>
+                  <div class="metric-val" id="out-cw">84.00 mm</div>
+                  <span class="formula-note" id="out-c0">Teórica C₀: 84.00 mm</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="label">Ángulo trabajo φ<sub>w</sub></span>
+                  <div class="metric-val" id="out-phiw">20.00°</div>
+                  <span class="formula-note" id="out-xsum">Σx = 0.00</span>
+                </div>
+                <div class="metric-tile" id="out-mf-tile">
+                  <span class="label">Rel. contacto m<sub>f</sub></span>
+                  <div class="metric-val" id="out-mf">1.58</div>
+                  <span class="formula-note" id="out-arcs">Aprox 49% / Retr 51%</span>
+                </div>
+                <div class="metric-tile" id="out-xmin-tile">
+                  <span class="label">x<sub>mín</sub> p/ evitar socavado</span>
+                  <div class="metric-val" id="out-xmin">+0.18</div>
+                  <span class="formula-note" id="out-zmin">Z<sub>mín</sub> = 18 dientes</span>
+                </div>
+              </div>
+
+              <div class="status-banner" id="calc-status-banner"></div>
+            </div>
+
+            <div class="svg-stage">
+              <div class="legend-row">
+                <span class="legend-item"><span class="swatch swatch-ctx"></span>Perfil estándar (x₁ = 0)</span>
+                <span class="legend-item"><span class="swatch swatch-1"></span>Perfil corregido (x₁ aplicado)</span>
+              </div>
+              <svg id="shiftProfileSvg" viewBox="0 0 380 260" width="100%" aria-label="Comparación visual de diente estándar vs corregido"></svg>
+              <div class="stage-caption">
+                <span id="shift-svg-caption">Comparativa en el piñón Z₁: diámetro exterior y espesor de raíz.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6.6 ENGRANAJES CILÍNDRICOS HELICOIDALES -->
+      <section class="unit-section" id="sec-helicoidales">
+        <div class="section-head">
+          <span class="label">6.6 · Engranajes cilíndricos helicoidales</span>
+          <h2 class="section-title">El ángulo de hélice suaviza el engrane, eleva los dientes virtuales e introduce <strong>empuje axial</strong></h2>
+        </div>
+
+        <p class="prose">
+          En un engranaje cilíndrico helicoidal, los dientes forman una hélice cilíndrica inclinada un <strong>ángulo de hélice (ψ)</strong> respecto al eje del árbol. Cuando se montan sobre <strong>ejes paralelos</strong>, una rueda debe tener hélice derecha y la acoplada hélice izquierda con idéntico ángulo ψ; si ambas tienen el mismo sentido, operan sobre ejes cruzados a 90° (con contacto puntual y menor capacidad).
+        </p>
+
+        <div class="formula-grid">
+          <div class="formula-card">
+            <span class="label">Planos normal y transversal</span>
+            <div class="formula-expr">m<sub>t</sub> = m<sub>n</sub> / cos ψ &nbsp;|&nbsp; tan φ<sub>n</sub> = tan φ<sub>t</sub> · cos ψ</div>
+            <p class="formula-note">La herramienta fresa define el módulo normal <em>m<sub>n</sub></em> y el ángulo de presión normal <em>φ<sub>n</sub></em>. En el plano frontal (transversal) los valores crecen por 1/cos ψ.</p>
+          </div>
+          <div class="formula-card">
+            <span class="label">Número virtual (formativo) de dientes</span>
+            <div class="formula-expr">Z<sub>v</sub> = Z / cos³ψ</div>
+            <p class="formula-note">Corresponde al engranaje recto equivalente en el plano normal. Permite usar piñones con menos de 18 dientes reales sin interferencia.</p>
+          </div>
+          <div class="formula-card">
+            <span class="label">Empuje axial y fuerzas ortogonales</span>
+            <div class="formula-expr">W<sub>a</sub> = W<sub>t</sub> · tan ψ &nbsp;|&nbsp; W<sub>r</sub> = W<sub>t</sub> · tan φ<sub>t</sub></div>
+            <p class="formula-note">La componente axial <em>W<sub>a</sub></em> tiende a desplazar el eje y exige cojinetes capaces de absorber empuje, o el uso de engranes doble helicoidales.</p>
+          </div>
+          <div class="formula-card">
+            <span class="label">Proceso de engrane y rendimiento</span>
+            <div class="formula-expr">m<sub>F</sub> = F / p<sub>x</sub> = (F · sen ψ) / (π · m<sub>n</sub>)</div>
+            <p class="formula-note">Si el recubrimiento axial <em>m<sub>F</sub> ≥ 1.0</em>, siempre hay al menos un diente engrane gradual en todo el ancho. Rendimiento en ejes paralelos: <strong>98%–99.3%</strong> por etapa.</p>
+          </div>
+        </div>
+
+        <!-- CALCULADORA Y DIAGRAMA DE FUERZAS HELICOIDALES -->
+        <div class="layer">
+          <span class="label">Laboratorio helicoidal interactivo</span>
+          <h3 class="subhead" style="margin: var(--space-xs) 0 var(--space-md) 0;">Cálculo cinemático, número virtual de dientes y descomposición de fuerzas</h3>
+
+          <div class="controls-grid" style="margin-bottom: var(--space-md);">
+            <div class="range-wrap">
+              <div class="range-header">
+                <span class="label">Ángulo de hélice ψ</span>
+                <span class="mono-num" id="hel-psi-label">20°</span>
+              </div>
+              <input type="range" id="hel-psi" min="0" max="45" step="1" value="20" oninput="computeHelical()">
+            </div>
+            <div class="field">
+              <label for="hel-z1">Dientes piñón Z₁</label>
+              <input type="number" id="hel-z1" class="input-box" min="10" max="60" value="16" oninput="computeHelical()">
+            </div>
+            <div class="field">
+              <label for="hel-z2">Dientes corona Z₂</label>
+              <input type="number" id="hel-z2" class="input-box" min="16" max="150" value="48" oninput="computeHelical()">
+            </div>
+            <div class="field">
+              <label for="hel-mn">Módulo normal m<sub>n</sub> (mm)</label>
+              <select id="hel-mn" class="select-box" onchange="computeHelical()">
+                <option value="2">2.0 mm</option>
+                <option value="2.5">2.5 mm</option>
+                <option value="3" selected>3.0 mm</option>
+                <option value="4">4.0 mm</option>
+                <option value="5">5.0 mm</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="hel-f">Ancho de cara F (mm)</label>
+              <input type="number" id="hel-f" class="input-box" min="10" max="160" value="35" oninput="computeHelical()">
+            </div>
+            <div class="field">
+              <label for="hel-p">Potencia P (kW) a 1500 rpm</label>
+              <input type="number" id="hel-p" class="input-box" min="0.5" max="200" step="0.5" value="12" oninput="computeHelical()">
+            </div>
+          </div>
+
+          <div class="lab-split">
+            <div class="svg-stage">
+              <div class="legend-row">
+                <span class="legend-item"><span class="swatch swatch-1"></span>W<sub>t</sub> Tangencial</span>
+                <span class="legend-item"><span class="swatch swatch-2"></span>W<sub>a</sub> Empuje axial</span>
+                <span class="legend-item"><span class="swatch swatch-3"></span>W<sub>r</sub> Radial separadora</span>
+              </div>
+              <svg id="helicalSvg" viewBox="0 0 540 280" width="100%" aria-label="Vista en planta de fuerzas en engranaje helicoidal"></svg>
+              <div class="stage-caption" id="hel-svg-caption">Vista superior del piñón motriz (hélice derecha): el ángulo ψ inclina la fuerza normal y genera W<sub>a</sub> paralela al eje.</div>
+            </div>
+
+            <div class="metric-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+              <div class="metric-tile is-primary">
+                <span class="label">N° virtual Z<sub>v1</sub> / Z<sub>v2</sub></span>
+                <div class="metric-val" id="hel-zv">19.3 / 57.9</div>
+                <span class="formula-note">Equivalente recto normal</span>
+              </div>
+              <div class="metric-tile">
+                <span class="label">Distancia entre centros C</span>
+                <div class="metric-val" id="hel-c">102.16 mm</div>
+                <span class="formula-note" id="hel-mt">m<sub>t</sub> = 3.19 mm</span>
+              </div>
+              <div class="metric-tile">
+                <span class="label">Fuerza tangencial W<sub>t</sub></span>
+                <div class="metric-val" id="hel-wt">3 000 N</div>
+                <span class="formula-note" id="hel-torque">Par T₁ = 76.4 N·m</span>
+              </div>
+              <div class="metric-tile" id="hel-wa-tile">
+                <span class="label">Empuje axial W<sub>a</sub></span>
+                <div class="metric-val" id="hel-wa">1 092 N</div>
+                <span class="formula-note" id="hel-wr">Radial W<sub>r</sub> = 1 163 N</span>
+              </div>
+              <div class="metric-tile" id="hel-mf-tile">
+                <span class="label">Recubrimiento axial m<sub>F</sub></span>
+                <div class="metric-val" id="hel-mf">1.27</div>
+                <span class="formula-note" id="hel-px">Paso axial p<sub>x</sub> = 27.6 mm</span>
+              </div>
+              <div class="metric-tile is-positive">
+                <span class="label">Rendimiento est. η</span>
+                <div class="metric-val" id="hel-eta">98.6%</div>
+                <span class="formula-note">Engrane lubricado (ejes paralelos)</span>
+              </div>
+            </div>
+          </div>
+
+          <details class="carbon-details">
+            <summary>
+              <span>Nota de diseño: ¿Cómo contrarrestar el empuje axial en ejes paralelos?</span>
+              <span class="label" style="display:inline;">Expandir</span>
+            </summary>
+            <div class="details-body">
+              <p class="prose" style="margin:0;">
+                Si el ángulo de hélice superara los 25°–30° con alta potencia transmitida, la fuerza axial <em>W<sub>a</sub> = W<sub>t</sub> tan ψ</em> exige rodamientos de rodillos cónicos o de bolas de contacto angular dispuestos en oposición. Otra alternativa clásica es el <strong>engranaje doble helicoidal (o en espina de pescado)</strong>, compuesto por dos mitades simétricas con hélices opuestas sobre el mismo cuerpo: sus empujes axiales tienen igual magnitud y sentidos contrarios, anulándose internamente sin cargar los cojinetes.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 6.7 AUTOEVALUACIÓN -->
+      <section class="unit-section" id="sec-evaluacion">
+        <div class="section-head">
+          <span class="label">6.7 · Verificación de dominio</span>
+          <h2 class="section-title">Comprueba tus criterios de <strong>cinemática de engranajes</strong></h2>
+        </div>
+
+        <div class="quiz-card" id="quiz-1">
+          <span class="label">Pregunta 1 de 4 · Curvas conjugadas</span>
+          <p class="prose" style="font-weight: 600; margin-top: var(--space-xs);">
+            ¿Qué ocurre con la relación de velocidades angulares de un par de engranes de evolvente si la distancia entre centros aumenta ligeramente por tolerancias de montaje?
+          </p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(1, 0, false, this)">A) La relación de velocidades oscila en cada paso de diente porque cambia el círculo base.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(1, 1, true, this)">B) Se mantiene exactamente constante, ya que los círculos base no varían y la recta de acción sigue siendo fija a un nuevo ángulo φ<sub>w</sub>.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(1, 2, false, this)">C) Se invierte el sentido de giro del engrane conducido.</button>
+          </div>
+          <p class="formula-note" id="quiz-fb-1" style="margin-top: var(--space-sm);"></p>
+        </div>
+
+        <div class="quiz-card" id="quiz-2">
+          <span class="label">Pregunta 2 de 4 · Interferencia</span>
+          <p class="prose" style="font-weight: 600; margin-top: var(--space-xs);">
+            ¿Cuál es el número mínimo teórico de dientes de un piñón estándar de evolvente (φ = 20°, profundidad total) para engranar con una cremallera sin interferencia?
+          </p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(2, 0, false, this)">A) 12 dientes</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(2, 1, true, this)">B) 18 dientes (Z<sub>mín</sub> = 2 / sen² 20° ≈ 17.1)</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(2, 2, false, this)">C) 32 dientes</button>
+          </div>
+          <p class="formula-note" id="quiz-fb-2" style="margin-top: var(--space-sm);"></p>
+        </div>
+
+        <div class="quiz-card" id="quiz-3">
+          <span class="label">Pregunta 3 de 4 · Corrección en cajas multiplicadoras</span>
+          <p class="prose" style="font-weight: 600; margin-top: var(--space-xs);">
+            En una caja multiplicadora de velocidad (la rueda grande impulsa al piñón rápido), ¿qué efecto indeseable busca minimizar la corrección de perfiles?
+          </p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(3, 0, true, this)">A) Un arco de aproximación excesivo, donde la fricción por deslizamiento actúa en contra del movimiento y eleva pérdidas y riesgo de agarrotamiento.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(3, 1, false, this)">B) La aparición de empuje axial en dientes rectos.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(3, 2, false, this)">C) La transformación del ángulo de presión en un perfil cicloidal.</button>
+          </div>
+          <p class="formula-note" id="quiz-fb-3" style="margin-top: var(--space-sm);"></p>
+        </div>
+
+        <div class="quiz-card" id="quiz-4">
+          <span class="label">Pregunta 4 de 4 · Engranajes helicoidales</span>
+          <p class="prose" style="font-weight: 600; margin-top: var(--space-xs);">
+            Un piñón helicoidal tiene Z = 14 dientes reales y ángulo de hélice ψ = 25°. ¿Con qué número de dientes virtuales (Z<sub>v</sub>) se verifica la interferencia y resistencia en el plano normal?
+          </p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(4, 0, false, this)">A) Z<sub>v</sub> = 14 · cos(25°) ≈ 12.7 dientes</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(4, 1, false, this)">B) Z<sub>v</sub> = 14 / cos(25°) ≈ 15.4 dientes</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(4, 2, true, this)">C) Z<sub>v</sub> = 14 / cos³(25°) ≈ 18.8 dientes (evita interferencia para φ<sub>n</sub> = 20°)</button>
+          </div>
+          <p class="formula-note" id="quiz-fb-4" style="margin-top: var(--space-sm);"></p>
+        </div>
+      </section>
+
+      <footer class="unit-footer">
+        <p style="margin:0;">
+          <strong>Fuentes técnicas de referencia:</strong> Mott, R. L., <em>Diseño de elementos de máquinas</em> (Capítulos 8, 9 y 10: Cinemática y diseño de engranajes rectos, helicoidales, cónicos y sinfín); Budynas, R. G. y Nisbett, J. K. / Collins, J. A., en <em>Elementos de máquinas</em> (Unidades 1 y 2); <em>Elementos de Máquinas</em> (1.ª ed., Unidad 1: Sistemas de transmisión).
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    /* Utility: read CSS token safely */
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    /* -----------------------------------------------------------
+       1. GEAR TAXONOMY EXPLORER (6.1)
+    ----------------------------------------------------------- */
+    var GEAR_TYPES = {
+      rectos: {
+        title: `Cilíndricos rectos`,
+        caption: `Ejes paralelos · Dientes paralelos al eje · Empuje axial nulo (Wₐ = 0)`,
+        desc: `Transmiten movimiento uniforme entre ejes paralelos mediante perfiles de involuta. Son los más sencillos de fabricar e inspeccionar y no generan fuerza axial sobre los rodamientos.`,
+        svg: `
+          <svg viewBox="0 0 420 210" width="100%" aria-hidden="true">
+            <line x1="30" y1="68" x2="390" y2="68" class="svg-ctx" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <line x1="30" y1="148" x2="390" y2="148" class="svg-ctx" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <rect x="130" y="38" width="60" height="60" class="svg-surface-fill svg-ink" stroke-width="1.8"/>
+            <line x1="130" y1="50" x2="190" y2="50" class="svg-ink" stroke-width="1.5"/>
+            <line x1="130" y1="68" x2="190" y2="68" class="svg-primary" stroke-width="2"/>
+            <line x1="130" y1="86" x2="190" y2="86" class="svg-ink" stroke-width="1.5"/>
+            <rect x="130" y="98" width="60" height="100" class="svg-high-fill svg-ink" stroke-width="1.8"/>
+            <line x1="130" y1="115" x2="190" y2="115" class="svg-ink" stroke-width="1.5"/>
+            <line x1="130" y1="148" x2="190" y2="148" class="svg-primary" stroke-width="2"/>
+            <line x1="130" y1="181" x2="190" y2="181" class="svg-ink" stroke-width="1.5"/>
+            <text x="210" y="64" class="svg-label">Eje piñón (ω₁)</text>
+            <text x="210" y="144" class="svg-label">Eje corona (ω₂)</text>
+            <text x="210" y="102" class="svg-label-muted">Dientes rectos paralelos al eje</text>
+          </svg>`
+      },
+      helicoidales: {
+        title: `Cilíndricos helicoidales`,
+        caption: `Ejes paralelos (hélices opuestas) · Ángulo ψ · Contacto progresivo y empuje axial Wₐ`,
+        desc: `Sus dientes inclinados un ángulo ψ entran en contacto gradualmente a lo largo de la cara, logrando mayor capacidad de carga y menor ruido a alta velocidad, pero generan empuje axial.`,
+        svg: `
+          <svg viewBox="0 0 420 210" width="100%" aria-hidden="true">
+            <line x1="30" y1="68" x2="390" y2="68" class="svg-ctx" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <line x1="30" y1="148" x2="390" y2="148" class="svg-ctx" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <rect x="125" y="38" width="70" height="60" class="svg-surface-fill svg-ink" stroke-width="1.8"/>
+            <line x1="132" y1="98" x2="152" y2="38" class="svg-primary" stroke-width="2"/>
+            <line x1="152" y1="98" x2="172" y2="38" class="svg-primary" stroke-width="2"/>
+            <line x1="172" y1="98" x2="192" y2="38" class="svg-primary" stroke-width="2"/>
+            <rect x="125" y="98" width="70" height="100" class="svg-high-fill svg-ink" stroke-width="1.8"/>
+            <line x1="152" y1="198" x2="132" y2="98" class="svg-purple" stroke-width="2"/>
+            <line x1="172" y1="198" x2="152" y2="98" class="svg-purple" stroke-width="2"/>
+            <line x1="192" y1="198" x2="172" y2="98" class="svg-purple" stroke-width="2"/>
+            <line x1="95" y1="68" x2="55" y2="68" class="svg-purple" stroke-width="2.5"/>
+            <polygon points="55,68 64,63 64,73" class="svg-purple-fill"/>
+            <text x="45" y="55" class="svg-label">Empuje Wₐ</text>
+            <text x="215" y="64" class="svg-label">Hélice derecha (+ψ)</text>
+            <text x="215" y="144" class="svg-label">Hélice izquierda (-ψ)</text>
+          </svg>`
+      },
+      cremallera: {
+        title: `Piñón y cremallera`,
+        caption: `Radio infinito de la cremallera · Dientes rectos en evolvente · Movimiento lineal v = ω·rₚ`,
+        desc: `La cremallera equivale a un engranaje recto de radio infinito. En el sistema de involuta sus dientes tienen flancos planos inclinados al ángulo φ, lo que sirve además como base para las fresas generadoras.`,
+        svg: `
+          <svg viewBox="0 0 420 210" width="100%" aria-hidden="true">
+            <circle cx="210" cy="82" r="46" class="svg-surface-fill svg-ink" stroke-width="1.8"/>
+            <circle cx="210" cy="82" r="38" fill="none" class="svg-primary" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <circle cx="210" cy="82" r="6" class="svg-ink-fill"/>
+            <rect x="65" y="142" width="290" height="32" class="svg-high-fill svg-ink" stroke-width="1.8"/>
+            <polygon points="105,142 115,124 127,124 137,142" class="svg-high-fill svg-ink" stroke-width="1.5"/>
+            <polygon points="145,142 155,124 167,124 177,142" class="svg-high-fill svg-ink" stroke-width="1.5"/>
+            <polygon points="185,142 195,124 207,124 217,142" class="svg-high-fill svg-ink" stroke-width="1.5"/>
+            <polygon points="225,142 235,124 247,124 257,142" class="svg-high-fill svg-ink" stroke-width="1.5"/>
+            <polygon points="265,142 275,124 287,124 297,142" class="svg-high-fill svg-ink" stroke-width="1.5"/>
+            <line x1="60" y1="130" x2="360" y2="130" class="svg-primary" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <line x1="250" y1="190" x2="320" y2="190" class="svg-teal" stroke-width="2.5"/>
+            <polygon points="320,190 311,185 311,195" class="svg-teal-fill"/>
+            <text x="240" y="185" class="svg-label">Traslación lineal v</text>
+          </svg>`
+      },
+      conicos: {
+        title: `Engranajes cónicos`,
+        caption: `Ejes concurrentes a 90° · Conos primitivos con vértice común · Distancia de montaje crítica`,
+        desc: `Los dientes se tallan sobre superficies cónicas cuyos vértices coinciden en la intersección de los ejes. Pueden ser rectos, espirales (mayor relación de contacto) o Zerol (espiral nulo con dientes curvos).`,
+        svg: `
+          <svg viewBox="0 0 420 210" width="100%" aria-hidden="true">
+            <line x1="60" y1="145" x2="290" y2="145" class="svg-ctx" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <line x1="260" y1="25" x2="260" y2="195" class="svg-ctx" stroke-width="1.5" stroke-dasharray="6 4"/>
+            <polygon points="145,112 185,122 185,168 145,178" class="svg-surface-fill svg-ink" stroke-width="1.8"/>
+            <polygon points="195,120 210,70 310,70 325,120" class="svg-high-fill svg-ink" stroke-width="1.8"/>
+            <line x1="185" y1="122" x2="260" y2="145" class="svg-primary" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <line x1="195" y1="120" x2="260" y2="145" class="svg-primary" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <circle cx="260" cy="145" r="4" class="svg-primary-fill"/>
+            <text x="272" y="160" class="svg-label">Vértice común</text>
+            <text x="65" y="135" class="svg-label-muted">Eje piñón</text>
+            <text x="270" y="42" class="svg-label-muted">Eje corona (90°)</text>
+          </svg>`
+      },
+      sinfin: {
+        title: `Tornillo sinfín y corona`,
+        caption: `Ejes a 90° no secantes · Alta reducción i = Z₂ / entradas · Posible autobloqueo`,
+        desc: `Un tornillo cilíndrico (sinfín de 1 a 4 entradas) impulsa una corona de dientes cóncavos. El paso axial del sinfín iguala al paso circular de la corona. Si el ángulo de avance es bajo, el sistema es autobloqueante.`,
+        svg: `
+          <svg viewBox="0 0 420 210" width="100%" aria-hidden="true">
+            <rect x="85" y="34" width="250" height="36" class="svg-surface-fill svg-ink" stroke-width="1.8"/>
+            <line x1="125" y1="34" x2="145" y2="70" class="svg-primary" stroke-width="2"/>
+            <line x1="155" y1="34" x2="175" y2="70" class="svg-primary" stroke-width="2"/>
+            <line x1="185" y1="34" x2="205" y2="70" class="svg-primary" stroke-width="2"/>
+            <line x1="215" y1="34" x2="235" y2="70" class="svg-primary" stroke-width="2"/>
+            <line x1="245" y1="34" x2="265" y2="70" class="svg-primary" stroke-width="2"/>
+            <circle cx="210" cy="138" r="58" class="svg-high-fill svg-ink" stroke-width="1.8"/>
+            <circle cx="210" cy="138" r="46" fill="none" class="svg-purple" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <circle cx="210" cy="138" r="8" class="svg-ink-fill"/>
+            <text x="45" y="25" class="svg-label">Sinfín (Z₁ = N° entradas)</text>
+            <text x="282" y="142" class="svg-label">Corona (Z₂ dientes)</text>
+          </svg>`
+      },
+      hipoides: {
+        title: `Hipoides y espiroides`,
+        caption: `Ejes cruzados desplazados (offset) · Superficies hiperboloides · Mayor contacto con deslizamiento`,
+        desc: `Derivan de los cónicos espirales pero desplazan el eje del piñón respecto al de la corona. Ofrecen mayor resistencia, alta relación de reducción y marcha silenciosa, a costa de mayor fricción por deslizamiento y lubricación especial.`,
+        svg: `
+          <svg viewBox="0 0 420 210" width="100%" aria-hidden="true">
+            <circle cx="245" cy="110" r="68" class="svg-high-fill svg-ink" stroke-width="1.8"/>
+            <circle cx="245" cy="110" r="24" class="svg-bg-fill svg-ink" stroke-width="1.5"/>
+            <polygon points="75,132 185,120 185,164 75,154" class="svg-surface-fill svg-ink" stroke-width="1.8"/>
+            <line x1="45" y1="143" x2="285" y2="143" class="svg-primary" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <line x1="190" y1="110" x2="320" y2="110" class="svg-purple" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <line x1="295" y1="110" x2="295" y2="143" class="svg-ink" stroke-width="2"/>
+            <text x="302" y="130" class="svg-label">Desplazamiento (offset)</text>
+          </svg>`
+      }
+    };
+
+    function selectGearType(key, btnEl) {
+      var data = GEAR_TYPES[key];
+      if (!data) return;
+      var btns = document.querySelectorAll('#gear-type-list .gear-type-btn');
+      btns.forEach(function (b) { b.classList.remove('is-active'); });
+      if (btnEl) btnEl.classList.add('is-active');
+
+      var diag = document.getElementById('gear-type-diagram');
+      var cap = document.getElementById('gear-type-caption');
+      if (diag) {
+        diag.innerHTML = data.svg + '<p class="prose" style="margin: var(--space-md) 0 0 0; font-size: 0.9375rem;">' + data.desc + '</p>';
+      }
+      if (cap) {
+        cap.textContent = data.caption;
+      }
+    }
+
+    /* -----------------------------------------------------------
+       2. NOMENCLATURE DIAGRAM HIGHLIGHT (6.4)
+    ----------------------------------------------------------- */
+    var NOMEN_DETAILS = {
+      addendum: `Addendum (a): distancia radial desde el círculo primitivo hasta el diámetro exterior del diente (a = 1.00 m).`,
+      dedendum: `Dedendum (b): distancia radial desde el círculo primitivo hasta la circunferencia de raíz o fondo (b = 1.25 m).`,
+      espesor: `Espesor del diente (t): ancho del diente medido sobre el arco del círculo primitivo (t = p / 2 = πm / 2).`,
+      paso: `Paso circular (p): distancia en arco sobre el círculo primitivo entre puntos homólogos de dos dientes consecutivos (p = π·m).`,
+      holgura: `Holgura de fondo (c): distancia radial libre entre la cabeza de un diente y el fondo del espacio opuesto (c = b − a = 0.25 m).`,
+      cara: `Cara del diente: porción activa de la superficie de evolvente situada por encima del círculo primitivo.`,
+      flanco: `Flanco del diente: porción de la superficie del diente situada por debajo del círculo primitivo hasta el chaflán de raíz.`
+    };
+
+    function selectNomen(part, btnEl) {
+      var listBtns = document.querySelectorAll('#nomen-list .nomen-item');
+      listBtns.forEach(function (b) { b.classList.remove('is-active'); });
+      if (btnEl) btnEl.classList.add('is-active');
+
+      var keys = ['addendum', 'dedendum', 'espesor', 'paso', 'holgura', 'cara', 'flanco'];
+      keys.forEach(function (k) {
+        var g = document.getElementById('hl-' + k);
+        if (g) g.setAttribute('opacity', k === part ? '1' : '0.18');
+      });
+
+      var txt = document.getElementById('nomen-detail-text');
+      if (txt && NOMEN_DETAILS[part]) {
+        txt.textContent = NOMEN_DETAILS[part];
+      }
+    }
+
+    /* -----------------------------------------------------------
+       3. INVOLUTE VS CYCLOID MESHING SIMULATOR (6.3)
+    ----------------------------------------------------------- */
+    var simState = {
+      mode: 'involute',
+      playing: true,
+      phiDeg: 20,
+      deltaCMult: 0,
+      theta1: 0,
+      animId: null,
+      lastTime: 0
+    };
+
+    function setCurveMode(mode) {
+      simState.mode = mode;
+      var tInv = document.getElementById('tab-involute');
+      var tCyc = document.getElementById('tab-cycloid');
+      if (tInv) tInv.classList.toggle('is-active', mode === 'involute');
+      if (tCyc) tCyc.classList.toggle('is-active', mode === 'cycloid');
+      updateSimReadouts();
+    }
+
+    function toggleSimPlay() {
+      simState.playing = !simState.playing;
+      var btn = document.getElementById('sim-play-btn');
+      if (btn) btn.textContent = simState.playing ? `Pausar giro` : `Reanudar giro`;
+    }
+
+    function resetSim() {
+      simState.theta1 = 0;
+      simState.deltaCMult = 0;
+      var dcSlider = document.getElementById('sim-dc');
+      if (dcSlider) dcSlider.value = 0;
+      var thSlider = document.getElementById('sim-theta');
+      if (thSlider) thSlider.value = 0;
+      updateSimParams();
+    }
+
+    function updateSimDeltaC(val) {
+      simState.deltaCMult = parseFloat(val) || 0;
+      updateSimReadouts();
+    }
+
+    function scrubSimTheta(val) {
+      simState.playing = false;
+      var btn = document.getElementById('sim-play-btn');
+      if (btn) btn.textContent = `Reanudar giro`;
+      simState.theta1 = (parseFloat(val) || 0) * Math.PI / 180;
+      var lbl = document.getElementById('sim-theta-label');
+      if (lbl) lbl.textContent = Math.round(parseFloat(val) || 0) + `°`;
+    }
+
+    function updateSimParams() {
+      var phiEl = document.getElementById('sim-phi');
+      if (phiEl) simState.phiDeg = parseFloat(phiEl.value) || 20;
+      var dcEl = document.getElementById('sim-dc');
+      if (dcEl) simState.deltaCMult = parseFloat(dcEl.value) || 0;
+      updateSimReadouts();
+    }
+
+    function updateSimReadouts() {
+      var Z1 = 14, Z2 = 22, m = 10;
+      var rp1 = m * Z1 / 2;
+      var rp2 = m * Z2 / 2;
+      var phiRad = simState.phiDeg * Math.PI / 180;
+      var rb1 = rp1 * Math.cos(phiRad);
+      var rb2 = rp2 * Math.cos(phiRad);
+      var C0 = rp1 + rp2;
+      var Cw = C0 + simState.deltaCMult * m;
+      var cosPhiW = Math.min(0.999, (rb1 + rb2) / Cw);
+      var phiwDeg = Math.acos(cosPhiW) * 180 / Math.PI;
+
+      var dcLbl = document.getElementById('sim-dc-label');
+      if (dcLbl) dcLbl.textContent = `+` + simState.deltaCMult.toFixed(2) + ` m`;
+
+      var dcNote = document.getElementById('sim-dc-note');
+      if (dcNote) {
+        dcNote.textContent = simState.deltaCMult === 0
+          ? `Distancia teórica nominal C₀ = m(Z₁+Z₂)/2.`
+          : `Separación real C' = C₀ + ` + simState.deltaCMult.toFixed(2) + `m (incremento de juego y φw).`;
+      }
+
+      var phiwEl = document.getElementById('sim-phiw-val');
+      var lawEl = document.getElementById('sim-law-val');
+      var lawTile = document.getElementById('sim-law-tile');
+      var banner = document.getElementById('sim-status-banner');
+      var capL = document.getElementById('sim-caption-left');
+      var capR = document.getElementById('sim-caption-right');
+
+      if (simState.mode === 'involute') {
+        if (phiwEl) phiwEl.textContent = phiwDeg.toFixed(2) + `°`;
+        if (lawEl) lawEl.textContent = `Constante`;
+        if (lawTile) {
+          lawTile.className = 'metric-tile is-positive';
+        }
+        if (banner) {
+          banner.className = 'status-banner';
+          banner.innerHTML = `En <strong>evolvente</strong>, los círculos base no cambian al variar ΔC: la normal común sigue pasando por el nuevo punto de paso fijo y la relación ω₁/ω₂ permanece invariable.`;
+        }
+        if (capL) capL.textContent = `Evolvente: contacto rectilíneo sobre la tangente común a los círculos base.`;
+        if (capR) capR.textContent = `φw = ` + phiwDeg.toFixed(2) + `°`;
+      } else {
+        if (phiwEl) phiwEl.textContent = `Variable (0°–32°)`;
+        if (lawEl) lawEl.textContent = simState.deltaCMult > 0.04 ? `Perturbada` : `Constante`;
+        if (lawTile) {
+          lawTile.className = simState.deltaCMult > 0.04 ? 'metric-tile is-error' : 'metric-tile is-positive';
+        }
+        if (banner) {
+          banner.className = simState.deltaCMult > 0.04 ? 'status-banner is-error' : 'status-banner is-warning';
+          banner.innerHTML = simState.deltaCMult > 0.04
+            ? `En <strong>cicloide con ΔC &gt; 0</strong>, los círculos generadores ya no coinciden en el punto de paso: se incumple la ley fundamental y aparecen variaciones periódicas de velocidad.`
+            : `En <strong>cicloide con ΔC = 0</strong>, la línea de engrane es una S formada por arcos de los círculos generadores; ofrece baja fricción pero no tolera errores de distancia entre centros.`;
+        }
+        if (capL) capL.textContent = `Cicloide: el contacto recorre los arcos en S de los círculos rodantes.`;
+        if (capR) capR.textContent = simState.deltaCMult > 0.04 ? `Error ΔC rompe conjugación` : `ΔC = 0 (engrane ideal)`;
+      }
+    }
+
+    function drawInvoluteGear(ctx, Z, m, phiRad, cx, cy, rotAngle, strokeColor, fillColor) {
+      var rp = m * Z / 2;
+      var rb = rp * Math.cos(phiRad);
+      var ra = rp + 0.92 * m;
+      var rr = Math.max(4, rp - 1.15 * m);
+      var invPhi = Math.tan(phiRad) - phiRad;
+      var halfThickAngle = (Math.PI / (2 * Z)) + invPhi;
+      var tMax = Math.sqrt(Math.max(0, (ra * ra) / (rb * rb) - 1));
+      var tMin = rb < rr ? Math.sqrt((rr * rr) / (rb * rb) - 1) : 0;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotAngle);
+
+      ctx.beginPath();
+      for (var k = 0; k < Z; k++) {
+        var baseAng = k * (2 * Math.PI / Z);
+        // Root arc before tooth
+        var rootStart = baseAng - Math.PI / Z;
+        var flankStartAng = baseAng - halfThickAngle;
+        if (k === 0) {
+          ctx.moveTo(rr * Math.cos(rootStart), rr * Math.sin(rootStart));
+        }
+        ctx.lineTo(rr * Math.cos(flankStartAng), rr * Math.sin(flankStartAng));
+
+        // Upward involute flank
+        var steps = 6;
+        for (var s = 0; s <= steps; s++) {
+          var t = tMin + (tMax - tMin) * (s / steps);
+          var r = rb * Math.sqrt(1 + t * t);
+          var ang = Math.atan2(Math.sin(t) - t * Math.cos(t), Math.cos(t) + t * Math.sin(t));
+          var theta = flankStartAng + ang;
+          ctx.lineTo(r * Math.cos(theta), r * Math.sin(theta));
+        }
+
+        // Tip arc
+        var tipLeft = baseAng - halfThickAngle + (tMax - Math.atan(tMax));
+        var tipRight = baseAng + halfThickAngle - (tMax - Math.atan(tMax));
+        ctx.arc(0, 0, ra, tipLeft, tipRight, false);
+
+        // Downward involute flank
+        var flankEndAng = baseAng + halfThickAngle;
+        for (var s2 = steps; s2 >= 0; s2--) {
+          var t2 = tMin + (tMax - tMin) * (s2 / steps);
+          var r2 = rb * Math.sqrt(1 + t2 * t2);
+          var ang2 = Math.atan2(Math.sin(t2) - t2 * Math.cos(t2), Math.cos(t2) + t2 * Math.sin(t2));
+          var theta2 = flankEndAng - ang2;
+          ctx.lineTo(r2 * Math.cos(theta2), r2 * Math.sin(theta2));
+        }
+        ctx.lineTo(rr * Math.cos(flankEndAng), rr * Math.sin(flankEndAng));
+      }
+      ctx.closePath();
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Hub bore
+      ctx.beginPath();
+      ctx.arc(0, 0, rp * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = cssVar('--background');
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCycloidGear(ctx, Z, m, cx, cy, rotAngle, strokeColor, fillColor) {
+      var rp = m * Z / 2;
+      var ra = rp + 0.90 * m;
+      var rr = Math.max(4, rp - 1.10 * m);
+      var halfPitchTooth = Math.PI / (2 * Z);
+      var halfTipTooth = halfPitchTooth * 0.35;
+      var halfRootTooth = halfPitchTooth * 1.15;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotAngle);
+      ctx.beginPath();
+      for (var k = 0; k < Z; k++) {
+        var bA = k * (2 * Math.PI / Z);
+        var a0 = bA - Math.PI / Z;
+        var a1 = bA - halfRootTooth;
+        var a2 = bA - halfPitchTooth;
+        var a3 = bA - halfTipTooth;
+        var a4 = bA + halfTipTooth;
+        var a5 = bA + halfPitchTooth;
+        var a6 = bA + halfRootTooth;
+
+        if (k === 0) ctx.moveTo(rr * Math.cos(a0), rr * Math.sin(a0));
+        ctx.lineTo(rr * Math.cos(a1), rr * Math.sin(a1));
+        ctx.quadraticCurveTo(rp * Math.cos(a2), rp * Math.sin(a2), ra * Math.cos(a3), ra * Math.sin(a3));
+        ctx.arc(0, 0, ra, a3, a4, false);
+        ctx.quadraticCurveTo(rp * Math.cos(a5), rp * Math.sin(a5), rr * Math.cos(a6), rr * Math.sin(a6));
+      }
+      ctx.closePath();
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, rp * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = cssVar('--background');
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderSimFrame(timestamp) {
+      var canvas = document.getElementById('meshCanvas');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Sync pixel dimensions safely
+      var rectW = canvas.offsetWidth || 640;
+      var rectH = 360;
+      if (canvas.width !== rectW || canvas.height !== rectH) {
+        canvas.width = rectW;
+        canvas.height = rectH;
+      }
+
+      if (!simState.lastTime) simState.lastTime = timestamp;
+      var dt = Math.min(0.05, (timestamp - simState.lastTime) / 1000);
+      simState.lastTime = timestamp;
+
+      if (simState.playing) {
+        simState.theta1 = (simState.theta1 + dt * 0.65) % (Math.PI * 2);
+        var thSlider = document.getElementById('sim-theta');
+        var thLabel = document.getElementById('sim-theta-label');
+        var deg = Math.round(simState.theta1 * 180 / Math.PI) % 360;
+        if (thSlider) thSlider.value = deg;
+        if (thLabel) thLabel.textContent = deg + `°`;
+      }
+
+      var W = canvas.width;
+      var H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      var colBg = cssVar('--background');
+      var colInk = cssVar('--on-surface');
+      var colFill1 = cssVar('--surface-container');
+      var colFill2 = cssVar('--surface-container-high');
+      var colData1 = cssVar('--data-1');
+      var colData2 = cssVar('--data-2');
+      var colData3 = cssVar('--data-3');
+      var colCtx = cssVar('--data-context');
+
+      ctx.fillStyle = colBg;
+      ctx.fillRect(0, 0, W, H);
+
+      var Z1 = 14, Z2 = 22;
+      var scaleM = Math.min(W / 48, 10.5);
+      var rp1 = scaleM * Z1 / 2;
+      var rp2 = scaleM * Z2 / 2;
+      var phiRad = simState.phiDeg * Math.PI / 180;
+      var rb1 = rp1 * Math.cos(phiRad);
+      var rb2 = rp2 * Math.cos(phiRad);
+      var C0 = rp1 + rp2;
+      var Cw = C0 + simState.deltaCMult * scaleM;
+
+      var cy = H / 2;
+      var cx1 = W * 0.5 - Cw * (Z1 / (Z1 + Z2)) - 12;
+      // Keep gear 1 & 2 nicely centered
+      var midX = W * 0.5;
+      cx1 = midX - Cw * 0.44;
+      var cx2 = cx1 + Cw;
+      var pitchX = cx1 + Cw * (Z1 / (Z1 + Z2));
+
+      // Compute meshing rotation
+      var theta1 = simState.theta1;
+      // Add slight speed wobble in cycloid mode if deltaCMult > 0 to visualize law violation
+      var wobble = (simState.mode === 'cycloid' && simState.deltaCMult > 0.04)
+        ? 0.08 * simState.deltaCMult * Math.sin(theta1 * Z1)
+        : 0;
+      var theta2 = Math.PI - (Math.PI / Z2) - theta1 * (Z1 / Z2) + wobble;
+
+      if (simState.mode === 'involute') {
+        drawInvoluteGear(ctx, Z1, scaleM, phiRad, cx1, cy, theta1, colInk, colFill1);
+        drawInvoluteGear(ctx, Z2, scaleM, phiRad, cx2, cy, theta2, colInk, colFill2);
+      } else {
+        drawCycloidGear(ctx, Z1, scaleM, cx1, cy, theta1, colInk, colFill1);
+        drawCycloidGear(ctx, Z2, scaleM, cx2, cy, theta2, colInk, colFill2);
+      }
+
+      // Operating pitch circles
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = colCtx;
+      ctx.lineWidth = 1.3;
+      var rpw1 = Cw * (Z1 / (Z1 + Z2));
+      var rpw2 = Cw * (Z2 / (Z1 + Z2));
+      ctx.beginPath(); ctx.arc(cx1, cy, rpw1, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx2, cy, rpw2, 0, Math.PI * 2); ctx.stroke();
+
+      // Line of centers
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(cx1, cy); ctx.lineTo(cx2, cy); ctx.stroke();
+      ctx.restore();
+
+      if (simState.mode === 'involute') {
+        var cosPhiW = Math.min(0.999, (rb1 + rb2) / Cw);
+        var phiwRad = Math.acos(cosPhiW);
+
+        // Base circles
+        ctx.save();
+        ctx.strokeStyle = colData2;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.arc(cx1, cy, rb1, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx2, cy, rb2, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        // Line of action (common tangent to base circles passing through pitch point)
+        // Tangent points: on gear1 at angle (pi/2 - phiwRad) -> wait, for CCW driving gear1, normal line has slope -tan(90-phiw)?
+        // Let's draw symmetric tangent passing through (pitchX, cy) inclined at phiwRad from vertical!
+        var dirX = Math.sin(phiwRad);
+        var dirY = -Math.cos(phiwRad);
+        var len = (rb1 + rb2) * 0.72;
+        ctx.save();
+        ctx.strokeStyle = colData1;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(pitchX - dirX * len, cy - dirY * len);
+        ctx.lineTo(pitchX + dirX * len, cy + dirY * len);
+        ctx.stroke();
+        ctx.restore();
+
+        // Active contact segment oscillating along line of action
+        var phase = ((theta1 * Z1) / (2 * Math.PI)) % 1;
+        var sContact = (phase - 0.5) * (scaleM * Math.PI * Math.cos(phiRad)) * 1.15;
+        var cX = pitchX + dirX * sContact;
+        var cY = cy + dirY * sContact;
+
+        ctx.fillStyle = colData3;
+        ctx.beginPath();
+        ctx.arc(cX, cY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = colBg;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else {
+        // Cycloid: generating circles & S-shaped path of contact
+        var rg = scaleM * 3.2;
+        ctx.save();
+        ctx.strokeStyle = colData2;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.arc(pitchX - rg, cy, rg, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(pitchX + rg, cy, rg, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        // S-curve path of contact
+        ctx.save();
+        ctx.strokeStyle = colData1;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(pitchX - rg, cy, rg, -0.75, 0, false);
+        ctx.arc(pitchX + rg, cy, rg, Math.PI, Math.PI - 0.75, true);
+        ctx.stroke();
+        ctx.restore();
+
+        // Moving contact point along S curve
+        var phaseC = ((theta1 * Z1) / (2 * Math.PI)) % 1;
+        var u = (phaseC - 0.5) * 2;
+        var cxPt, cyPt;
+        if (u < 0) {
+          var aC = u * 0.7;
+          cxPt = (pitchX - rg) + rg * Math.cos(aC);
+          cyPt = cy + rg * Math.sin(aC);
+        } else {
+          var aC2 = Math.PI - u * 0.7;
+          cxPt = (pitchX + rg) + rg * Math.cos(aC2);
+          cyPt = cy + rg * Math.sin(aC2);
+        }
+        ctx.fillStyle = colData3;
+        ctx.beginPath();
+        ctx.arc(cxPt, cyPt, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Pitch point P marker
+      ctx.fillStyle = colInk;
+      ctx.beginPath();
+      ctx.arc(pitchX, cy, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = `500 11px "IBM Plex Mono", monospace`;
+      ctx.fillText(`P`, pitchX + 7, cy - 8);
+
+      simState.animId = requestAnimationFrame(renderSimFrame);
+    }
+
+    /* -----------------------------------------------------------
+       4. SPUR GEAR INTERFERENCE & PROFILE SHIFT CALCULATOR (6.5)
+    ----------------------------------------------------------- */
+    function inv(rad) {
+      return Math.tan(rad) - rad;
+    }
+
+    function solvePhiW(targetInv, initPhi) {
+      var phi = Math.max(0.05, Math.min(1.2, initPhi));
+      for (var i = 0; i < 12; i++) {
+        var f = Math.tan(phi) - phi - targetInv;
+        var df = Math.tan(phi) * Math.tan(phi);
+        if (Math.abs(df) < 1e-9) break;
+        var next = phi - f / df;
+        phi = Math.max(0.02, Math.min(1.25, next));
+        if (Math.abs(f) < 1e-10) break;
+      }
+      return phi;
+    }
+
+    function syncX1FromSlider(val) {
+      var num = document.getElementById('calc-x1-num');
+      if (num) num.value = val;
+      computeGearShift();
+    }
+    function syncX1FromNumber(val) {
+      var sld = document.getElementById('calc-x1-slider');
+      if (sld) sld.value = val;
+      computeGearShift();
+    }
+    function syncX2FromSlider(val) {
+      var num = document.getElementById('calc-x2-num');
+      if (num) num.value = val;
+      computeGearShift();
+    }
+    function syncX2FromNumber(val) {
+      var sld = document.getElementById('calc-x2-slider');
+      if (sld) sld.value = val;
+      computeGearShift();
+    }
+
+    function applyShiftPreset(preset) {
+      var z1El = document.getElementById('calc-z1');
+      var z2El = document.getElementById('calc-z2');
+      var phiEl = document.getElementById('calc-phi');
+      var modeEl = document.getElementById('calc-mode');
+      var x1S = document.getElementById('calc-x1-slider');
+      var x1N = document.getElementById('calc-x1-num');
+      var x2S = document.getElementById('calc-x2-slider');
+      var x2N = document.getElementById('calc-x2-num');
+
+      if (preset === 'standard') {
+        if (z1El) z1El.value = 20;
+        if (z2El) z2El.value = 48;
+        if (phiEl) phiEl.value = '20';
+        if (modeEl) modeEl.value = 'reducer';
+        if (x1S) x1S.value = 0; if (x1N) x1N.value = 0;
+        if (x2S) x2S.value = 0; if (x2N) x2N.value = 0;
+      } else if (preset === 'vzero') {
+        if (z1El) z1El.value = 14;
+        if (z2El) z2El.value = 42;
+        if (phiEl) phiEl.value = '20';
+        if (modeEl) modeEl.value = 'reducer';
+        if (x1S) x1S.value = 0.24; if (x1N) x1N.value = 0.24;
+        if (x2S) x2S.value = -0.24; if (x2N) x2N.value = -0.24;
+      } else if (preset === 'center') {
+        if (z1El) z1El.value = 18;
+        if (z2El) z2El.value = 45;
+        if (phiEl) phiEl.value = '20';
+        if (modeEl) modeEl.value = 'reducer';
+        if (x1S) x1S.value = 0.36; if (x1N) x1N.value = 0.36;
+        if (x2S) x2S.value = 0.30; if (x2N) x2N.value = 0.30;
+      } else if (preset === 'multiplier') {
+        if (z1El) z1El.value = 16;
+        if (z2El) z2El.value = 54;
+        if (phiEl) phiEl.value = '20';
+        if (modeEl) modeEl.value = 'multiplier';
+        if (x1S) x1S.value = -0.10; if (x1N) x1N.value = -0.10;
+        if (x2S) x2S.value = 0.46; if (x2N) x2N.value = 0.46;
+      }
+      computeGearShift();
+    }
+
+    function computeGearShift() {
+      var z1 = Math.max(8, Math.min(80, parseInt((document.getElementById('calc-z1') || {}).value, 10) || 14));
+      var z2 = Math.max(12, Math.min(180, parseInt((document.getElementById('calc-z2') || {}).value, 10) || 42));
+      var m = parseFloat((document.getElementById('calc-m') || {}).value) || 3;
+      var phiDeg = parseFloat((document.getElementById('calc-phi') || {}).value) || 20;
+      var mode = (document.getElementById('calc-mode') || {}).value || 'reducer';
+      var x1 = parseFloat((document.getElementById('calc-x1-num') || {}).value) || 0;
+      var x2 = parseFloat((document.getElementById('calc-x2-num') || {}).value) || 0;
+
+      var x1Lbl = document.getElementById('calc-x1-label');
+      var x2Lbl = document.getElementById('calc-x2-label');
+      if (x1Lbl) x1Lbl.textContent = (x1 >= 0 ? `+` : ``) + x1.toFixed(2);
+      if (x2Lbl) x2Lbl.textContent = (x2 >= 0 ? `+` : ``) + x2.toFixed(2);
+
+      var phi = phiDeg * Math.PI / 180;
+      var sinPhi = Math.sin(phi);
+      var zMinRack = 2 / (sinPhi * sinPhi);
+      var xMin = Math.max(0, 1 - (z1 * sinPhi * sinPhi) / 2);
+
+      var C0 = m * (z1 + z2) / 2;
+      var xSum = x1 + x2;
+      var targetInv = inv(phi) + (2 * xSum * Math.tan(phi)) / (z1 + z2);
+      var phiw = targetInv <= 0 ? 0.05 : solvePhiW(targetInv, phi);
+      var phiwDeg = phiw * 180 / Math.PI;
+      var Cw = C0 * (Math.cos(phi) / Math.cos(phiw));
+
+      var yFactor = (Cw - C0) / m;
+      var kTip = xSum - yFactor; // Tip shortening to maintain 0.25m clearance
+
+      var rp1 = m * z1 / 2;
+      var rp2 = m * z2 / 2;
+      var rb1 = rp1 * Math.cos(phi);
+      var rb2 = rp2 * Math.cos(phi);
+      var ra1 = rp1 + m * (1 + x1 - Math.max(0, kTip));
+      var ra2 = rp2 + m * (1 + x2 - Math.max(0, kTip));
+
+      var rpw1 = Cw * z1 / (z1 + z2);
+      var rpw2 = Cw * z2 / (z1 + z2);
+
+      // Length along line of action
+      var term1 = Math.sqrt(Math.max(0, ra1 * ra1 - rb1 * rb1));
+      var term2 = Math.sqrt(Math.max(0, ra2 * ra2 - rb2 * rb2));
+      var tanLen = Cw * Math.sin(phiw);
+      var activeLen = term1 + term2 - tanLen;
+      var pb = Math.PI * m * Math.cos(phi);
+      var mf = activeLen / pb;
+
+      // Interference check: gear2 tip beyond pinion1 tangent point, or pinion1 tip beyond gear2 tangent point
+      var interfere1 = term2 > tanLen;
+      var interfere2 = term1 > tanLen;
+      var undercut1 = x1 < (xMin - 0.01);
+
+      // Approach vs Recess arcs
+      var seg1 = Math.max(0, term1 - rpw1 * Math.sin(phiw)); // Pinion addendum side
+      var seg2 = Math.max(0, term2 - rpw2 * Math.sin(phiw)); // Gear addendum side
+      var lenApproach = mode === 'reducer' ? seg2 : seg1;
+      var lenRecess = mode === 'reducer' ? seg1 : seg2;
+      var totArc = Math.max(1e-6, lenApproach + lenRecess);
+      var pctAprox = Math.round((lenApproach / totArc) * 100);
+      var pctRetr = 100 - pctAprox;
+
+      var cwEl = document.getElementById('out-cw');
+      var c0El = document.getElementById('out-c0');
+      var phiwEl = document.getElementById('out-phiw');
+      var xsumEl = document.getElementById('out-xsum');
+      var mfEl = document.getElementById('out-mf');
+      var mfTile = document.getElementById('out-mf-tile');
+      var arcsEl = document.getElementById('out-arcs');
+      var xminEl = document.getElementById('out-xmin');
+      var xminTile = document.getElementById('out-xmin-tile');
+      var zminEl = document.getElementById('out-zmin');
+      var banner = document.getElementById('calc-status-banner');
+
+      if (cwEl) cwEl.textContent = Cw.toFixed(2) + ` mm`;
+      if (c0El) c0El.textContent = `Teórica C₀: ` + C0.toFixed(2) + ` mm`;
+      if (phiwEl) phiwEl.textContent = phiwDeg.toFixed(2) + `°`;
+      if (xsumEl) xsumEl.textContent = `Σx = ` + (xSum >= 0 ? `+` : ``) + xSum.toFixed(2);
+      if (mfEl) mfEl.textContent = mf.toFixed(2);
+      if (arcsEl) arcsEl.textContent = `Aprox ` + pctAprox + `% / Retr ` + pctRetr + `%`;
+      if (xminEl) xminEl.textContent = `+` + xMin.toFixed(2);
+      if (zminEl) zminEl.textContent = `Zₘᵢₙ = ` + Math.ceil(zMinRack) + ` dientes`;
+
+      if (mfTile) {
+        mfTile.className = mf >= 1.2 ? 'metric-tile is-positive' : 'metric-tile is-error';
+      }
+      if (xminTile) {
+        xminTile.className = (interfere1 || undercut1) ? 'metric-tile is-warning' : 'metric-tile is-positive';
+      }
+
+      if (banner) {
+        if (interfere1 || interfere2) {
+          banner.className = 'status-banner is-error';
+          banner.innerHTML = `<strong>Interferencia geométrica detectada:</strong> la cabeza del engrane acoplado sobrepasa el punto de tangencia del círculo base. Aumente <em>x₁</em> por encima de +` + xMin.toFixed(2) + ` o incremente φ.`;
+        } else if (undercut1) {
+          banner.className = 'status-banner is-warning';
+          banner.innerHTML = `<strong>Riesgo de socavación en el tallado del piñón:</strong> Z₁ = ` + z1 + ` es menor que ` + Math.ceil(zMinRack) + ` y <em>x₁</em> &lt; +` + xMin.toFixed(2) + `. Aplique corrección positiva en el piñón.`;
+        } else if (mf < 1.2) {
+          banner.className = 'status-banner is-warning';
+          banner.innerHTML = `<strong>Relación de contacto baja (m<sub>f</sub> = ` + mf.toFixed(2) + ` &lt; 1.20):</strong> el engranado puede presentar discontinuidad o ruido. Reduzca x₁+x₂ o aumente el número de dientes.`;
+        } else if (mode === 'multiplier' && pctAprox > 55) {
+          banner.className = 'status-banner is-warning';
+          banner.innerHTML = `<strong>Atención en caja multiplicadora:</strong> el arco de aproximación (` + pctAprox + `%) supera al de retroceso (` + pctRetr + `%). Para reducir rozamiento, aumente <em>x₂</em> en la rueda motriz respecto a <em>x₁</em>.`;
+        } else {
+          banner.className = 'status-banner';
+          banner.innerHTML = `<strong>Geometría válida:</strong> sin interferencia, relación de contacto m<sub>f</sub> = ` + mf.toFixed(2) + ` ≥ 1.20` + (mode === 'multiplier' ? ` y arco de retroceso predominante (` + pctRetr + `%).` : `.`);
+        }
+      }
+
+      renderShiftProfileSvg(z1, phi, x1, Math.max(0, kTip));
+    }
+
+    function renderShiftProfileSvg(z1, phiRad, x1, kTip) {
+      var svg = document.getElementById('shiftProfileSvg');
+      if (!svg) return;
+
+      // Draw normalized single tooth centered horizontally at x=190, pitch line at y=140
+      var scale = 42;
+      var pPx = Math.PI * scale;
+      var aStd = 1.0 * scale;
+      var bStd = 1.25 * scale;
+      var aMod = (1.0 + x1 - kTip) * scale;
+      var bMod = (1.25 - x1) * scale;
+      var yPitch = 135;
+
+      function toothPoints(aH, bH, shiftX) {
+        var halfBase = (pPx / 4) + shiftX * scale * Math.tan(phiRad);
+        var halfTip = Math.max(5, halfBase - aH * Math.tan(phiRad) * 0.85);
+        var halfRoot = halfBase + bH * Math.tan(phiRad) * 0.75;
+        var yTip = yPitch - aH;
+        var yRoot = yPitch + bH;
+        return [
+          (190 - halfRoot - 22) + `,` + yRoot,
+          (190 - halfRoot) + `,` + yRoot,
+          (190 - halfBase) + `,` + yPitch,
+          (190 - halfTip) + `,` + yTip,
+          (190 + halfTip) + `,` + yTip,
+          (190 + halfBase) + `,` + yPitch,
+          (190 + halfRoot) + `,` + yRoot,
+          (190 + halfRoot + 22) + `,` + yRoot
+        ].join(' ');
+      }
+
+      var ptsStd = toothPoints(aStd, bStd, 0);
+      var ptsMod = toothPoints(aMod, bMod, x1);
+
+      svg.innerHTML =
+        `<line x1="30" y1="` + yPitch + `" x2="350" y2="` + yPitch + `" class="svg-ctx" stroke-width="1.2" stroke-dasharray="5 3"/>` +
+        `<polyline points="` + ptsStd + `" fill="none" class="svg-ctx" stroke-width="2" stroke-dasharray="4 3"/>` +
+        `<polyline points="` + ptsMod + `" fill="none" class="svg-primary" stroke-width="2.5"/>` +
+        `<text x="34" y="` + (yPitch - 6) + `" class="svg-label-muted">Línea primitiva</text>` +
+        `<text x="275" y="34" class="svg-label">x₁ = ` + (x1 >= 0 ? `+` : ``) + x1.toFixed(2) + `</text>` +
+        `<text x="275" y="50" class="svg-label-muted">a = ` + (1 + x1 - kTip).toFixed(2) + `m</text>` +
+        `<text x="275" y="65" class="svg-label-muted">b = ` + (1.25 - x1).toFixed(2) + `m</text>`;
+    }
+
+    /* -----------------------------------------------------------
+       5. HELICAL GEAR CALCULATOR & FORCE VECTORS (6.6)
+    ----------------------------------------------------------- */
+    function computeHelical() {
+      var psiDeg = parseFloat((document.getElementById('hel-psi') || {}).value) || 0;
+      var z1 = Math.max(8, Math.min(80, parseInt((document.getElementById('hel-z1') || {}).value, 10) || 16));
+      var z2 = Math.max(12, Math.min(180, parseInt((document.getElementById('hel-z2') || {}).value, 10) || 48));
+      var mn = parseFloat((document.getElementById('hel-mn') || {}).value) || 3;
+      var F = Math.max(5, Math.min(200, parseFloat((document.getElementById('hel-f') || {}).value) || 35));
+      var P = Math.max(0.1, Math.min(500, parseFloat((document.getElementById('hel-p') || {}).value) || 12));
+
+      var psiLbl = document.getElementById('hel-psi-label');
+      if (psiLbl) psiLbl.textContent = psiDeg + `°`;
+
+      var psi = psiDeg * Math.PI / 180;
+      var phiN = 20 * Math.PI / 180;
+      var cosPsi = Math.cos(psi);
+      var sinPsi = Math.sin(psi);
+
+      var mt = mn / cosPsi;
+      var phiT = Math.atan(Math.tan(phiN) / cosPsi);
+      var dp1 = mt * z1;
+      var dp2 = mt * z2;
+      var C = (dp1 + dp2) / 2;
+
+      var zv1 = z1 / (cosPsi * cosPsi * cosPsi);
+      var zv2 = z2 / (cosPsi * cosPsi * cosPsi);
+
+      var px = sinPsi > 0.001 ? (Math.PI * mn) / sinPsi : Infinity;
+      var mF = sinPsi > 0.001 ? F / px : 0;
+
+      var n1 = 1500;
+      var T1 = 9550 * P / n1; // N*m
+      var Wt = (2000 * T1) / dp1; // N
+      var Wr = Wt * Math.tan(phiT);
+      var Wa = Wt * Math.tan(psi);
+
+      // Typical parallel-axis mesh efficiency (mu ~ 0.045 for well-lubricated ground steel)
+      var mu = 0.045;
+      var loss = mu * Math.PI * (1 / z1 + 1 / z2) / cosPsi;
+      var eta = (1 - loss) * 100;
+
+      var zvEl = document.getElementById('hel-zv');
+      var cEl = document.getElementById('hel-c');
+      var mtEl = document.getElementById('hel-mt');
+      var wtEl = document.getElementById('hel-wt');
+      var tqEl = document.getElementById('hel-torque');
+      var waEl = document.getElementById('hel-wa');
+      var wrEl = document.getElementById('hel-wr');
+      var waTile = document.getElementById('hel-wa-tile');
+      var mfEl = document.getElementById('hel-mf');
+      var pxEl = document.getElementById('hel-px');
+      var mfTile = document.getElementById('hel-mf-tile');
+      var etaEl = document.getElementById('hel-eta');
+
+      if (zvEl) zvEl.textContent = zv1.toFixed(1) + ` / ` + zv2.toFixed(1);
+      if (cEl) cEl.textContent = C.toFixed(2) + ` mm`;
+      if (mtEl) mtEl.textContent = `mₜ = ` + mt.toFixed(2) + ` mm · φₜ = ` + (phiT * 180 / Math.PI).toFixed(1) + `°`;
+      if (wtEl) wtEl.textContent = Math.round(Wt).toLocaleString('es-419') + ` N`;
+      if (tqEl) tqEl.textContent = `Par T₁ = ` + T1.toFixed(1) + ` N·m`;
+      if (waEl) waEl.textContent = Math.round(Wa).toLocaleString('es-419') + ` N`;
+      if (wrEl) wrEl.textContent = `Radial Wᵣ = ` + Math.round(Wr).toLocaleString('es-419') + ` N`;
+      if (etaEl) etaEl.textContent = eta.toFixed(2) + `%`;
+
+      if (waTile) {
+        waTile.className = psiDeg >= 30 ? 'metric-tile is-warning' : 'metric-tile';
+      }
+      if (mfEl) mfEl.textContent = psiDeg === 0 ? `0.00 (recto)` : mF.toFixed(2);
+      if (pxEl) pxEl.textContent = psiDeg === 0 ? `Sin ángulo de hélice` : `Paso axial pₓ = ` + px.toFixed(1) + ` mm`;
+      if (mfTile) {
+        mfTile.className = (psiDeg > 0 && mF >= 1.0) ? 'metric-tile is-positive' : 'metric-tile is-warning';
+      }
+
+      renderHelicalSvg(psiDeg, Wt, Wa, Wr);
+    }
+
+    function renderHelicalSvg(psiDeg, Wt, Wa, Wr) {
+      var svg = document.getElementById('helicalSvg');
+      if (!svg) return;
+
+      var psiRad = psiDeg * Math.PI / 180;
+      var gearX = 110, gearY = 82, gearW = 190, gearH = 110;
+      var cx = gearX + gearW / 2;
+      var cy = gearY + gearH / 2;
+
+      // Tooth inclination lines across face width
+      var dx = Math.tan(psiRad) * (gearH * 0.5);
+      var teethLines = '';
+      for (var i = -2; i <= 2; i++) {
+        var xBase = cx + i * 32;
+        teethLines += `<line x1="` + (xBase - dx) + `" y1="` + gearY + `" x2="` + (xBase + dx) + `" y2="` + (gearY + gearH) + `" class="svg-ctx" stroke-width="1.6"/>`;
+      }
+
+      // Scaled force arrows from center (cx, cy)
+      var lenWt = 70;
+      var lenWa = Math.min(85, lenWt * Math.tan(psiRad));
+      var lenWr = 55;
+
+      // Right view (side projection) at x = 425
+      var sx = 435, sy = 137;
+
+      svg.innerHTML =
+        `<!-- Vista superior en planta -->` +
+        `<text x="110" y="34" class="svg-label">VISTA EN PLANTA (Piñón motriz, ψ = ` + psiDeg + `°)</text>` +
+        `<line x1="65" y1="` + cy + `" x2="345" y2="` + cy + `" class="svg-ctx" stroke-width="1.2" stroke-dasharray="6 4"/>` +
+        `<rect x="` + gearX + `" y="` + gearY + `" width="` + gearW + `" height="` + gearH + `" class="svg-surface-fill svg-ink" stroke-width="1.8"/>` +
+        teethLines +
+        `<!-- Wt arrow (vertical downward in plan view) -->` +
+        `<line x1="` + cx + `" y1="` + cy + `" x2="` + cx + `" y2="` + (cy + lenWt) + `" class="svg-primary" stroke-width="2.8"/>` +
+        `<polygon points="` + cx + `,` + (cy + lenWt) + ` ` + (cx - 5) + `,` + (cy + lenWt - 9) + ` ` + (cx + 5) + `,` + (cy + lenWt - 9) + `" class="svg-primary-fill"/>` +
+        `<text x="` + (cx + 8) + `" y="` + (cy + lenWt - 2) + `" class="svg-label">Wₜ (` + Math.round(Wt) + ` N)</text>` +
+        (lenWa > 2 ? (
+          `<!-- Wa axial thrust arrow -->` +
+          `<line x1="` + cx + `" y1="` + cy + `" x2="` + (cx - lenWa) + `" y2="` + cy + `" class="svg-purple" stroke-width="2.8"/>` +
+          `<polygon points="` + (cx - lenWa) + `,` + cy + ` ` + (cx - lenWa + 9) + `,` + (cy - 5) + ` ` + (cx - lenWa + 9) + `,` + (cy + 5) + `" class="svg-purple-fill"/>` +
+          `<text x="` + Math.max(30, cx - lenWa - 8) + `" y="` + (cy - 10) + `" class="svg-label">Wₐ (` + Math.round(Wa) + ` N)</text>`
+        ) : `<text x="35" y="130" class="svg-label-muted">Wₐ = 0 N (recto)</text>`) +
+        `<circle cx="` + cx + `" cy="` + cy + `" r="4" class="svg-ink-fill"/>` +
+
+        `<!-- Vista frontal lateral -->` +
+        `<text x="372" y="34" class="svg-label">VISTA FRONTAL</text>` +
+        `<circle cx="` + sx + `" cy="` + sy + `" r="48" class="svg-high-fill svg-ink" stroke-width="1.8"/>` +
+        `<circle cx="` + sx + `" cy="` + sy + `" r="8" class="svg-bg-fill svg-ink" stroke-width="1.5"/>` +
+        `<!-- Wr radial arrow inward from top contact (sx, sy-48) -->` +
+        `<line x1="` + sx + `" y1="` + (sy - 48) + `" x2="` + sx + `" y2="` + (sy - 48 + lenWr) + `" class="svg-teal" stroke-width="2.8"/>` +
+        `<polygon points="` + sx + `,` + (sy - 48 + lenWr) + ` ` + (sx - 5) + `,` + (sy - 48 + lenWr - 9) + ` ` + (sx + 5) + `,` + (sy - 48 + lenWr - 9) + `" class="svg-teal-fill"/>` +
+        `<text x="` + (sx + 8) + `" y="` + (sy - 48 + lenWr - 4) + `" class="svg-label">Wᵣ</text>` +
+        `<!-- Wt tangential on top contact -->` +
+        `<line x1="` + sx + `" y1="` + (sy - 48) + `" x2="` + (sx - 52) + `" y2="` + (sy - 48) + `" class="svg-primary" stroke-width="2.8"/>` +
+        `<polygon points="` + (sx - 52) + `,` + (sy - 48) + ` ` + (sx - 43) + `,` + (sy - 53) + ` ` + (sx - 43) + `,` + (sy - 43) + `" class="svg-primary-fill"/>` +
+        `<text x="` + (sx - 68) + `" y="` + (sy - 56) + `" class="svg-label">Wₜ</text>`;
+    }
+
+    /* -----------------------------------------------------------
+       6. SELF-CHECK QUIZ (6.7)
+    ----------------------------------------------------------- */
+    var QUIZ_FEEDBACK = {
+      1: {
+        ok: `Correcto. La recta de acción es siempre tangente a ambos círculos base; cambiar C modifica el ángulo de funcionamiento φw, pero la proporción r'p2 / r'p1 = Z₂ / Z₁ permanece constante.`,
+        bad: `Incorrecto. A diferencia del perfil cicloidal, los círculos base de la evolvente no dependen de la distancia entre centros, por lo que la relación de transmisión se mantiene exacta.`
+      },
+      2: {
+        ok: `Correcto. Zₘᵢₙ = 2 / sen²(20°) = 17.097, por lo que el primer entero libre de interferencia frente a una cremallera estándar es 18 dientes.`,
+        bad: `Incorrecto. Recuerda que Zₘᵢₙ = 2 / sen²(φ). Para φ = 20° resulta 17.1 → 18 dientes (12 corresponde a φ = 25° y 32 a φ = 14.5°).`
+      },
+      3: {
+        ok: `Correcto. Cuando la rueda mayor impulsa al piñón en una multiplicadora, el deslizamiento durante la aproximación frena la transmisión y eleva el desgaste; la corrección acorta la aproximación.`,
+        bad: `Incorrecto. Los dientes rectos no producen empuje axial y la evolvente no se convierte en cicloide; el problema específico de la multiplicadora ocurre por la fricción en el arco de aproximación.`
+      },
+      4: {
+        ok: `Correcto. Zᵥ = Z / cos³(25°) = 14 / (0.9063)³ ≈ 18.8 dientes, superando el umbral de 18 en el plano normal aunque Z real sea 14.`,
+        bad: `Incorrecto. En el plano normal al diente helicoidal la curvatura equivale a un recto con Zᵥ = Z / cos³(ψ), que siempre es mayor que Z.`
+      }
+    };
+
+    function answerQuiz(qNum, optIdx, isCorrect, btnEl) {
+      var card = document.getElementById('quiz-' + qNum);
+      if (!card) return;
+      var opts = card.querySelectorAll('.quiz-opt');
+      opts.forEach(function (o) {
+        o.classList.remove('is-correct', 'is-wrong');
+      });
+      if (btnEl) {
+        btnEl.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+      }
+      var fb = document.getElementById('quiz-fb-' + qNum);
+      if (fb && QUIZ_FEEDBACK[qNum]) {
+        fb.textContent = isCorrect ? QUIZ_FEEDBACK[qNum].ok : QUIZ_FEEDBACK[qNum].bad;
+        fb.style.color = isCorrect ? cssVar('--tertiary') : cssVar('--error');
+      }
+    }
+
+    /* -----------------------------------------------------------
+       7. SCROLL SPY FOR SIDEBAR NAVIGATION
+    ----------------------------------------------------------- */
+    function initScrollSpy() {
+      var sections = document.querySelectorAll('.unit-section');
+      var links = document.querySelectorAll('.side-nav-link');
+      if (!('IntersectionObserver' in window) || sections.length === 0) return;
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            var id = entry.target.getAttribute('id');
+            links.forEach(function (lnk) {
+              var href = lnk.getAttribute('href');
+              lnk.classList.toggle('is-active', href === '#' + id);
+            });
+          }
+        });
+      }, { rootMargin: '-20% 0px -65% 0px', threshold: 0.05 });
+
+      sections.forEach(function (sec) { observer.observe(sec); });
+    }
+
+    /* -----------------------------------------------------------
+       INITIALIZATION
+    ----------------------------------------------------------- */
+    document.addEventListener('DOMContentLoaded', function () {
+      var firstGearBtn = document.querySelector('#gear-type-list .gear-type-btn');
+      selectGearType('rectos', firstGearBtn);
+
+      var firstNomenBtn = document.querySelector('#nomen-list .nomen-item');
+      selectNomen('addendum', firstNomenBtn);
+
+      updateSimParams();
+      if (simState.animId) cancelAnimationFrame(simState.animId);
+      simState.animId = requestAnimationFrame(renderSimFrame);
+
+      computeGearShift();
+      computeHelical();
+      initScrollSpy();
+    });
+  </script>
+
+<script id="ulp-unified-js">
+(function(){
+  function wrapTables(){
+    document.querySelectorAll('table').forEach(function(t){
+      var p=t.parentElement, ok=false;
+      while(p && p!==document.body){ var o=getComputedStyle(p).overflowX; if(o==='auto'||o==='scroll'){ ok=true; p.classList.add('ulp-scroll'); if(!p.hasAttribute('tabindex')) p.setAttribute('tabindex','0'); if(!p.dataset.ulpHint){ p.dataset.ulpHint='1'; var h=document.createElement('div'); h.className='ulp-hint'; h.textContent='↔ Desliza para ver toda la tabla'; p.parentNode.insertBefore(h,p);} break; } p=p.parentElement; }
+      if(!ok){ var w=document.createElement('div'); w.className='ulp-scroll'; w.tabIndex=0; t.parentNode.insertBefore(w,t); w.appendChild(t);
+        var h2=document.createElement('div'); h2.className='ulp-hint'; h2.textContent='↔ Desliza para ver toda la tabla'; w.parentNode.insertBefore(h2,w); }
+    });
+  }
+  function expandVB(s){
+    // amplía el viewBox si algún texto se sale del dibujo (evita textos cortados)
+    var texts=s.querySelectorAll('text'); if(!texts.length) return;
+    var vb=s.viewBox.baseVal, minX=vb.x, maxX=vb.x+vb.width, pad=8, changed=false;
+    texts.forEach(function(t){ try{ var b=t.getBBox(); if(!b.width) return;
+      if(b.x+b.width+pad>maxX){ maxX=b.x+b.width+pad; changed=true; }
+      if(b.x-pad<minX){ minX=b.x-pad; changed=true; } }catch(e){} });
+    if(changed){ s.setAttribute('viewBox',[minX,vb.y,maxX-minX,vb.height].join(' ')); }
+  }
+  function fitSvgs(){
+    var narrow = window.matchMedia('(max-width:640px)').matches;
+    document.querySelectorAll('svg[viewBox]').forEach(function(s){
+      if(s.closest('button,.icon,[class*="icon"]')) return;
+      expandVB(s);
+      var vb=s.viewBox.baseVal; if(!vb||!vb.width) return;
+      if(s.getBoundingClientRect().width<2 && !s.dataset.ulpMin) return;
+      if(vb.width>=420){
+        var box=s.parentElement;
+        if(!box.classList.contains('ulp-svg-scroll')) box.classList.add('ulp-svg-scroll');
+        s.style.minWidth = narrow ? Math.round(vb.width*0.9)+'px' : '';
+        s.dataset.ulpMin='1';
+      }
+    });
+  }
+  function init(){ wrapTables(); fitSvgs(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  window.addEventListener('load',function(){ fitSvgs(); });
+  var t; window.addEventListener('resize',function(){ clearTimeout(t); t=setTimeout(fitSvgs,150); });
+  // Tras renderizar KaTeX, vuelve a medir
+  setTimeout(fitSvgs,1200);
+  // SVG que se generan dinámicamente (pestañas, controles)
+  var mt; new MutationObserver(function(muts){
+    if(!muts.some(function(m){ return [].some.call(m.addedNodes,function(n){ return n.nodeType===1 && (n.tagName==='svg'||n.querySelector&&n.querySelector('svg')); }); })) return;
+    clearTimeout(mt); mt=setTimeout(fitSvgs,80);
+  }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+</body>
+</html>

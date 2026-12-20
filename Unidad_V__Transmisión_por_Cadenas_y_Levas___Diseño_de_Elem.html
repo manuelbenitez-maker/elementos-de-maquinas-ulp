@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="es-419">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Unidad V: Transmisión por Cadenas y Levas — Diseño de Elementos de Máquinas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --focus-ring: 2px solid var(--primary);
+
+      /* Shared semantic & focus tokens */
+      --positive: #198038;
+      --warning: #b28600;
+      --warning-container: #fdf6dd;
+      --positive-container: #defbe6;
+      --error-container: #fff1f1;
+      --focus: var(--primary);
+
+      /* Type scale (Narrative with dense technical blocks) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.8vw, 3.5rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      color: var(--on-surface);
+      background-color: var(--background);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.18;
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+
+    h1.headline {
+      font-size: var(--display-size);
+      margin-bottom: var(--space-md);
+    }
+
+    h2.headline {
+      font-size: var(--headline-size);
+      margin-bottom: var(--space-sm);
+    }
+
+    h3.section-subhead {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: var(--space-lg) 0 var(--space-sm);
+    }
+
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 65ch;
+    }
+
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .mono-val {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Masthead / Hero */
+    .hero-header {
+      border-bottom: var(--rule);
+      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      align-items: center;
+      margin-bottom: var(--space-md);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 400;
+    }
+    .hero-lead {
+      font-size: var(--subhead-size);
+      font-weight: 300;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: 0 0 var(--space-lg);
+    }
+    .hero-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Carbon Layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+    .key-tile {
+      border-bottom: var(--indicator);
+    }
+
+    /* Side Navigation */
+    .side-nav {
+      position: sticky;
+      top: var(--space-lg);
+      align-self: start;
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+    }
+    .side-nav-group-label {
+      margin: var(--space-md) 0 var(--space-xs);
+    }
+    .side-nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .side-nav a {
+      display: block;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .side-nav a:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .side-nav a.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-left: var(--indicator);
+      background: var(--surface-container);
+    }
+
+    /* Main Content Flow */
+    .content-flow {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Two-column asymmetric grids */
+    .split-8-4 {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-6-6 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Lists with hairline dividers */
+    .ruled-list > * + * {
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    /* Notifications / Callout strips */
+    .callout {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+    .callout.is-positive { border-left-color: var(--tertiary); }
+    .callout.is-warning { border-left-color: var(--warning); }
+    .callout.is-error { border-left-color: var(--error); }
+    .callout-icon {
+      flex-shrink: 0;
+      margin-top: var(--space-xs);
+      color: var(--primary);
+    }
+    .callout.is-positive .callout-icon { color: var(--tertiary); }
+    .callout.is-warning .callout-icon { color: var(--warning); }
+    .callout.is-error .callout-icon { color: var(--error); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    table.carbon-table thead tr {
+      background: var(--surface-container-high);
+    }
+    table.carbon-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+      color: var(--on-surface);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    table.carbon-table th.num,
+    table.carbon-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    table.carbon-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    table.carbon-table tbody tr.is-selected {
+      background: var(--primary-container);
+    }
+
+    /* Controls: Inputs, Selects, Sliders, Buttons, Tabs */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .field input[type="number"],
+    .field select {
+      height: 40px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .field select {
+      padding-right: var(--space-xl);
+    }
+    .field input[type="number"]:focus,
+    .field select:focus {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+    }
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      height: 40px;
+    }
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .range-row input[type="number"] {
+      width: 82px;
+      flex-shrink: 0;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      border-radius: 0;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+    }
+    .btn-secondary {
+      background: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-right: var(--space-md);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container-high);
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Formula Block */
+    .formula-box {
+      background: var(--background);
+      border-left: 2px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      overflow-x: auto;
+      margin: var(--space-xs) 0;
+    }
+
+    /* Viz / Canvas Containers */
+    .viz-frame {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+    .viz-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0 0 var(--space-xs);
+    }
+    .viz-canvas-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+      margin-top: var(--space-sm);
+    }
+    .viz-canvas-wrap canvas,
+    .viz-canvas-wrap svg {
+      display: block;
+      width: 100%;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+    }
+
+    /* Status badge inline */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      border-radius: var(--rounded-full);
+    }
+    .status-ok { background: var(--positive-container); color: var(--tertiary); }
+    .status-warn { background: var(--warning-container); color: var(--warning); }
+    .status-err { background: var(--error-container); color: var(--error); }
+
+    /* Footer */
+    .doc-footer {
+      border-top: var(--rule);
+      padding: var(--space-xl) var(--space-lg);
+      max-width: 1280px;
+      margin: var(--space-xl) auto 0;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+      }
+      .side-nav {
+        position: static;
+        display: none;
+      }
+      .split-8-4,
+      .split-6-6 {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .hero-header,
+      .page-grid,
+      .doc-footer {
+        padding-left: var(--space-md);
+        padding-right: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+
+<style id="ulp-unified">
+/* ===== ULP · ajuste común de estilo y diseño adaptable (celular / tablet / PC) ===== */
+:root{
+  --ulp-navy:#0f2c59; --ulp-blue:#1d5d9b; --ulp-accent:#f4a261;
+  --ulp-bar-h:52px;
+}
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-padding-top:calc(var(--ulp-bar-h) + 12px); }
+body{ overflow-wrap:break-word; -webkit-tap-highlight-color:rgba(15,98,254,.12); }
+img,video,iframe{ max-width:100%; height:auto; }
+
+/* Barra superior común */
+.ulp-topbar{
+  position:sticky; top:0; z-index:1000;
+  display:flex; align-items:center; gap:.75rem;
+  min-height:var(--ulp-bar-h);
+  padding:.35rem max(1rem, env(safe-area-inset-right)) .35rem max(1rem, env(safe-area-inset-left));
+  background:linear-gradient(135deg,var(--ulp-navy),var(--ulp-blue));
+  color:#fff; border-bottom:3px solid var(--ulp-accent);
+  font-family:'Segoe UI',system-ui,-apple-system,'IBM Plex Sans',sans-serif;
+}
+.ulp-topbar a{
+  display:inline-flex; align-items:center; gap:.4rem; flex:0 0 auto;
+  min-height:40px; padding:0 .8rem; border-radius:6px;
+  background:rgba(255,255,255,.14); color:#fff; text-decoration:none;
+  font-size:.88rem; font-weight:600; white-space:nowrap;
+}
+.ulp-topbar a:hover,.ulp-topbar a:focus-visible{ background:rgba(255,255,255,.26); outline:2px solid #fff; outline-offset:1px; }
+.ulp-label-short{ display:none; }
+.ulp-topbar .ulp-title{
+  flex:1 1 auto; min-width:0; font-size:.9rem; font-weight:600; letter-spacing:.2px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; opacity:.96;
+}
+.ulp-topbar .ulp-top-btn{ border:0; cursor:pointer; font:inherit; font-size:.88rem; font-weight:600; min-height:40px; padding:0 .8rem; border-radius:6px; background:rgba(255,255,255,.14); color:#fff; }
+.ulp-topbar .ulp-top-btn:hover{ background:rgba(255,255,255,.26); }
+@media (max-width:480px){
+  .ulp-topbar{ gap:.5rem; }
+  .ulp-topbar .ulp-label-long{ display:none; }
+  .ulp-topbar .ulp-label-short{ display:inline; }
+  .ulp-topbar .ulp-title{ font-size:.82rem; }
+}
+
+/* Barra lateral fija: el contenedor no debe crear su propio scroll */
+.page-grid{ overflow:clip !important; }
+.side-nav{ top:calc(var(--ulp-bar-h) + 12px) !important; max-height:calc(100vh - var(--ulp-bar-h) - 24px); overflow-y:auto; overscroll-behavior:contain; }
+
+/* Fórmulas largas, tablas y gráficos */
+.katex-display{ overflow-x:auto; overflow-y:hidden; max-width:100%; padding:.25rem 0; -webkit-overflow-scrolling:touch; }
+.katex-display > .katex{ max-width:none; }
+.ulp-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%; position:relative; }
+.ulp-scroll > table{ min-width:560px; }
+.ulp-scroll:focus-visible{ outline:2px solid var(--ulp-blue); outline-offset:2px; }
+.ulp-hint{ display:none; font-size:.78rem; color:#64748b; margin:.25rem 0 .5rem; font-family:'Segoe UI',system-ui,sans-serif; }
+.ulp-svg-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%; }
+canvas{ max-width:100%; }
+
+/* Controles táctiles */
+input[type="checkbox"],input[type="radio"]{ width:22px; height:22px; flex:0 0 auto; }
+select,button,input[type="number"],input[type="text"]{ font-size:max(16px,1em); }
+@media (pointer:coarse){
+  input[type="range"]{ box-sizing:content-box; padding-block:12px; background-clip:content-box; touch-action:pan-y; }
+  button,[role="tab"],summary,select{ min-height:44px; }
+  label{ min-height:32px; }
+  .side-nav a,.toc-link,.index-nav a{ min-height:44px; display:flex; align-items:center; }
+}
+
+/* Celular */
+@media (max-width:640px){
+  .page-grid{ padding-inline:max(.9rem, env(safe-area-inset-left)) !important; }
+  .ulp-hint{ display:block; }
+  .ulp-scroll > table{ min-width:520px; }
+  h1{ overflow-wrap:anywhere; hyphens:auto; }
+  .katex{ font-size:1em; }
+}
+/* Pantallas muy anchas: línea de lectura cómoda */
+@media (min-width:1600px){ .page-grid{ max-width:1360px !important; } }
+
+@media print{ .ulp-topbar,.ulp-hint{ display:none !important; } .side-nav{ position:static !important; max-height:none; } }
+</style>
+</head>
+<body>
+<div class="ulp-topbar" role="navigation" aria-label="Navegación de la plataforma"><a href="index.html" aria-label="Volver al índice de Elementos de Máquina">← <span class="ulp-label-long">Elementos de Máquina</span><span class="ulp-label-short">Índice</span></a><span class="ulp-title">Unidad V · Cadenas y Levas</span><button type="button" class="ulp-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Ir al inicio">↑</button></div>
+
+
+  <!-- HERO / MASTHEAD -->
+  <header class="hero-header">
+    <div class="hero-meta-row">
+      <span class="tag">Unidad V</span>
+      <span class="label">Diseño de Elementos de Máquinas · Transmisión de Potencia y Cinemática</span>
+    </div>
+    <h1 class="headline">Transmisión por <strong>Cadenas</strong> y <strong>Levas</strong></h1>
+    <p class="hero-lead">
+      Guía técnica e interactiva de ingeniería mecánica: selección y dimensionamiento de transmisiones por cadenas de rodillos y cadenas silenciosas, análisis cinemático de perfiles de leva, ángulo de presión, resorte de retorno y verificación de esfuerzos de contacto por teoría de Hertz.
+    </p>
+    <div class="hero-kpi-strip">
+      <div class="layer key-tile">
+        <span class="label">Cadenas · Dientes mínimos</span>
+        <div class="key-value">17 dientes</div>
+        <span class="label" style="margin-top:var(--space-xs);">Recomendado a &gt; 100 rpm</span>
+      </div>
+      <div class="layer">
+        <span class="label">Distancia entre centros</span>
+        <div class="key-value">30 – 50 p</div>
+        <span class="label" style="margin-top:var(--space-xs);">Pasos de cadena (óptimo 40 p)</span>
+      </div>
+      <div class="layer">
+        <span class="label">Ángulo de presión en levas</span>
+        <div class="key-value">&phi; &le; 30°</div>
+        <span class="label" style="margin-top:var(--space-xs);">Seguidor traslacional de rodillo</span>
+      </div>
+      <div class="layer">
+        <span class="label">Vida nominal de catálogo</span>
+        <div class="key-value">15 000 h</div>
+        <span class="label" style="margin-top:var(--space-xs);">Base empírica ACA (FS = 1.0)</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN GRID -->
+  <div class="page-grid">
+    <!-- SIDE NAV -->
+    <aside class="side-nav" aria-label="Índice de la Unidad V">
+      <span class="label">Contenido técnico</span>
+      <span class="label side-nav-group-label">I. Transmisión por Cadenas</span>
+      <ul>
+        <li><a href="#sec-cadenas-tipos" class="is-active">1. Tipos y cadena silenciosa</a></li>
+        <li><a href="#sec-accion-cordal">2. Dientes y acción cordal</a></li>
+        <li><a href="#sec-cadenas-calculo">3. Selección, potencia y geometría</a></li>
+        <li><a href="#sec-cadenas-montaje">4. Catarinas, montajes y lubricación</a></li>
+      </ul>
+      <span class="label side-nav-group-label">II. Levas y Seguidores</span>
+      <ul>
+        <li><a href="#sec-levas-tipos">5. Tipos de levas y seguidores</a></li>
+        <li><a href="#sec-levas-diagramas">6. Diagramas y curvas básicas</a></li>
+        <li><a href="#sec-levas-perfil">7. Círculo base, perfil y &phi;</a></li>
+        <li><a href="#sec-levas-fuerzas">8. Fuerzas y tensión del resorte</a></li>
+        <li><a href="#sec-levas-hertz">9. Teoría de Hertz y desgaste</a></li>
+      </ul>
+    </aside>
+
+    <!-- CONTENT FLOW -->
+    <main class="content-flow">
+
+      <!-- ========================================================= -->
+      <!-- PARTE I: TRANSMISIÓN POR CADENAS                          -->
+      <!-- ========================================================= -->
+
+      <!-- SECCIÓN 1: TIPOS DE CADENAS -->
+      <section id="sec-cadenas-tipos" class="section-block">
+        <div class="section-head">
+          <span class="label">Parte I · Transmisión por Cadenas</span>
+          <h2 class="headline"><strong>1. Tipos de cadenas:</strong> rodillos, paso doble y cadena silenciosa</h2>
+        </div>
+
+        <p>
+          Una cadena es un elemento flexible de transmisión de potencia formado por una serie de eslabones metálicos articulados mediante pernos. A diferencia de las bandas en V, los eslabones engranan de manera positiva en ruedas dentadas llamadas <strong>catarinas</strong> (o piñones de cadena), eliminando el deslizamiento y permitiendo transmitir pares torsionales elevados a velocidades bajas y moderadas, incluso en entornos con humedad, polvo o aceite.
+        </p>
+
+        <div class="card-grid">
+          <article class="layer">
+            <span class="label">Norma ASA / ISO 606</span>
+            <h3 class="section-subhead" style="margin-top:var(--space-xs);">Cadena de rodillos estándar</h3>
+            <p style="font-size:0.9375rem;">
+              Es la más empleada en transmisión de potencia. Cada articulación consta de placas laterales internas y externas, pasadores (pernos), bujes y un <strong>rodillo giratorio exterior</strong> que reduce drásticamente el rozamiento al engranar con los dientes de la catarina. Se fabrica en hilera simple y múltiple (2, 3, 4 o más hileras) y en serie pesada (sufijo <code>H</code>, con placas más gruesas).
+            </p>
+            <span class="tag">Paso p = N° / 8 pulg (ASA 40–240)</span>
+          </article>
+
+          <article class="layer">
+            <span class="label">Baja fricción y alto régimen</span>
+            <h3 class="section-subhead" style="margin-top:var(--space-xs);">Cadena silenciosa (dientes invertidos)</h3>
+            <p style="font-size:0.9375rem;">
+              Formada por hileras apiladas de placas planas con dientes de perfil recto en su cara interna. Engrana con dientes de catarina de perfil evolvente o recto sin impacto de rodillo, reduciendo vibración y ruido acústico. Admite velocidades lineales mayores que las cadenas de rodillos convencionales, manteniendo una relación de transmisión rígida.
+            </p>
+            <span class="tag">Operación silenciosa · Alta velocidad</span>
+          </article>
+
+          <article class="layer">
+            <span class="label">Manejo de materiales</span>
+            <h3 class="section-subhead" style="margin-top:var(--space-xs);">Paso doble y transportadoras</h3>
+            <p style="font-size:0.9375rem;">
+              Las cadenas de paso doble duplican el paso nominal conservando las dimensiones del perno, buje y rodillo; reducen peso y costo en distancias largas entre ejes a baja velocidad. Incluyen placas extendidas u orejas para fijar cangilones, bloques en V o empujadores, además de variantes de bloques fundidos para arrastre rudo.
+            </p>
+            <span class="tag">Transportadores · Baja velocidad</span>
+          </article>
+        </div>
+
+        <h3 class="section-subhead">Dimensiones y resistencia a la rotura de cadenas de rodillos ASA</h3>
+        <p>
+          En la serie estadounidense (ANSI/ASME B29.1 / ASA), los dígitos previos al cero final indican el paso $p$ en octavos de pulgada (por ejemplo, la cadena N.º 60 tiene $p = 6/8 = 0.750\text{ pulg}$). La serie ligera comprende los tamaños 25, 35 y 41. Para fuerzas de tracción estática o velocidades muy bajas, se recomienda limitar la carga al 10 % de la resistencia promedio a la rotura ($N \ge 10$).
+        </p>
+
+        <div class="table-wrap">
+          <table class="carbon-table" id="tabla-asa">
+            <thead>
+              <tr>
+                <th>N.º Cadena ASA</th>
+                <th class="num">Paso p (pulg)</th>
+                <th class="num">Paso p (mm)</th>
+                <th class="num">Diám. rodillo (pulg)</th>
+                <th class="num">Ancho rodillo (pulg)</th>
+                <th class="num">Espesor placa (pulg)</th>
+                <th class="num">Carga de rotura prom. (lb)</th>
+                <th class="num">Carga estática adm. 10% (lb)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>25 (sin rodillo)</td><td class="num">0.250</td><td class="num">6.35</td><td class="num">0.130</td><td class="num">0.125</td><td class="num">0.030</td><td class="num">925</td><td class="num">92.5</td></tr>
+              <tr><td>35 (sin rodillo)</td><td class="num">0.375</td><td class="num">9.53</td><td class="num">0.200</td><td class="num">0.188</td><td class="num">0.050</td><td class="num">2 100</td><td class="num">210</td></tr>
+              <tr><td>41 (ligera)</td><td class="num">0.500</td><td class="num">12.70</td><td class="num">0.306</td><td class="num">0.250</td><td class="num">0.050</td><td class="num">2 000</td><td class="num">200</td></tr>
+              <tr class="is-selected"><td>40</td><td class="num">0.500</td><td class="num">12.70</td><td class="num">0.312</td><td class="num">0.312</td><td class="num">0.060</td><td class="num">3 700</td><td class="num">370</td></tr>
+              <tr><td>50</td><td class="num">0.625</td><td class="num">15.88</td><td class="num">0.400</td><td class="num">0.375</td><td class="num">0.080</td><td class="num">6 100</td><td class="num">610</td></tr>
+              <tr><td>60</td><td class="num">0.750</td><td class="num">19.05</td><td class="num">0.469</td><td class="num">0.500</td><td class="num">0.094</td><td class="num">8 500</td><td class="num">850</td></tr>
+              <tr><td>80</td><td class="num">1.000</td><td class="num">25.40</td><td class="num">0.625</td><td class="num">0.625</td><td class="num">0.125</td><td class="num">14 500</td><td class="num">1 450</td></tr>
+              <tr><td>100</td><td class="num">1.250</td><td class="num">31.75</td><td class="num">0.750</td><td class="num">0.750</td><td class="num">0.156</td><td class="num">24 000</td><td class="num">2 400</td></tr>
+              <tr><td>120</td><td class="num">1.500</td><td class="num">38.10</td><td class="num">0.875</td><td class="num">1.000</td><td class="num">0.187</td><td class="num">34 000</td><td class="num">3 400</td></tr>
+              <tr><td>140</td><td class="num">1.750</td><td class="num">44.45</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">0.219</td><td class="num">46 000</td><td class="num">4 600</td></tr>
+              <tr><td>160</td><td class="num">2.000</td><td class="num">50.80</td><td class="num">1.125</td><td class="num">1.250</td><td class="num">0.250</td><td class="num">58 000</td><td class="num">5 800</td></tr>
+              <tr><td>200</td><td class="num">2.500</td><td class="num">63.50</td><td class="num">1.562</td><td class="num">1.500</td><td class="num">0.312</td><td class="num">95 000</td><td class="num">9 500</td></tr>
+              <tr><td>240</td><td class="num">3.000</td><td class="num">76.20</td><td class="num">1.875</td><td class="num">1.875</td><td class="num">0.375</td><td class="num">130 000</td><td class="num">13 000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: FORMA DE LOS DIENTES Y ACCIÓN CORDAL -->
+      <section id="sec-accion-cordal" class="section-block">
+        <div class="section-head">
+          <span class="label">Cinemática poligonal · Limitación de velocidad</span>
+          <h2 class="headline"><strong>2. Forma de los dientes</strong> y efecto de la <strong>acción cordal</strong></h2>
+        </div>
+
+        <div class="split-8-4">
+          <div>
+            <p>
+              Una cadena enrollada sobre una catarina no forma una circunferencia continua, sino un <strong>polígono regular de $N_1$ lados</strong> de longitud igual al paso $p$. Cuando cada rodillo entra en contacto con el diente, la línea de acción de la cadena oscila verticalmente entre el radio primitivo $R = D/2$ y el radio de apotema $R \cos(\theta/2)$, siendo $\theta = 360^\circ / N_1$.
+            </p>
+            <p>
+              Esta geometría poligonal provoca la <strong>acción cordal</strong>: aunque el eje motriz gire a velocidad angular constante $\omega_1$, la velocidad lineal de la cadena fluctúa cíclicamente entre un máximo $v_{\max} = R\omega_1$ y un mínimo $v_{\min} = R\omega_1 \cos(180^\circ / N_1)$. A menor número de dientes, mayor es la pulsación de velocidad, el impacto del rodillo contra el diente y las vibraciones torsionales.
+            </p>
+            <div class="formula-box">
+              $$\Delta v_{\%} = \left(1 - \cos\frac{180^\circ}{N_1}\right) \times 100\%, \qquad D = \frac{p}{\operatorname{sen}(180^\circ / N_1)}$$
+            </div>
+            <p style="margin-top:var(--space-sm);">
+              La <strong>forma normalizada de los dientes</strong> (norma ANSI B29.1) presenta un arco de asiento circular ajustado al radio del rodillo, seguido de flancos de perfil evolvente o circular con ángulo de presión creciente para guiar el rodillo suavemente hacia el fondo del hueco y compensar el alargamiento por desgaste del paso.
+            </p>
+          </div>
+
+          <div class="layer">
+            <span class="label">Tres modos de falla que limitan la velocidad</span>
+            <div class="ruled-list" style="margin-top:var(--space-sm); font-size:0.9rem;">
+              <div>
+                <strong>1. Fatiga de placas laterales:</strong> domina a velocidades bajas y medias por la tensión repetida en el ramal tenso.
+              </div>
+              <div>
+                <strong>2. Impacto rodillo–diente:</strong> crece con el cuadrado de la velocidad y con la acción cordal (dientes pequeños).
+              </div>
+              <div>
+                <strong>3. Rascado / gripado perno–buje:</strong> fija el límite absoluto de rpm; rompe la película lubricante y hace caer la potencia admisible a cero.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULADOR INTERACTIVO DE ACCIÓN CORDAL -->
+        <div class="layer">
+          <div class="controls-grid" style="margin-bottom:var(--space-md);">
+            <div class="field">
+              <label for="cordal-teeth-range">Número de dientes de la catarina motriz ($N_1$)</label>
+              <div class="range-row">
+                <input type="range" id="cordal-teeth-range" min="9" max="30" step="1" value="17" oninput="syncCordalTeethFromSlider(this.value)">
+                <input type="number" id="cordal-teeth-num" min="9" max="30" step="1" value="17" oninput="syncCordalTeethFromNumber(this.value)">
+              </div>
+            </div>
+            <div class="field">
+              <label for="cordal-rpm">Velocidad de giro ($n_1$, rpm)</label>
+              <input type="number" id="cordal-rpm" min="50" max="3000" step="50" value="900" oninput="updateCordalSim()">
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-cordal-toggle" onclick="toggleCordalAnim()">Pausar rotación</button>
+              <button type="button" class="btn btn-secondary" onclick="setCordalTeethPreset(11)">Probar 11 dientes</button>
+              <button type="button" class="btn btn-secondary" onclick="setCordalTeethPreset(19)">Probar 19 dientes</button>
+            </div>
+          </div>
+
+          <div class="split-6-6">
+            <div class="viz-frame">
+              <div class="viz-title">Geometría poligonal del engranado (acción cordal)</div>
+              <span class="label">Paso unitario normalizado · Diferencia entre R y R·cos(180°/N₁)</span>
+              <div class="viz-canvas-wrap" style="min-height:280px;">
+                <canvas id="canvas-cordal-geom" width="520" height="290"></canvas>
+              </div>
+            </div>
+            <div class="viz-frame">
+              <div class="viz-title">Variación porcentual de velocidad lineal vs. ángulo de giro</div>
+              <span class="label">Fluctuación cíclica Δv/vₘₐₓ (%) durante dos pasos consecutivos</span>
+              <div class="viz-canvas-wrap" style="min-height:280px;">
+                <canvas id="canvas-cordal-wave" width="520" height="290"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-grid" style="margin-top:var(--space-md);">
+            <div class="layer">
+              <span class="label">Fluctuación de velocidad (Δv/v)</span>
+              <div class="key-value" id="out-cordal-dv">1.70 %</div>
+            </div>
+            <div class="layer">
+              <span class="label">Ángulo entre dientes (360°/N₁)</span>
+              <div class="key-value" id="out-cordal-angle">21.18°</div>
+            </div>
+            <div class="layer">
+              <span class="label">Frecuencia de impacto</span>
+              <div class="key-value" id="out-cordal-freq">255 Hz</div>
+            </div>
+            <div class="layer">
+              <span class="label">Evaluación de diseño</span>
+              <div id="out-cordal-status" style="margin-top:var(--space-xs);"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: ELECCIÓN DE CADENA Y CALCULADORA -->
+      <section id="sec-cadenas-calculo" class="section-block">
+        <div class="section-head">
+          <span class="label">Dimensionamiento según norma ACA / Mott</span>
+          <h2 class="headline"><strong>3. Elección de cadena, potencia</strong>, distancia entre centros y largo</h2>
+        </div>
+
+        <p>
+          La selección de una transmisión por cadena parte de la <strong>potencia de diseño</strong> $P_d = P \cdot FS$, donde el factor de servicio $FS$ considera el tipo de máquina motriz (eléctrica/hidráulica vs. combustión interna) y la severidad del choque de la carga (1.0 uniforme, 1.3–1.4 choque moderado, 1.5–1.7 choque pesado). Si la potencia requerida supera la capacidad de una hilera simple, se emplean cadenas de múltiples hileras con factor de multiplicidad ($k_h = 1.7$ para 2 hileras, $2.5$ para 3 hileras y $3.3$ para 4 hileras).
+        </p>
+
+        <div class="split-6-6">
+          <div class="formula-box">
+            <span class="label" style="margin-bottom:var(--space-xs);">Longitud en pasos (Ec. 7-9)</span>
+            $$L = 2C + \frac{N_2 + N_1}{2} + \frac{(N_2 - N_1)^2}{4\pi^2 C}$$
+          </div>
+          <div class="formula-box">
+            <span class="label" style="margin-bottom:var(--space-xs);">Distancia real entre centros en pasos (Ec. 7-10)</span>
+            $$C_{\text{real}} = \frac{1}{4}\left[L - \frac{N_2 + N_1}{2} + \sqrt{\left(L - \frac{N_2 + N_1}{2}\right)^2 - \frac{8(N_2 - N_1)^2}{4\pi^2}}\right]$$
+          </div>
+        </div>
+
+        <div class="layer">
+          <span class="label" style="margin-bottom:var(--space-sm);">Calculadora interactiva de transmisión por cadena de rodillos</span>
+          <div class="controls-grid">
+            <div class="field">
+              <label for="ch-asa">Tamaño de cadena ASA</label>
+              <select id="ch-asa" onchange="calcChain()">
+                <option value="40">ASA 40 (p = 0.500 pulg / 12.70 mm)</option>
+                <option value="50">ASA 50 (p = 0.625 pulg / 15.88 mm)</option>
+                <option value="60" selected>ASA 60 (p = 0.750 pulg / 19.05 mm)</option>
+                <option value="80">ASA 80 (p = 1.000 pulg / 25.40 mm)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ch-strands">Número de hileras</label>
+              <select id="ch-strands" onchange="calcChain()">
+                <option value="1" selected>1 hilera (factor 1.0)</option>
+                <option value="2">2 hileras (factor 1.7)</option>
+                <option value="3">3 hileras (factor 2.5)</option>
+                <option value="4">4 hileras (factor 3.3)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ch-hp">Potencia nominal a transmitir ($P$, HP)</label>
+              <input type="number" id="ch-hp" min="0.5" max="300" step="0.5" value="15" oninput="calcChain()">
+            </div>
+            <div class="field">
+              <label for="ch-fs">Factor de servicio ($FS$)</label>
+              <select id="ch-fs" onchange="calcChain()">
+                <option value="1.0">1.0 — Uniforme (motor eléctrico)</option>
+                <option value="1.2">1.2 — Uniforme (combustión) / Choque mod. (hidr.)</option>
+                <option value="1.3">1.3 — Choque moderado (motor eléctrico)</option>
+                <option value="1.4" selected>1.4 — Choque moderado (combustión)</option>
+                <option value="1.5">1.5 — Choque pesado (motor eléctrico)</option>
+                <option value="1.7">1.7 — Choque pesado (combustión)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ch-n1">Velocidad de entrada ($n_1$, rpm)</label>
+              <input type="number" id="ch-n1" min="10" max="4500" step="10" value="900" oninput="calcChain()">
+            </div>
+            <div class="field">
+              <label for="ch-z1">Dientes catarina motriz ($N_1$)</label>
+              <input type="number" id="ch-z1" min="11" max="45" step="1" value="17" oninput="calcChain()">
+            </div>
+            <div class="field">
+              <label for="ch-z2">Dientes catarina conducida ($N_2$)</label>
+              <input type="number" id="ch-z2" min="15" max="120" step="1" value="65" oninput="calcChain()">
+            </div>
+            <div class="field">
+              <label for="ch-cnom">Distancia nominal entre centros (pasos)</label>
+              <input type="number" id="ch-cnom" min="20" max="80" step="1" value="40" oninput="calcChain()">
+            </div>
+            <div class="field">
+              <label for="ch-temp">Temperatura ambiente (°C)</label>
+              <select id="ch-temp" onchange="calcChain()">
+                <option value="SAE 20">-7 a 5 °C</option>
+                <option value="SAE 30" selected>5 a 38 °C</option>
+                <option value="SAE 40">38 a 49 °C</option>
+                <option value="SAE 50">49 a 60 °C</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:var(--space-md);">
+            <button type="button" class="btn btn-secondary" onclick="loadChainPreset(1)">Cargar ejemplo 7-2 (ASA 60, 1 hilera)</button>
+            <button type="button" class="btn btn-secondary" onclick="loadChainPreset(2)">Cargar ejemplo 7-3 (ASA 40, 4 hileras)</button>
+          </div>
+
+          <div class="card-grid" style="margin-top:var(--space-md);">
+            <div class="layer key-tile">
+              <span class="label">Potencia de diseño ($P_d$)</span>
+              <div class="key-value" id="out-ch-pd">21.0 HP</div>
+              <span class="label" id="out-ch-per-strand" style="margin-top:var(--space-xs);">21.0 HP / hilera</span>
+            </div>
+            <div class="layer">
+              <span class="label">Relación / Velocidad salida ($n_2$)</span>
+              <div class="key-value" id="out-ch-n2">235.4 rpm</div>
+              <span class="label" id="out-ch-ratio" style="margin-top:var(--space-xs);">i = 3.82 : 1</span>
+            </div>
+            <div class="layer">
+              <span class="label">Diámetros primitivos ($D_1$ / $D_2$)</span>
+              <div class="key-value" id="out-ch-diams">4.08 / 15.52"</div>
+              <span class="label" id="out-ch-diams-mm" style="margin-top:var(--space-xs);">103.7 / 394.3 mm</span>
+            </div>
+            <div class="layer">
+              <span class="label">Largo par de cadena ($L$)</span>
+              <div class="key-value" id="out-ch-len">124 pasos</div>
+              <span class="label" id="out-ch-len-in" style="margin-top:var(--space-xs);">93.00 pulg (2 362 mm)</span>
+            </div>
+            <div class="layer">
+              <span class="label">Distancia real entre centros ($C$)</span>
+              <div class="key-value" id="out-ch-creal">30.56"</div>
+              <span class="label" id="out-ch-csteps" style="margin-top:var(--space-xs);">40.75 pasos (776 mm)</span>
+            </div>
+            <div class="layer">
+              <span class="label">Tensión en lado tenso ($F_c$) y FS estático</span>
+              <div class="key-value" id="out-ch-fc">841 lb</div>
+              <span class="label" id="out-ch-sf" style="margin-top:var(--space-xs);">FS rotura = 10.1</span>
+            </div>
+          </div>
+
+          <div class="callout" id="out-ch-callout" style="margin-top:var(--space-md);">
+            <i data-lucide="info" class="callout-icon" width="18" height="18" aria-hidden="true"></i>
+            <div id="out-ch-advice" style="font-size:0.9375rem;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: MONTAJES TÍPICOS Y LUBRICACIÓN -->
+      <section id="sec-cadenas-montaje" class="section-block">
+        <div class="section-head">
+          <span class="label">Práctica de instalación y mantenimiento</span>
+          <h2 class="headline"><strong>4. Ruedas dentadas</strong>, montajes típicos y <strong>lubricación</strong></h2>
+        </div>
+
+        <div class="split-8-4">
+          <div>
+            <p>
+              Para garantizar una vida útil cercana a las 15 000 horas de diseño, el montaje debe mantener los ejes paralelos y las catarinas coplanares. La disposición preferida sitúa la línea entre centros en plano horizontal con el <strong>lado tenso en la parte superior</strong> y el lado flojo en la parte inferior, con una flecha de holgura controlada (aprox. 2–3 % de la distancia entre centros).
+            </p>
+            <ul style="margin:0 0 var(--space-md); padding-left:1.25rem;">
+              <li><strong>Ángulo de contacto mínimo:</strong> $\theta_1 = 180^\circ - 2\operatorname{arcsen}[(D_2 - D_1)/(2C)] \ge 120^\circ$ en la catarina menor para asegurar engrane simultáneo de varios dientes.</li>
+              <li><strong>Número par de pasos:</strong> evita el uso de eslabones acodados (de medio paso), cuya resistencia a la fatiga es menor que la de los eslabones rectos estándar.</li>
+              <li><strong>Ajuste entre centros:</strong> se recomienda proveer correderas de ajuste o un piñón tensor en el lado flojo para absorber tolerancias de fabricación y el alargamiento progresivo por desgaste.</li>
+              <li><strong>Relación máxima recomendada:</strong> $i \le 7.0$ en una sola etapa (catarina mayor $\le 120$ dientes). Para relaciones superiores conviene emplear dos etapas.</li>
+            </ul>
+          </div>
+          <div class="layer">
+            <span class="label">Sistemas de lubricación ACA</span>
+            <div class="ruled-list" style="margin-top:var(--space-sm); font-size:0.9rem;">
+              <div>
+                <strong>Tipo A (Manual o por goteo):</strong> velocidades bajas. Brocha o aceitera cada 8 h, o goteo continuo sobre las placas de cada hilera.
+              </div>
+              <div>
+                <strong>Tipo B (Baño o disco lanzador):</strong> velocidades medias. Carcasa estanca; la cadena inferior se sumerge ligeramente en el aceite o un disco lo eleva a un canal colector.
+              </div>
+              <div>
+                <strong>Tipo C (Chorro presurizado):</strong> altas velocidades y potencias. Bomba de aceite que inyecta caudal continuo en la cara interna del ramal inferior.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-frame">
+          <div class="viz-title">Esquema geométrico de montaje y sistemas de lubricación</div>
+          <span class="label">Disposición horizontal con ramal tenso superior y ángulo de contacto θ₁ ≥ 120°</span>
+          <div class="viz-canvas-wrap" style="min-height:220px;">
+            <svg viewBox="0 0 760 220" role="img" aria-label="Esquema de transmisión por cadena con catarina motriz, catarina conducida, lado tenso superior y lado flojo inferior">
+              <!-- Ground / housing outline -->
+              <rect x="20" y="18" width="720" height="184" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"/>
+              <!-- Centerline -->
+              <line x1="120" y1="110" x2="620" y2="110" stroke="var(--outline)" stroke-width="1" stroke-dasharray="6 4"/>
+              <!-- Oil bath level -->
+              <rect x="24" y="168" width="712" height="30" fill="var(--primary-container)" opacity="0.55"/>
+              <line x1="24" y1="168" x2="736" y2="168" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="36" y="187" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)">NIVEL DE ACEITE (TIPO B · BAÑO POCO PROFUNDO)</text>
+
+              <!-- Driving sprocket -->
+              <circle cx="170" cy="110" r="34" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="170" cy="110" r="10" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <text x="170" y="160" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)">N₁ (D₁)</text>
+
+              <!-- Driven sprocket -->
+              <circle cx="570" cy="110" r="64" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="570" cy="110" r="14" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <text x="570" y="190" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)">N₂ (D₂)</text>
+
+              <!-- Taut top span -->
+              <line x1="166" y1="76" x2="562" y2="46" stroke="var(--primary)" stroke-width="3"/>
+              <text x="360" y="48" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--primary)">LADO TENSO (SUPERIOR · Fc)</text>
+
+              <!-- Slack bottom span with sag -->
+              <path d="M 166 144 Q 364 176 562 174" fill="none" stroke="var(--on-surface-variant)" stroke-width="2.5" stroke-dasharray="6 3"/>
+              <text x="360" y="152" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">LADO FLOJO (HOLGURA 2–3 % C)</text>
+
+              <!-- Center distance dimension -->
+              <line x1="170" y1="110" x2="170" y2="28" stroke="var(--outline)" stroke-width="1"/>
+              <line x1="570" y1="110" x2="570" y2="28" stroke="var(--outline)" stroke-width="1"/>
+              <line x1="170" y1="32" x2="570" y2="32" stroke="var(--on-surface)" stroke-width="1"/>
+              <text x="370" y="27" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)">DISTANCIA ENTRE CENTROS C (30 – 50 PASOS)</text>
+
+              <!-- Contact angle arc -->
+              <path d="M 150 82 A 34 34 0 0 0 150 138" fill="none" stroke="var(--tertiary)" stroke-width="2.5"/>
+              <text x="98" y="114" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--tertiary)">θ₁ ≥ 120°</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PARTE II: LEVAS Y SEGUIDORES                              -->
+      <!-- ========================================================= -->
+
+      <!-- SECCIÓN 5: TIPOS DE LEVAS Y SEGUIDORES -->
+      <section id="sec-levas-tipos" class="section-block">
+        <div class="section-head">
+          <span class="label">Parte II · Mecanismos de Leva</span>
+          <h2 class="headline"><strong>5. Distintos tipos</strong> de levas y de <strong>seguidores</strong></h2>
+        </div>
+
+        <p>
+          Una leva es un eslabón mecánico con una superficie perfilada que imparte un movimiento prescrito (lineal u oscilatorio) a un segundo elemento denominado <strong>seguidor</strong> (palpador) mediante contacto directo. Constituyen el medio más versátil para generar leyes de desplazamiento exactas con paradas (detenciones), velocidades controladas y sincronización de ciclos industriales.
+        </p>
+
+        <div class="split-6-6">
+          <div class="layer">
+            <span class="label">Clasificación de levas según su geometría</span>
+            <div class="ruled-list" style="margin-top:var(--space-sm); font-size:0.9375rem;">
+              <div>
+                <strong>Leva de disco o placa (radial):</strong> la más común; el perfil exterior varía radialmente alrededor del eje de rotación y el seguidor se mueve en un plano perpendicular al eje.
+              </div>
+              <div>
+                <strong>Leva de cuña o traslación:</strong> placa con perfil mecanizado que se desplaza en línea recta alternativamente, elevando al seguidor.
+              </div>
+              <div>
+                <strong>Leva cilíndrica o de tambor:</strong> posee una ranura helicoidal fresada sobre la superficie de un cilindro; guía al seguidor paralelamente al eje de giro (cierre positivo de forma).
+              </div>
+              <div>
+                <strong>Leva frontal o axial (de cara):</strong> el perfil se talla sobre una cara plana del disco; el seguidor se mueve paralelo al eje de rotación.
+              </div>
+            </div>
+          </div>
+
+          <div class="layer">
+            <span class="label">Clasificación de seguidores</span>
+            <div class="ruled-list" style="margin-top:var(--space-sm); font-size:0.9375rem;">
+              <div>
+                <strong>Por superficie de contacto:</strong>
+                <br>• <em>De punta o cuña:</em> contacto puntual/lineal agudo, alto desgaste, solo cargas muy bajas.
+                <br>• <em>De rodillo:</em> incorpora un rodamiento giratorio; minimiza la fricción por rodadura, estándar industrial.
+                <br>• <em>De cara plana (platillo):</em> ángulo de presión nulo ($\phi = 0^\circ$); requiere perfil estrictamente convexo.
+                <br>• <em>De cara esférica / abombada:</em> compensa ligeros desalineamientos de borde.
+              </div>
+              <div>
+                <strong>Por movimiento y cierre:</strong>
+                <br>• <em>Movimiento:</em> traslacional (radial o descentrado $e$) u oscilante (brazo pivoteado).
+                <br>• <em>Cierre:</em> por fuerza (resorte de retorno o gravedad) o por forma (ranura / leva conjugada).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 6: DIAGRAMAS DE DESPLAZAMIENTO Y CURVAS BÁSICAS -->
+      <section id="sec-levas-diagramas" class="section-block">
+        <div class="section-head">
+          <span class="label">Síntesis cinemática S-V-A-J</span>
+          <h2 class="headline"><strong>6. Diagramas de desplazamiento</strong> y <strong>curvas básicas</strong></h2>
+        </div>
+
+        <p>
+          El diseño cinemático comienza definiendo el programa de movimiento sobre $360^\circ$ de giro de la leva: etapas de <strong>subida</strong> ($L$ o $h$), <strong>detención alta</strong>, <strong>retorno</strong> y <strong>detención baja</strong>. La ley fundamental de diseño de levas exige continuidad en la posición $s(\theta)$, la velocidad $v(\theta)$ y, para aplicaciones de media y alta velocidad, en la aceleración $a(\theta)$ para evitar que el tirón (<em>jerk</em>, $j = da/d\theta$) tienda a infinito y provoque impactos y vibración estructural.
+        </p>
+
+        <div class="layer">
+          <div class="tab-bar" role="tablist" aria-label="Selector de curva básica de leva">
+            <button type="button" role="tab" class="tab-btn is-active" id="tab-shm" onclick="selectCamCurve('shm')">Armónico simple (SHM)</button>
+            <button type="button" role="tab" class="tab-btn" id="tab-cycloidal" onclick="selectCamCurve('cycloidal')">Cicloidal</button>
+            <button type="button" role="tab" class="tab-btn" id="tab-poly345" onclick="selectCamCurve('poly345')">Polinomial 3-4-5</button>
+            <button type="button" role="tab" class="tab-btn" id="tab-parabolic" onclick="selectCamCurve('parabolic')">Parabólica (acel. constante)</button>
+          </div>
+
+          <div class="split-8-4" style="margin-top:var(--space-md);">
+            <div class="viz-frame">
+              <div class="viz-title">Diagramas normalizados S · V · A · J en el tramo de subida (θ / β de 0 a 1)</div>
+              <span class="label">Comparación de la curva seleccionada frente a las demás familias</span>
+              <div class="viz-canvas-wrap" style="min-height:310px;">
+                <canvas id="canvas-svaj" width="660" height="310"></canvas>
+              </div>
+              <div class="legend-row">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--data-1);"></span>Desplazamiento s/h</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--data-2);"></span>Velocidad adim. V</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--data-3);"></span>Aceleración adim. A</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--data-4);"></span>Tirón (Jerk) J</span>
+              </div>
+            </div>
+
+            <div class="layer" style="height:100%;">
+              <span class="label">Propiedades de la curva</span>
+              <h3 class="section-subhead" id="curve-title" style="margin-top:var(--space-xs);">Armónico Simple (SHM)</h3>
+              <p id="curve-desc" style="font-size:0.9rem;"></p>
+              <div class="formula-box" id="curve-formula" style="font-size:0.85rem;"></div>
+              <div class="ruled-list" style="margin-top:var(--space-sm); font-size:0.875rem;">
+                <div style="display:flex; justify-content:space-between;">
+                  <span>Pico de velocidad ($C_v$):</span>
+                  <strong class="mono-val" id="curve-vmax">1.571</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span>Pico de aceleración ($C_a$):</span>
+                  <strong class="mono-val" id="curve-amax">4.935</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span>Tirón en extremos:</span>
+                  <strong class="mono-val" id="curve-jerk">Infinito (salto en a)</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 7: CÍRCULO BASE, PERFIL, ÁNGULO DE PRESIÓN Y CURVATURA -->
+      <section id="sec-levas-perfil" class="section-block">
+        <div class="section-head">
+          <span class="label">Geometría sintética · Inversión cinemática</span>
+          <h2 class="headline"><strong>7. Círculo base, perfil de leva</strong>, ángulo de presión e interferencia</h2>
+        </div>
+
+        <p>
+          El <strong>círculo base</strong> (radio $R_b$) es el círculo menor tangente al perfil de la leva con centro en el eje de rotación. Para construir el perfil mediante el método de inversión cinemática, se mantiene fija la leva y se hace girar el seguidor en sentido opuesto a $\omega$: la trayectoria del centro del rodillo traza la <strong>curva de paso</strong>, y el <strong>perfil real de la leva</strong> es la envolvente interior tangente al rodillo de radio $R_r$.
+        </p>
+
+        <div class="split-6-6">
+          <div class="formula-box">
+            <span class="label" style="margin-bottom:var(--space-xs);">Ángulo de presión (seguidor traslacional con excentricidad e)</span>
+            $$\tan\phi = \frac{\dfrac{ds}{d\theta} - e}{s(\theta) + \sqrt{R_b^2 + R_r^2 + 2R_b R_r - e^2}}$$
+          </div>
+          <div class="formula-box">
+            <span class="label" style="margin-bottom:var(--space-xs);">Condición de no socavado / interferencia</span>
+            $$\rho_{\text{paso}} > R_r \quad \Longrightarrow \quad \rho_{\text{leva}} = \rho_{\text{paso}} - R_r > 0$$
+          </div>
+        </div>
+
+        <div class="layer">
+          <span class="label" style="margin-bottom:var(--space-sm);">Simulador geométrico de perfil de leva de disco y seguidor de rodillo</span>
+          <div class="controls-grid" style="margin-bottom:var(--space-md);">
+            <div class="field">
+              <label for="cam-rb-range">Radio del círculo base ($R_b$, mm)</label>
+              <div class="range-row">
+                <input type="range" id="cam-rb-range" min="25" max="90" step="1" value="50" oninput="syncCamRbFromSlider(this.value)">
+                <input type="number" id="cam-rb-num" min="25" max="90" step="1" value="50" oninput="syncCamRbFromNumber(this.value)">
+              </div>
+            </div>
+            <div class="field">
+              <label for="cam-h">Elevación total ($h$, mm)</label>
+              <input type="number" id="cam-h" min="10" max="50" step="1" value="25" oninput="updateCamProfile()">
+            </div>
+            <div class="field">
+              <label for="cam-beta">Ángulo de subida ($\beta$, grados)</label>
+              <input type="number" id="cam-beta" min="45" max="150" step="5" value="120" oninput="updateCamProfile()">
+            </div>
+            <div class="field">
+              <label for="cam-rr">Radio del rodillo ($R_r$, mm)</label>
+              <input type="number" id="cam-rr" min="4" max="24" step="1" value="10" oninput="updateCamProfile()">
+            </div>
+            <div class="field">
+              <label for="cam-ecc">Excentricidad ($e$, mm)</label>
+              <input type="number" id="cam-ecc" min="-20" max="20" step="1" value="0" oninput="updateCamProfile()">
+            </div>
+            <div class="field">
+              <label for="cam-law">Curva de movimiento</label>
+              <select id="cam-law" onchange="updateCamProfile()">
+                <option value="cycloidal" selected>Cicloidal</option>
+                <option value="shm">Armónico simple (SHM)</option>
+                <option value="poly345">Polinomial 3-4-5</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:var(--space-md);">
+            <button type="button" class="btn btn-primary" id="btn-cam-anim" onclick="toggleCamAnim()">Pausar leva</button>
+            <button type="button" class="btn btn-secondary" onclick="setCamUndercutDemo()">Provocar socavado / φ alto</button>
+            <button type="button" class="btn btn-secondary" onclick="setCamSafeDemo()">Restablecer diseño seguro</button>
+          </div>
+
+          <div class="split-8-4">
+            <div class="viz-frame">
+              <div class="viz-title">Perfil de la leva, círculo primario ($R_p = R_b + R_r$) y ángulo de presión instantáneo</div>
+              <span class="label">Animación cinemática (subida β · detención 60° · retorno β · detención baja)</span>
+              <div class="viz-canvas-wrap" style="min-height:340px;">
+                <canvas id="canvas-cam-profile" width="540" height="340"></canvas>
+              </div>
+            </div>
+
+            <div class="display-metrics" style="display:flex; flex-direction:column; gap:var(--space-sm);">
+              <div class="layer" style="background:var(--background); border:var(--rule);">
+                <span class="label">Ángulo de presión máximo (φₘₐₓ)</span>
+                <div class="key-value" id="out-cam-phimax">22.4°</div>
+                <div id="out-cam-phistatus" style="margin-top:var(--space-xs);"></div>
+              </div>
+              <div class="layer" style="background:var(--background); border:var(--rule);">
+                <span class="label">Radio de curvatura mín. (ρₘᵢₙ)</span>
+                <div class="key-value" id="out-cam-rhomin">34.2 mm</div>
+                <div id="out-cam-rhostatus" style="margin-top:var(--space-xs);"></div>
+              </div>
+              <div class="layer" style="background:var(--background); border:var(--rule);">
+                <span class="label">Radio del círculo primario (Rₚ)</span>
+                <div class="key-value" id="out-cam-rp">60.0 mm</div>
+                <span class="label" style="margin-top:var(--space-xs);">$R_p = R_b + R_r$</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 8: FUERZAS Y CÁLCULO DE LA TENSIÓN DEL RESORTE -->
+      <section id="sec-levas-fuerzas" class="section-block">
+        <div class="section-head">
+          <span class="label">Dinámica del seguidor · Cierre por fuerza</span>
+          <h2 class="headline"><strong>8. Fuerzas sobre la leva</strong> y cálculo de la <strong>tensión del resorte</strong></h2>
+        </div>
+
+        <p>
+          Durante la operación, la leva ejerce una fuerza normal $F_n$ inclinada según el ángulo de presión $\phi$. Su componente axial útil $F_n \cos\phi$ vence la carga externa $F_{\text{ext}}$, la inercia del seguidor $m\ddot{s}$ y la fuerza del resorte $F_s = k(s + \delta_0)$, mientras que la componente transversal $F_n \operatorname{sen}\phi$ genera empuje lateral y fricción contra las guías del vástago.
+        </p>
+
+        <div class="formula-box">
+          $$F_n \cos\phi = m\ddot{s} + c\dot{s} + F_s(s) + F_{\text{ext}}, \qquad F_s(s) = k(s + \delta_0) > -m\ddot{s} - F_{\text{ext}} \quad \text{(sin despegue)}$$
+        </div>
+
+        <p>
+          En las zonas donde la aceleración del seguidor es negativa (parte superior de la subida y entrada del retorno), la fuerza de inercia $m\ddot{s}$ tiende a separar el rodillo de la superficie de la leva (fenómeno de <strong>despegue o salto</strong>). El resorte de retorno debe dimensionarse con una constante $k$ y una precarga $\delta_0$ suficientes para que $F_n \cos\phi > 0$ en los $360^\circ$ de ciclo a la velocidad máxima de giro.
+        </p>
+
+        <div class="layer">
+          <span class="label" style="margin-bottom:var(--space-sm);">Dimensionador de resorte de retorno y fuerza normal $F_n(\theta)$</span>
+          <div class="controls-grid" style="margin-bottom:var(--space-md);">
+            <div class="field">
+              <label for="sp-rpm">Velocidad de la leva ($n$, rpm)</label>
+              <input type="number" id="sp-rpm" min="100" max="3000" step="50" value="1200" oninput="calcSpringForces()">
+            </div>
+            <div class="field">
+              <label for="sp-mass">Masa equivalente del seguidor ($m$, kg)</label>
+              <input type="number" id="sp-mass" min="0.1" max="10" step="0.1" value="0.8" oninput="calcSpringForces()">
+            </div>
+            <div class="field">
+              <label for="sp-k">Constante del resorte ($k$, N/mm)</label>
+              <input type="number" id="sp-k" min="1" max="80" step="1" value="14" oninput="calcSpringForces()">
+            </div>
+            <div class="field">
+              <label for="sp-d0">Precarga inicial ($\delta_0$, mm)</label>
+              <input type="number" id="sp-d0" min="0" max="50" step="1" value="12" oninput="calcSpringForces()">
+            </div>
+            <div class="field">
+              <label for="sp-fext">Carga externa constante ($F_{\text{ext}}$, N)</label>
+              <input type="number" id="sp-fext" min="0" max="500" step="10" value="40" oninput="calcSpringForces()">
+            </div>
+          </div>
+
+          <div class="split-8-4">
+            <div class="viz-frame">
+              <div class="viz-title">Fuerza del resorte $F_s(\theta)$, inercia $m\ddot{s}$ y fuerza normal resultante $F_n(\theta)$</div>
+              <span class="label">Ciclo completo (usa h, β y curva definidos en la Sección 7)</span>
+              <div class="viz-canvas-wrap" style="min-height:270px;">
+                <canvas id="canvas-spring-force" width="600" height="270"></canvas>
+              </div>
+              <div class="legend-row">
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--data-1);"></span>Fuerza normal Fₙ (N)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--data-2);"></span>Fuerza resorte Fₛ (N)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:var(--data-4);"></span>Fuerza inercia m·a (N)</span>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:var(--space-sm);">
+              <div class="layer" style="background:var(--background); border:var(--rule);">
+                <span class="label">Fuerza normal mínima</span>
+                <div class="key-value" id="out-sp-fmin">142 N</div>
+                <div id="out-sp-status" style="margin-top:var(--space-xs);"></div>
+              </div>
+              <div class="layer" style="background:var(--background); border:var(--rule);">
+                <span class="label">Fuerza normal máxima (Fₙ,ₘₐₓ)</span>
+                <div class="key-value" id="out-sp-fmax">684 N</div>
+                <span class="label" style="margin-top:var(--space-xs);">Dato de entrada para Hertz</span>
+              </div>
+              <div class="layer" style="background:var(--background); border:var(--rule);">
+                <span class="label">Empuje lateral máximo (Fₙ·sen φ)</span>
+                <div class="key-value" id="out-sp-flat">218 N</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 9: TENSIONES DE CONTACTO, TEORÍA DE HERTZ Y VERIFICACIÓN AL DESGASTE -->
+      <section id="sec-levas-hertz" class="section-block">
+        <div class="section-head">
+          <span class="label">Integridad superficial · Fatiga por contacto</span>
+          <h2 class="headline"><strong>9. Tensiones de contacto</strong>, teoría de Hertz y <strong>verificación al desgaste</strong></h2>
+        </div>
+
+        <p>
+          La fuerza normal $F_n$ transmitida sobre una estrecha banda de contacto entre dos cilindros paralelos (leva de radio de curvatura $\rho_{\text{leva}}$ y rodillo de radio $R_r$, ambos de ancho efectivo $b$) genera una presión elástica máxima descrita por la <strong>teoría de Hertz</strong>. Si el esfuerzo de contacto $\sigma_{c,\max}$ excede la resistencia superficial a la fatiga del material ($S_c$), se producen microfisuras subsuperficiales, picadura (<em>pitting</em>) y desgaste prematuro.
+        </p>
+
+        <div class="formula-box">
+          $$\sigma_{c,\max} = \sqrt{\frac{F_n}{\pi b} \cdot \frac{\dfrac{1}{\rho_{\text{leva}}} + \dfrac{1}{R_r}}{\dfrac{1 - \nu_1^2}{E_1} + \dfrac{1 - \nu_2^2}{E_2}}}, \qquad SF_{\text{desgaste}} = \frac{S_c}{\sigma_{c,\max}}$$
+        </div>
+
+        <div class="layer">
+          <span class="label" style="margin-bottom:var(--space-sm);">Verificador de esfuerzo de contacto hertziano y seguridad al desgaste</span>
+          <div class="controls-grid" style="margin-bottom:var(--space-md);">
+            <div class="field">
+              <label for="hz-fn">Fuerza normal de diseño ($F_n$, N)</label>
+              <input type="number" id="hz-fn" min="50" max="15000" step="50" value="684" oninput="calcHertz()">
+            </div>
+            <div class="field">
+              <label for="hz-b">Ancho de cara de leva/rodillo ($b$, mm)</label>
+              <input type="number" id="hz-b" min="4" max="60" step="1" value="14" oninput="calcHertz()">
+            </div>
+            <div class="field">
+              <label for="hz-mat-cam">Material de la leva ($E_1, \nu_1, S_c$)</label>
+              <select id="hz-mat-cam" onchange="calcHertz()">
+                <option value="steel_hard" selected>Acero aleado templado (58–62 HRC · S_c ≈ 1 350 MPa)</option>
+                <option value="steel_norm">Acero medio carbono normalizado (S_c ≈ 680 MPa)</option>
+                <option value="cast_iron">Hierro dúctil nodular (S_c ≈ 550 MPa)</option>
+                <option value="bronze">Bronce al aluminio (S_c ≈ 420 MPa)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="hz-mat-rol">Material del rodillo ($E_2, \nu_2$)</label>
+              <select id="hz-mat-rol" onchange="calcHertz()">
+                <option value="bearing_steel" selected>Acero para rodamientos AISI 52100 (E = 210 GPa, ν = 0.30)</option>
+                <option value="steel_std">Acero estándar (E = 207 GPa, ν = 0.29)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:var(--space-md);">
+            <button type="button" class="btn btn-secondary" onclick="syncHertzFromCam()">Importar Fₙ,ₘₐₓ, ρₘᵢₙ y Rᵣ de las secciones 7 y 8</button>
+          </div>
+
+          <div class="card-grid">
+            <div class="layer key-tile">
+              <span class="label">Esfuerzo de contacto máx. (σc,ₘₐₓ)</span>
+              <div class="key-value" id="out-hz-sc">478 MPa</div>
+              <span class="label" id="out-hz-halfwidth" style="margin-top:var(--space-xs);">Semiancho bₕ = 0.065 mm</span>
+            </div>
+            <div class="layer">
+              <span class="label">Resistencia superficial admisible (S_c)</span>
+              <div class="key-value" id="out-hz-allow">1 350 MPa</div>
+              <span class="label" id="out-hz-matlabel" style="margin-top:var(--space-xs);">Acero templado 58–62 HRC</span>
+            </div>
+            <div class="layer">
+              <span class="label">Factor de seguridad al desgaste</span>
+              <div class="key-value" id="out-hz-sf">2.82</div>
+              <div id="out-hz-status" style="margin-top:var(--space-xs);"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="doc-footer">
+    <strong>Fuentes técnicas de referencia:</strong> Robert L. Mott, <em>Diseño de Elementos de Máquinas</em> (4.ª ed., Cap. 7: Transmisiones por bandas y por cadenas; Tablas 7-4 a 7-9); <em>Elementos de Máquinas</em> (Unidad 1: Sistemas de transmisión por cadenas y piñones; Unidad 2: Mecanismos de transformación de movimiento); especificaciones ANSI/ASME B29.1 y American Chain Association (ACA).
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DATOS DE REFERENCIA (Mott Tablas 7-4, 7-5..7-7 simplificadas y curvas)
+    // =========================================================================
+    const CHAIN_DB = {
+      '40': { pitch: 0.500, breakLoad: 3700, rpmGrid: [50, 100, 300, 500, 900, 1200, 1600, 2100, 3000], cap17: [0.34, 0.66, 1.88, 3.08, 5.41, 7.13, 7.99, 5.31, 3.11], maxRpm: 7000 },
+      '50': { pitch: 0.625, breakLoad: 6100, rpmGrid: [50, 100, 300, 500, 900, 1200, 1600, 2100, 3000], cap17: [0.65, 1.25, 3.55, 5.80, 10.2, 13.4, 11.8, 7.9, 4.6], maxRpm: 5500 },
+      '60': { pitch: 0.750, breakLoad: 8500, rpmGrid: [50, 100, 300, 500, 900, 1200, 1600, 2100, 2500], cap17: [1.10, 2.15, 6.10, 10.1, 21.96, 19.2, 13.8, 9.4, 7.1], maxRpm: 4500 },
+      '80': { pitch: 1.000, breakLoad: 14500, rpmGrid: [25, 50, 100, 300, 500, 700, 900, 1200, 1600], cap17: [1.32, 2.58, 5.05, 14.4, 23.5, 32.1, 27.5, 18.2, 11.6], maxRpm: 3000 }
+    };
+
+    const STRAND_FACTOR = { '1': 1.0, '2': 1.7, '3': 2.5, '4': 3.3 };
+
+    const CAM_MATERIALS = {
+      steel_hard: { E: 207000, nu: 0.29, Sc: 1350, name: `Acero templado 58–62 HRC` },
+      steel_norm: { E: 207000, nu: 0.29, Sc: 680, name: `Acero medio C normalizado` },
+      cast_iron: { E: 165000, nu: 0.26, Sc: 550, name: `Hierro dúctil nodular` },
+      bronze: { E: 115000, nu: 0.33, Sc: 420, name: `Bronce al aluminio` }
+    };
+    const ROLLER_MATERIALS = {
+      bearing_steel: { E: 210000, nu: 0.30 },
+      steel_std: { E: 207000, nu: 0.29 }
+    };
+
+    const CURVE_INFO = {
+      shm: {
+        title: `Armónico Simple (SHM)`,
+        desc: `Movimiento cosenoidal suave sin discontinuidades en velocidad. Presenta aceleración finita al inicio y final de la carrera, por lo que su tirón (jerk) es infinito en los extremos; ideal para velocidades moderadas.`,
+        formula: `$$s(\\theta) = \\frac{h}{2}\\left(1 - \\cos\\frac{\\pi\\theta}{\\beta}\\right), \\quad a = \\frac{h\\pi^2}{2\\beta^2}\\cos\\frac{\\pi\\theta}{\\beta}$$`,
+        vmax: `1.571`,
+        amax: `4.935`,
+        jerk: `Infinito (en θ = 0, β)`
+      },
+      cycloidal: {
+        title: `Curva Cicloidal`,
+        desc: `Aceleración sinusoidal nula en ambos extremos de la subida o bajada. Garantiza tirón (jerk) finito en todo el ciclo, minimizando vibración, ruido y tendencia al salto en levas de alta velocidad.`,
+        formula: `$$s(\\theta) = h\\left(\\frac{\\theta}{\\beta} - \\frac{1}{2\\pi}\\operatorname{sen}\\frac{2\\pi\\theta}{\\beta}\\right), \\quad a = \\frac{2\\pi h}{\\beta^2}\\operatorname{sen}\\frac{2\\pi\\theta}{\\beta}$$`,
+        vmax: `2.000`,
+        amax: `6.283`,
+        jerk: `Finito (39.48 max)`
+      },
+      poly345: {
+        title: `Polinomial 3-4-5`,
+        desc: `Polinomio de quinto grado con condiciones de frontera nulas en posición, velocidad y aceleración en ambos extremos. Su aceleración pico (5.77) es menor que la cicloidal, manteniendo tirón finito.`,
+        formula: `$$s(\\theta) = h\\left[10u^3 - 15u^4 + 6u^5\\right], \\quad u = \\frac{\\theta}{\\beta}$$`,
+        vmax: `1.875`,
+        amax: `5.774`,
+        jerk: `Finito (60.00 max)`
+      },
+      parabolic: {
+        title: `Parabólica (Aceleración constante)`,
+        desc: `Ofrece el menor pico absoluto de aceleración (4.000) mediante dos tramos simétricos de aceleración y desaceleración constante. Produce saltos bruscos de aceleración en 0, β/2 y β (jerk infinito); restringida a bajas velocidades.`,
+        formula: `$$s(\\theta) = 2h u^2 \\; (u \\le 0.5), \\quad s(\\theta) = h\\left[1 - 2(1-u)^2\\right] \\; (u > 0.5)$$`,
+        vmax: `2.000`,
+        amax: `4.000`,
+        jerk: `Infinito (en 0, β/2, β)`
+      }
+    };
+
+    // =========================================================================
+    // ESTADO GLOBAL DE SIMULADORES
+    // =========================================================================
+    let cordalAnimating = true;
+    let cordalAngle = 0;
+    let cordalAnimId = null;
+
+    let activeCurve = 'shm';
+
+    let camAnimating = true;
+    let camThetaDeg = 45;
+    let camAnimId = null;
+    let cachedCamGeom = null;
+
+    let latestCamSummary = { fnMax: 684, rhoMin: 34.2, rr: 10 };
+
+    function tok(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // =========================================================================
+    // SECCIÓN 2: SIMULADOR DE ACCIÓN CORDAL
+    // =========================================================================
+    function syncCordalTeethFromSlider(val) {
+      const numEl = document.getElementById('cordal-teeth-num');
+      if (numEl) numEl.value = val;
+      updateCordalSim();
+    }
+
+    function syncCordalTeethFromNumber(val) {
+      const v = Math.max(9, Math.min(30, parseInt(val, 10) || 17));
+      const rngEl = document.getElementById('cordal-teeth-range');
+      if (rngEl) rngEl.value = v;
+      updateCordalSim();
+    }
+
+    function setCordalTeethPreset(n) {
+      const rngEl = document.getElementById('cordal-teeth-range');
+      const numEl = document.getElementById('cordal-teeth-num');
+      if (rngEl) rngEl.value = n;
+      if (numEl) numEl.value = n;
+      updateCordalSim();
+    }
+
+    function toggleCordalAnim() {
+      cordalAnimating = !cordalAnimating;
+      const btn = document.getElementById('btn-cordal-toggle');
+      if (btn) btn.textContent = cordalAnimating ? `Pausar rotación` : `Reanudar rotación`;
+    }
+
+    function updateCordalSim() {
+      const numEl = document.getElementById('cordal-teeth-num');
+      const rpmEl = document.getElementById('cordal-rpm');
+      const N = Math.max(9, Math.min(30, parseInt(numEl ? numEl.value : 17, 10) || 17));
+      const rpm = Math.max(50, parseFloat(rpmEl ? rpmEl.value : 900) || 900);
+
+      const halfAlpha = Math.PI / N;
+      const dvPct = (1 - Math.cos(halfAlpha)) * 100;
+      const toothDeg = 360 / N;
+      const freqHz = (N * rpm) / 60;
+
+      const elDv = document.getElementById('out-cordal-dv');
+      const elAng = document.getElementById('out-cordal-angle');
+      const elFreq = document.getElementById('out-cordal-freq');
+      const elStatus = document.getElementById('out-cordal-status');
+
+      if (elDv) elDv.textContent = `${dvPct.toFixed(2)} %`;
+      if (elAng) elAng.textContent = `${toothDeg.toFixed(2)}°`;
+      if (elFreq) elFreq.textContent = `${freqHz.toFixed(0)} Hz`;
+
+      if (elStatus) {
+        if (N >= 17) {
+          elStatus.innerHTML = `<span class="status-pill status-ok">Aceptable (N₁ ≥ 17) · Acción suave</span>`;
+        } else if (N >= 13 && rpm <= 100) {
+          elStatus.innerHTML = `<span class="status-pill status-warn">Solo baja velocidad (n₁ ≤ 100 rpm)</span>`;
+        } else {
+          elStatus.innerHTML = `<span class="status-pill status-err">Pulsación alta · Aumentar a ≥ 17</span>`;
+        }
+      }
+
+      drawCordalWave(N, dvPct);
+      if (!cordalAnimating) drawCordalGeom(N, cordalAngle);
+    }
+
+    function drawCordalGeom(N, theta) {
+      const canvas = document.getElementById('canvas-cordal-geom');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = 145;
+      const cy = 152;
+      const R = 92;
+      const alpha = (2 * Math.PI) / N;
+
+      // Pitch circle reference
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = tok('--outline-variant');
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Polygon sprocket
+      ctx.beginPath();
+      for (let i = 0; i < N; i++) {
+        const a = theta + i * alpha;
+        const x = cx + R * Math.cos(a);
+        const y = cy + R * Math.sin(a);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = tok('--surface-container');
+      ctx.fill();
+      ctx.strokeStyle = tok('--on-surface');
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Hub
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.fillStyle = tok('--background');
+      ctx.fill();
+      ctx.strokeStyle = tok('--on-surface');
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Find top-most pin entering tangent span
+      let topPinAngle = theta;
+      let minY = Infinity;
+      for (let i = 0; i < N; i++) {
+        const a = theta + i * alpha;
+        const y = cy + R * Math.sin(a);
+        if (y < minY) {
+          minY = y;
+          topPinAngle = a;
+        }
+      }
+      const px = cx + R * Math.cos(topPinAngle);
+      const py = cy + R * Math.sin(topPinAngle);
+
+      // Horizontal taut chain span from top pin
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(w - 28, cy - R);
+      ctx.strokeStyle = tok('--primary');
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      // Pins
+      for (let i = 0; i < N; i++) {
+        const a = theta + i * alpha;
+        const x = cx + R * Math.cos(a);
+        const y = cy + R * Math.sin(a);
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = Math.abs(y - minY) < 0.5 ? tok('--primary') : tok('--on-surface');
+        ctx.fill();
+      }
+
+      // Chordal rise delta indicator
+      const apothemY = cy - R * Math.cos(Math.PI / N);
+      ctx.beginPath();
+      ctx.moveTo(cx + R + 24, cy - R);
+      ctx.lineTo(cx + R + 70, cy - R);
+      ctx.moveTo(cx + R + 24, apothemY);
+      ctx.lineTo(cx + R + 70, apothemY);
+      ctx.strokeStyle = tok('--error');
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = tok('--on-surface');
+      ctx.font = '12px "IBM Plex Mono", monospace';
+      ctx.fillText(`R = ${(R).toFixed(0)} u`, cx + R + 28, cy - R - 8);
+      ctx.fillStyle = tok('--error');
+      ctx.fillText(`Oscilación vertical Δh`, cx + R + 28, apothemY + 18);
+      ctx.fillStyle = tok('--on-surface-variant');
+      ctx.fillText(`N₁ = ${N} dientes`, 16, 26);
+    }
+
+    function drawCordalWave(N, dvPct) {
+      const canvas = document.getElementById('canvas-cordal-wave');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 56;
+      const padR = 20;
+      const padT = 26;
+      const padB = 38;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+
+      // Y axis scale: 0 to max 8% drop (or dynamic if > 8%)
+      const maxDrop = Math.max(8, Math.ceil(dvPct * 1.25));
+
+      // Gridlines
+      ctx.strokeStyle = tok('--outline-variant');
+      ctx.lineWidth = 1;
+      ctx.font = '11px "IBM Plex Mono", monospace';
+      ctx.fillStyle = tok('--on-surface-variant');
+      for (let i = 0; i <= 4; i++) {
+        const val = (maxDrop * i) / 4;
+        const y = padT + (ph * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText(`-${val.toFixed(1)}%`, 8, y + 4);
+      }
+
+      // Baseline at 0%
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(w - padR, padT);
+      ctx.strokeStyle = tok('--outline');
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Context curve for N = 11 (dashed gray)
+      ctx.beginPath();
+      for (let i = 0; i <= 200; i++) {
+        const u = i / 200;
+        const psi = ((u * 2) % 1 - 0.5) * (Math.PI * 2 / 11);
+        const drop = (1 - Math.cos(psi)) * 100;
+        const x = padL + u * pw;
+        const y = padT + (drop / maxDrop) * ph;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = tok('--data-context');
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Active curve for N
+      ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const u = i / 240;
+        const psi = ((u * 2) % 1 - 0.5) * (Math.PI * 2 / N);
+        const drop = (1 - Math.cos(psi)) * 100;
+        const x = padL + u * pw;
+        const y = padT + (drop / maxDrop) * ph;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = tok('--data-1');
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = tok('--data-1');
+      ctx.fillText(`N₁ = ${N} (Δv = ${dvPct.toFixed(2)}%)`, padL + 8, h - 10);
+      ctx.fillStyle = tok('--secondary');
+      ctx.fillText(`Ref: N₁ = 11 (4.05%)`, w - 165, h - 10);
+    }
+
+    function stepCordalLoop() {
+      if (cordalAnimating) {
+        const numEl = document.getElementById('cordal-teeth-num');
+        const N = Math.max(9, Math.min(30, parseInt(numEl ? numEl.value : 17, 10) || 17));
+        cordalAngle += 0.015;
+        drawCordalGeom(N, cordalAngle);
+      }
+      cordalAnimId = requestAnimationFrame(stepCordalLoop);
+    }
+
+    // =========================================================================
+    // SECCIÓN 3: CALCULADORA DE CADENA DE RODILLOS
+    // =========================================================================
+    function interpCap(grid, caps, rpm) {
+      if (rpm <= grid[0]) return caps[0] * (rpm / grid[0]);
+      for (let i = 0; i < grid.length - 1; i++) {
+        if (rpm >= grid[i] && rpm <= grid[i + 1]) {
+          const t = (rpm - grid[i]) / (grid[i + 1] - grid[i]);
+          return caps[i] + t * (caps[i + 1] - caps[i]);
+        }
+      }
+      const last = grid.length - 1;
+      return Math.max(0, caps[last] * (grid[last] / rpm));
+    }
+
+    function loadChainPreset(idx) {
+      if (idx === 1) {
+        document.getElementById('ch-asa').value = '60';
+        document.getElementById('ch-strands').value = '1';
+        document.getElementById('ch-hp').value = '15';
+        document.getElementById('ch-fs').value = '1.4';
+        document.getElementById('ch-n1').value = '900';
+        document.getElementById('ch-z1').value = '17';
+        document.getElementById('ch-z2').value = '65';
+        document.getElementById('ch-cnom').value = '40';
+      } else {
+        document.getElementById('ch-asa').value = '40';
+        document.getElementById('ch-strands').value = '4';
+        document.getElementById('ch-hp').value = '15';
+        document.getElementById('ch-fs').value = '1.4';
+        document.getElementById('ch-n1').value = '900';
+        document.getElementById('ch-z1').value = '17';
+        document.getElementById('ch-z2').value = '65';
+        document.getElementById('ch-cnom').value = '30';
+      }
+      calcChain();
+    }
+
+    function calcChain() {
+      const asa = document.getElementById('ch-asa')?.value || '60';
+      const strands = document.getElementById('ch-strands')?.value || '1';
+      const hp = Math.max(0.1, parseFloat(document.getElementById('ch-hp')?.value) || 15);
+      const fs = parseFloat(document.getElementById('ch-fs')?.value) || 1.4;
+      const n1 = Math.max(10, parseFloat(document.getElementById('ch-n1')?.value) || 900);
+      const z1 = Math.max(9, parseInt(document.getElementById('ch-z1')?.value, 10) || 17);
+      const z2 = Math.max(12, parseInt(document.getElementById('ch-z2')?.value, 10) || 65);
+      const cNom = Math.max(10, parseFloat(document.getElementById('ch-cnom')?.value) || 40);
+      const saeGrade = document.getElementById('ch-temp')?.value || 'SAE 30';
+
+      const data = CHAIN_DB[asa] || CHAIN_DB['60'];
+      const p = data.pitch;
+      const kStrand = STRAND_FACTOR[strands] || 1.0;
+
+      const pd = hp * fs;
+      const pdPerStrand = pd / kStrand;
+      const ratio = z2 / z1;
+      const n2 = n1 / ratio;
+
+      const d1 = p / Math.sin(Math.PI / z1);
+      const d2 = p / Math.sin(Math.PI / z2);
+
+      // Eq 7-9
+      const lCalc = 2 * cNom + (z2 + z1) / 2 + Math.pow(z2 - z1, 2) / (4 * Math.PI * Math.PI * cNom);
+      let lEven = Math.ceil(lCalc);
+      if (lEven % 2 !== 0) lEven += 1;
+      const lIn = lEven * p;
+
+      // Eq 7-10
+      const term = lEven - (z2 + z1) / 2;
+      const disc = term * term - (8 * Math.pow(z2 - z1, 2)) / (4 * Math.PI * Math.PI);
+      const cRealSteps = disc > 0 ? 0.25 * (term + Math.sqrt(disc)) : cNom;
+      const cRealIn = cRealSteps * p;
+
+      // Contact angle Eq 7-12
+      const sinArg = Math.min(0.99, Math.abs(d2 - d1) / (2 * cRealIn));
+      const theta1Deg = 180 - (2 * Math.asin(sinArg) * 180) / Math.PI;
+
+      // Speed and taut tension
+      const vFpm = (Math.PI * d1 * n1) / 12;
+      const fcLb = vFpm > 0 ? (33000 * hp) / vFpm : 0;
+      const totalBreakLoad = data.breakLoad * parseInt(strands, 10);
+      const sfBreak = fcLb > 0 ? totalBreakLoad / fcLb : 99;
+
+      // Capacity check (scaled approximately by z1/17)
+      const cap17 = interpCap(data.rpmGrid, data.cap17, n1);
+      const capEst = cap17 * (z1 / 17);
+      const capOk = pdPerStrand <= capEst && n1 <= data.maxRpm;
+
+      // Lubrication recommendation
+      let lubType = `Tipo A (Manual o por goteo)`;
+      if (vFpm > 1500) lubType = `Tipo C (Chorro presurizado con bomba)`;
+      else if (vFpm > 500) lubType = `Tipo B (Baño de aceite o disco lanzador)`;
+
+      const setTxt = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt('out-ch-pd', `${pd.toFixed(1)} HP`);
+      setTxt('out-ch-per-strand', `${pdPerStrand.toFixed(2)} HP / hilera (cap. ref. ≈ ${capEst.toFixed(1)} HP)`);
+      setTxt('out-ch-n2', `${n2.toFixed(1)} rpm`);
+      setTxt('out-ch-ratio', `i = ${ratio.toFixed(2)} : 1`);
+      setTxt('out-ch-diams', `${d1.toFixed(2)} / ${d2.toFixed(2)}"`);
+      setTxt('out-ch-diams-mm', `${(d1 * 25.4).toFixed(1)} / ${(d2 * 25.4).toFixed(1)} mm`);
+      setTxt('out-ch-len', `${lEven} pasos`);
+      setTxt('out-ch-len-in', `${lIn.toFixed(2)} pulg (${(lIn * 25.4).toFixed(0)} mm)`);
+      setTxt('out-ch-creal', `${cRealIn.toFixed(2)}"`);
+      setTxt('out-ch-csteps', `${cRealSteps.toFixed(2)} pasos (${(cRealIn * 25.4).toFixed(0)} mm)`);
+      setTxt('out-ch-fc', `${fcLb.toFixed(0)} lb`);
+      setTxt('out-ch-sf', `FS rotura = ${sfBreak.toFixed(1)} · v = ${vFpm.toFixed(0)} pies/min`);
+
+      const callout = document.getElementById('out-ch-callout');
+      const advice = document.getElementById('out-ch-advice');
+      if (callout && advice) {
+        const msgs = [];
+        msgs.push(`<strong>Lubricación requerida:</strong> ${lubType} con aceite mineral ${saeGrade}.`);
+        msgs.push(`<strong>Ángulo de contacto en catarina menor:</strong> θ₁ = ${theta1Deg.toFixed(1)}° (${theta1Deg >= 120 ? 'cumple ≥ 120°' : 'ALERTA: menor a 120°, aumente C'}).`);
+        if (!capOk) {
+          callout.className = 'callout is-warning';
+          msgs.push(`<strong>Capacidad excedida o régimen límite:</strong> la potencia por hilera (${pdPerStrand.toFixed(2)} HP) supera la capacidad estimada (${capEst.toFixed(1)} HP) a ${n1} rpm; aumente el paso ASA o el número de hileras.`);
+        } else if (theta1Deg < 120 || ratio > 7) {
+          callout.className = 'callout is-warning';
+          if (ratio > 7) msgs.push(`Relación i = ${ratio.toFixed(2)} supera el límite recomendado de 7:1 en una etapa.`);
+        } else {
+          callout.className = 'callout is-positive';
+          msgs.push(`<strong>Selección válida:</strong> capacidad suficiente y geometría dentro de las recomendaciones de diseño (30–50 pasos y θ₁ ≥ 120°).`);
+        }
+        advice.innerHTML = msgs.join(' ');
+      }
+    }
+
+    // =========================================================================
+    // SECCIÓN 6: CURVAS BÁSICAS S-V-A-J
+    // =========================================================================
+    function evalCamCurve(law, u) {
+      // Returns normalized s/h, V (ds/du), A (d2s/du2), J (d3s/du3) for u in [0, 1]
+      const pi = Math.PI;
+      if (law === 'shm') {
+        return {
+          s: 0.5 * (1 - Math.cos(pi * u)),
+          v: 0.5 * pi * Math.sin(pi * u),
+          a: 0.5 * pi * pi * Math.cos(pi * u),
+          j: -0.5 * pi * pi * pi * Math.sin(pi * u)
+        };
+      }
+      if (law === 'cycloidal') {
+        return {
+          s: u - Math.sin(2 * pi * u) / (2 * pi),
+          v: 1 - Math.cos(2 * pi * u),
+          a: 2 * pi * Math.sin(2 * pi * u),
+          j: 4 * pi * pi * Math.cos(2 * pi * u)
+        };
+      }
+      if (law === 'poly345') {
+        const u2 = u * u;
+        const u3 = u2 * u;
+        return {
+          s: 10 * u3 - 15 * u3 * u + 6 * u3 * u2,
+          v: 30 * u2 - 60 * u3 + 30 * u3 * u,
+          a: 60 * u - 180 * u2 + 120 * u3,
+          j: 60 - 360 * u + 360 * u2
+        };
+      }
+      // parabolic
+      if (u <= 0.5) {
+        return { s: 2 * u * u, v: 4 * u, a: 4, j: 0 };
+      }
+      return { s: 1 - 2 * (1 - u) * (1 - u), v: 4 * (1 - u), a: -4, j: 0 };
+    }
+
+    function selectCamCurve(law) {
+      activeCurve = law;
+      ['shm', 'cycloidal', 'poly345', 'parabolic'].forEach((k) => {
+        const btn = document.getElementById(`tab-${k}`);
+        if (btn) btn.classList.toggle('is-active', k === law);
+      });
+
+      const info = CURVE_INFO[law];
+      if (info) {
+        const tEl = document.getElementById('curve-title');
+        const dEl = document.getElementById('curve-desc');
+        const fEl = document.getElementById('curve-formula');
+        const vEl = document.getElementById('curve-vmax');
+        const aEl = document.getElementById('curve-amax');
+        const jEl = document.getElementById('curve-jerk');
+        if (tEl) tEl.textContent = info.title;
+        if (dEl) dEl.textContent = info.desc;
+        if (fEl) {
+          fEl.textContent = info.formula;
+          if (window.renderMathInElement) {
+            window.renderMathInElement(fEl, {
+              delimiters: [{ left: '$$', right: '$$', display: true }]
+            });
+          }
+        }
+        if (vEl) vEl.textContent = info.vmax;
+        if (aEl) aEl.textContent = info.amax;
+        if (jEl) jEl.textContent = info.jerk;
+      }
+      drawSVAJChart(law);
+    }
+
+    function drawSVAJChart(law) {
+      const canvas = document.getElementById('canvas-svaj');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // 4 stacked horizontal bands: S, V, A, J
+      const bands = [
+        { key: 's', label: 's / h', min: 0, max: 1, color: tok('--data-1') },
+        { key: 'v', label: 'V adim.', min: 0, max: 2.1, color: tok('--data-2') },
+        { key: 'a', label: 'A adim.', min: -6.6, max: 6.6, color: tok('--data-3') },
+        { key: 'j', label: 'J (norm)', min: -65, max: 65, color: tok('--data-4') }
+      ];
+
+      const padL = 62;
+      const padR = 18;
+      const pw = w - padL - padR;
+      const bandH = (h - 24) / 4;
+
+      bands.forEach((b, bi) => {
+        const yTop = 10 + bi * bandH + 6;
+        const yBot = 10 + (bi + 1) * bandH - 8;
+        const bh = yBot - yTop;
+
+        // Zero / baseline
+        const yZero = yBot - ((0 - b.min) / (b.max - b.min)) * bh;
+        ctx.beginPath();
+        ctx.moveTo(padL, yZero);
+        ctx.lineTo(w - padR, yZero);
+        ctx.strokeStyle = tok('--outline-variant');
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = tok('--on-surface-variant');
+        ctx.font = '11px "IBM Plex Mono", monospace';
+        ctx.fillText(b.label, 8, yTop + bh * 0.5 + 4);
+
+        // Plot selected series
+        ctx.beginPath();
+        for (let i = 0; i <= 160; i++) {
+          const u = i / 160;
+          const res = evalCamCurve(law, u);
+          const val = Math.max(b.min, Math.min(b.max, res[b.key]));
+          const x = padL + u * pw;
+          const y = yBot - ((val - b.min) / (b.max - b.min)) * bh;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = tok('--on-surface-variant');
+      ctx.font = '10px "IBM Plex Mono", monospace';
+      ctx.fillText('θ/β = 0.0', padL, h - 3);
+      ctx.fillText('0.5', padL + pw * 0.49, h - 3);
+      ctx.fillText('1.0', w - padR - 20, h - 3);
+    }
+
+    // =========================================================================
+    // SECCIÓN 7: PERFIL DE LEVA, ÁNGULO DE PRESIÓN Y CURVATURA
+    // =========================================================================
+    function syncCamRbFromSlider(val) {
+      const n = document.getElementById('cam-rb-num');
+      if (n) n.value = val;
+      updateCamProfile();
+    }
+
+    function syncCamRbFromNumber(val) {
+      const v = Math.max(25, Math.min(90, parseFloat(val) || 50));
+      const r = document.getElementById('cam-rb-range');
+      if (r) r.value = v;
+      updateCamProfile();
+    }
+
+    function setCamUndercutDemo() {
+      document.getElementById('cam-rb-range').value = 28;
+      document.getElementById('cam-rb-num').value = 28;
+      document.getElementById('cam-h').value = 38;
+      document.getElementById('cam-beta').value = 75;
+      document.getElementById('cam-rr').value = 18;
+      document.getElementById('cam-ecc').value = 0;
+      document.getElementById('cam-law').value = 'cycloidal';
+      updateCamProfile();
+    }
+
+    function setCamSafeDemo() {
+      document.getElementById('cam-rb-range').value = 50;
+      document.getElementById('cam-rb-num').value = 50;
+      document.getElementById('cam-h').value = 25;
+      document.getElementById('cam-beta').value = 120;
+      document.getElementById('cam-rr').value = 10;
+      document.getElementById('cam-ecc').value = 0;
+      document.getElementById('cam-law').value = 'cycloidal';
+      updateCamProfile();
+    }
+
+    function toggleCamAnim() {
+      camAnimating = !camAnimating;
+      const btn = document.getElementById('btn-cam-anim');
+      if (btn) btn.textContent = camAnimating ? `Pausar leva` : `Reanudar leva`;
+    }
+
+    function getCamDisplacementAt(thetaDeg, h, betaDeg, law) {
+      // Program: 0..beta rise, beta..beta+60 high dwell, beta+60..2*beta+60 return, rest low dwell
+      const t = ((thetaDeg % 360) + 360) % 360;
+      const betaRad = (betaDeg * Math.PI) / 180;
+      const dwellHighEnd = Math.min(350, betaDeg + 60);
+      const retEnd = Math.min(355, dwellHighEnd + betaDeg);
+      const actualRetSpan = retEnd - dwellHighEnd;
+      const retBetaRad = (actualRetSpan * Math.PI) / 180;
+
+      if (t <= betaDeg) {
+        const u = t / betaDeg;
+        const c = evalCamCurve(law, u);
+        return { s: h * c.s, ds: (h * c.v) / betaRad, d2s: (h * c.a) / (betaRad * betaRad) };
+      }
+      if (t <= dwellHighEnd) {
+        return { s: h, ds: 0, d2s: 0 };
+      }
+      if (t <= retEnd && actualRetSpan > 5) {
+        const u = (t - dwellHighEnd) / actualRetSpan;
+        const c = evalCamCurve(law, u);
+        return {
+          s: h * (1 - c.s),
+          ds: -(h * c.v) / retBetaRad,
+          d2s: -(h * c.a) / (retBetaRad * retBetaRad)
+        };
+      }
+      return { s: 0, ds: 0, d2s: 0 };
+    }
+
+    function computeCamGeometry() {
+      const Rb = parseFloat(document.getElementById('cam-rb-num')?.value) || 50;
+      const h = parseFloat(document.getElementById('cam-h')?.value) || 25;
+      const beta = Math.max(45, Math.min(145, parseFloat(document.getElementById('cam-beta')?.value) || 120));
+      const Rr = parseFloat(document.getElementById('cam-rr')?.value) || 10;
+      const ecc = parseFloat(document.getElementById('cam-ecc')?.value) || 0;
+      const law = document.getElementById('cam-law')?.value || 'cycloidal';
+
+      const Rp = Rb + Rr;
+      const s0 = Math.sqrt(Math.max(1, Rp * Rp - ecc * ecc));
+
+      let phiMax = 0;
+      let rhoPitchMin = Infinity;
+      const pitchPts = [];
+      const camPts = [];
+
+      const steps = 360;
+      for (let i = 0; i < steps; i++) {
+        const thDeg = i;
+        const th = (thDeg * Math.PI) / 180;
+        const kin = getCamDisplacementAt(thDeg, h, beta, law);
+        const R = s0 + kin.s;
+
+        // Pitch curve coordinates (cam fixed, follower rotates CCW? Wait: cam rotates CW -> follower rotates CCW at +th)
+        const xp = R * Math.cos(th) - ecc * Math.sin(th);
+        const yp = R * Math.sin(th) + ecc * Math.cos(th);
+        pitchPts.push({ x: xp, y: yp, th, kin, R });
+
+        // Pressure angle
+        const phi = Math.atan2(kin.ds - ecc, R);
+        const phiDeg = Math.abs((phi * 180) / Math.PI);
+        if (phiDeg > phiMax) phiMax = phiDeg;
+
+        // Tangent vector of pitch curve wrt theta
+        const dx = kin.ds * Math.cos(th) - R * Math.sin(th) - ecc * Math.cos(th);
+        const dy = kin.ds * Math.sin(th) + R * Math.cos(th) - ecc * Math.sin(th);
+        const d2x = (kin.d2s - R) * Math.cos(th) - 2 * kin.ds * Math.sin(th) + ecc * Math.sin(th);
+        const d2y = (kin.d2s - R) * Math.sin(th) + 2 * kin.ds * Math.cos(th) - ecc * Math.cos(th);
+
+        const speed = Math.hypot(dx, dy);
+        const num = dx * d2y - dy * d2x;
+        const rhoPitch = num !== 0 ? Math.pow(speed, 3) / num : 9999;
+
+        // Positive curvature (convex nose) check
+        if (rhoPitch > 0 && rhoPitch < rhoPitchMin) rhoPitchMin = rhoPitch;
+
+        // Inward normal to pitch curve for cam profile
+        const nx = dy / (speed || 1);
+        const ny = -dx / (speed || 1);
+        camPts.push({ x: xp + Rr * nx, y: yp + Rr * ny });
+      }
+
+      const rhoCamMin = rhoPitchMin - Rr;
+      return { Rb, Rp, h, beta, Rr, ecc, law, s0, phiMax, rhoCamMin, pitchPts, camPts };
+    }
+
+    function updateCamProfile() {
+      const g = computeCamGeometry();
+      cachedCamGeom = g;
+      latestCamSummary.rhoMin = Math.max(2, g.rhoCamMin);
+      latestCamSummary.rr = g.Rr;
+
+      const elPhi = document.getElementById('out-cam-phimax');
+      const elPhiSt = document.getElementById('out-cam-phistatus');
+      const elRho = document.getElementById('out-cam-rhomin');
+      const elRhoSt = document.getElementById('out-cam-rhostatus');
+      const elRp = document.getElementById('out-cam-rp');
+
+      if (elPhi) elPhi.textContent = `${g.phiMax.toFixed(1)}°`;
+      if (elPhiSt) {
+        if (g.phiMax <= 30) elPhiSt.innerHTML = `<span class="status-pill status-ok">Seguro (φ ≤ 30°)</span>`;
+        else if (g.phiMax <= 35) elPhiSt.innerHTML = `<span class="status-pill status-warn">Precaución (30° &lt; φ ≤ 35°)</span>`;
+        else elPhiSt.innerHTML = `<span class="status-pill status-err">Riesgo de trabado (φ &gt; 35°)</span>`;
+      }
+
+      if (elRho) elRho.textContent = `${g.rhoCamMin.toFixed(1)} mm`;
+      if (elRhoSt) {
+        if (g.rhoCamMin > 4) elRhoSt.innerHTML = `<span class="status-pill status-ok">Sin interferencia (ρₘᵢₙ &gt; 0)</span>`;
+        else elRhoSt.innerHTML = `<span class="status-pill status-err">Socavado / cúspide (ρₘᵢₙ ≤ 0)</span>`;
+      }
+
+      if (elRp) elRp.textContent = `${g.Rp.toFixed(1)} mm`;
+
+      drawCamCanvas(g, camThetaDeg);
+      calcSpringForces();
+    }
+
+    function drawCamCanvas(g, thetaDeg) {
+      const canvas = document.getElementById('canvas-cam-profile');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const maxR = g.s0 + g.h + g.Rr + 24;
+      const scale = Math.min((w * 0.45) / maxR, (h * 0.44) / maxR);
+      const cx = w * 0.42;
+      const cy = h * 0.54;
+      const rot = -(thetaDeg * Math.PI) / 180; // rotate cam CW visually as theta increases
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+
+      // Base circle
+      ctx.beginPath();
+      ctx.arc(0, 0, g.Rb * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = tok('--outline');
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Pitch curve
+      ctx.beginPath();
+      g.pitchPts.forEach((pt, idx) => {
+        const px = pt.x * scale;
+        const py = -pt.y * scale;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.strokeStyle = tok('--primary-container');
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Cam solid profile
+      ctx.beginPath();
+      g.camPts.forEach((pt, idx) => {
+        const px = pt.x * scale;
+        const py = -pt.y * scale;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fillStyle = tok('--surface-container-high');
+      ctx.fill();
+      ctx.strokeStyle = tok('--on-surface');
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Shaft center
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fillStyle = tok('--on-surface');
+      ctx.fill();
+      ctx.restore();
+
+      // Follower assembly
+      const kin = getCamDisplacementAt(thetaDeg, g.h, g.beta, g.law);
+      const Rcur = g.s0 + kin.s;
+      const rx = cx + Rcur * scale;
+      const ry = cy - g.ecc * scale;
+
+      // Roller
+      ctx.beginPath();
+      ctx.arc(rx, ry, g.Rr * scale, 0, Math.PI * 2);
+      ctx.fillStyle = tok('--background');
+      ctx.fill();
+      ctx.strokeStyle = tok('--primary');
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Follower stem
+      ctx.beginPath();
+      ctx.moveTo(rx + g.Rr * scale, ry);
+      ctx.lineTo(rx + g.Rr * scale + 56, ry);
+      ctx.strokeStyle = tok('--on-surface');
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      // Guide bushings
+      const gx = cx + (g.s0 + g.h + g.Rr + 16) * scale;
+      ctx.fillStyle = tok('--surface-container');
+      ctx.fillRect(gx, ry - 18, 22, 10);
+      ctx.fillRect(gx, ry + 8, 22, 10);
+      ctx.strokeStyle = tok('--on-surface-variant');
+      ctx.lineWidth = 1;
+      ctx.strokeRect(gx, ry - 18, 22, 10);
+      ctx.strokeRect(gx, ry + 8, 22, 10);
+
+      // Instantaneous pressure angle vector
+      const phi = Math.atan2(kin.ds - g.ecc, Rcur);
+      const vecLen = 46;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - vecLen * Math.cos(phi), ry + vecLen * Math.sin(phi));
+      ctx.strokeStyle = tok('--error');
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Labels
+      ctx.fillStyle = tok('--on-surface');
+      ctx.font = '11px "IBM Plex Mono", monospace';
+      ctx.fillText(`θ = ${thetaDeg.toFixed(0)}° · s = ${kin.s.toFixed(1)} mm`, 14, 22);
+      ctx.fillStyle = tok('--error');
+      ctx.fillText(`φ = ${Math.abs((phi * 180) / Math.PI).toFixed(1)}°`, 14, 40);
+      ctx.fillStyle = tok('--on-surface-variant');
+      ctx.fillText(`Círculo base Rb = ${g.Rb} mm`, 14, h - 14);
+    }
+
+    function stepCamLoop() {
+      if (camAnimating) {
+        camThetaDeg = (camThetaDeg + 1.4) % 360;
+        const g = cachedCamGeom || computeCamGeometry();
+        drawCamCanvas(g, camThetaDeg);
+      }
+      camAnimId = requestAnimationFrame(stepCamLoop);
+    }
+
+    // =========================================================================
+    // SECCIÓN 8: FUERZAS Y RESORTE
+    // =========================================================================
+    function calcSpringForces() {
+      const rpm = Math.max(10, parseFloat(document.getElementById('sp-rpm')?.value) || 1200);
+      const mass = Math.max(0.05, parseFloat(document.getElementById('sp-mass')?.value) || 0.8);
+      const k = Math.max(0.5, parseFloat(document.getElementById('sp-k')?.value) || 14);
+      const d0 = Math.max(0, parseFloat(document.getElementById('sp-d0')?.value) || 12);
+      const fext = parseFloat(document.getElementById('sp-fext')?.value) || 40;
+
+      const Rb = parseFloat(document.getElementById('cam-rb-num')?.value) || 50;
+      const h = parseFloat(document.getElementById('cam-h')?.value) || 25;
+      const beta = Math.max(45, Math.min(145, parseFloat(document.getElementById('cam-beta')?.value) || 120));
+      const Rr = parseFloat(document.getElementById('cam-rr')?.value) || 10;
+      const ecc = parseFloat(document.getElementById('cam-ecc')?.value) || 0;
+      const law = document.getElementById('cam-law')?.value || 'cycloidal';
+
+      const omega = (2 * Math.PI * rpm) / 60;
+      const s0 = Math.sqrt(Math.max(1, Math.pow(Rb + Rr, 2) - ecc * ecc));
+
+      const seriesFn = [];
+      const seriesFs = [];
+      const seriesFi = [];
+      let fnMin = Infinity;
+      let fnMax = -Infinity;
+      let flatMax = 0;
+
+      for (let deg = 0; deg <= 360; deg += 2) {
+        const kin = getCamDisplacementAt(deg, h, beta, law);
+        // Convert d2s (mm/rad^2) to m/s^2 -> (d2s / 1000) * omega^2
+        const accelMs2 = (kin.d2s / 1000) * omega * omega;
+        const fInert = mass * accelMs2;
+        const fSpring = k * (kin.s + d0);
+        const R = s0 + kin.s;
+        const phi = Math.atan2(kin.ds - ecc, R);
+        const cosPhi = Math.max(0.2, Math.cos(phi));
+        const fn = (fInert + fSpring + fext) / cosPhi;
+        const flat = Math.abs(fn * Math.sin(phi));
+
+        if (fn < fnMin) fnMin = fn;
+        if (fn > fnMax) fnMax = fn;
+        if (flat > flatMax) flatMax = flat;
+
+        seriesFn.push(fn);
+        seriesFs.push(fSpring);
+        seriesFi.push(fInert);
+      }
+
+      latestCamSummary.fnMax = Math.max(50, fnMax);
+
+      const elFmin = document.getElementById('out-sp-fmin');
+      const elFmax = document.getElementById('out-sp-fmax');
+      const elFlat = document.getElementById('out-sp-flat');
+      const elSt = document.getElementById('out-sp-status');
+
+      if (elFmin) elFmin.textContent = `${fnMin.toFixed(0)} N`;
+      if (elFmax) elFmax.textContent = `${fnMax.toFixed(0)} N`;
+      if (elFlat) elFlat.textContent = `${flatMax.toFixed(0)} N`;
+      if (elSt) {
+        if (fnMin > 15) elSt.innerHTML = `<span class="status-pill status-ok">Sin despegue (Fₙ &gt; 0)</span>`;
+        else if (fnMin > 0) elSt.innerHTML = `<span class="status-pill status-warn">Margen bajo · Subir k o δ₀</span>`;
+        else elSt.innerHTML = `<span class="status-pill status-err">Despegue del seguidor (Fₙ ≤ 0)</span>`;
+      }
+
+      drawSpringChart(seriesFn, seriesFs, seriesFi);
+    }
+
+    function drawSpringChart(sFn, sFs, sFi) {
+      const canvas = document.getElementById('canvas-spring-force');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const all = [...sFn, ...sFs, ...sFi];
+      const vMin = Math.min(-50, Math.floor(Math.min(...all) / 50) * 50);
+      const vMax = Math.max(200, Math.ceil(Math.max(...all) / 50) * 50);
+
+      const padL = 56;
+      const padR = 16;
+      const padT = 16;
+      const padB = 30;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+
+      // Grid
+      ctx.strokeStyle = tok('--outline-variant');
+      ctx.lineWidth = 1;
+      ctx.font = '11px "IBM Plex Mono", monospace';
+      ctx.fillStyle = tok('--on-surface-variant');
+      for (let i = 0; i <= 4; i++) {
+        const val = vMax - ((vMax - vMin) * i) / 4;
+        const y = padT + (ph * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText(`${val.toFixed(0)}`, 8, y + 4);
+      }
+
+      // Zero line
+      const y0 = padT + ph - ((0 - vMin) / (vMax - vMin)) * ph;
+      ctx.beginPath();
+      ctx.moveTo(padL, y0);
+      ctx.lineTo(w - padR, y0);
+      ctx.strokeStyle = tok('--on-surface');
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      const drawLine = (arr, color, lw) => {
+        ctx.beginPath();
+        arr.forEach((v, idx) => {
+          const x = padL + (idx / (arr.length - 1)) * pw;
+          const y = padT + ph - ((v - vMin) / (vMax - vMin)) * ph;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      };
+
+      drawLine(sFi, tok('--data-4'), 1.6);
+      drawLine(sFs, tok('--data-2'), 1.8);
+      drawLine(sFn, tok('--data-1'), 2.4);
+
+      ctx.fillStyle = tok('--on-surface-variant');
+      ctx.fillText('0°', padL, h - 8);
+      ctx.fillText('180°', padL + pw * 0.48, h - 8);
+      ctx.fillText('360°', w - padR - 28, h - 8);
+    }
+
+    // =========================================================================
+    // SECCIÓN 9: HERTZ Y VERIFICACIÓN AL DESGASTE
+    // =========================================================================
+    function syncHertzFromCam() {
+      const fnInput = document.getElementById('hz-fn');
+      if (fnInput) fnInput.value = Math.round(latestCamSummary.fnMax);
+      calcHertz();
+    }
+
+    function calcHertz() {
+      const Fn = Math.max(10, parseFloat(document.getElementById('hz-fn')?.value) || 684);
+      const b = Math.max(1, parseFloat(document.getElementById('hz-b')?.value) || 14);
+      const camKey = document.getElementById('hz-mat-cam')?.value || 'steel_hard';
+      const rolKey = document.getElementById('hz-mat-rol')?.value || 'bearing_steel';
+
+      const mCam = CAM_MATERIALS[camKey] || CAM_MATERIALS.steel_hard;
+      const mRol = ROLLER_MATERIALS[rolKey] || ROLLER_MATERIALS.bearing_steel;
+
+      const rho = Math.max(2, latestCamSummary.rhoMin);
+      const Rr = Math.max(2, latestCamSummary.rr);
+
+      const invR = 1 / rho + 1 / Rr; // 1/mm
+      const elast = (1 - mCam.nu * mCam.nu) / mCam.E + (1 - mRol.nu * mRol.nu) / mRol.E; // 1/MPa
+
+      const sigmaMax = Math.sqrt((Fn / (Math.PI * b)) * (invR / elast)); // MPa
+      const bh = Math.sqrt((4 * Fn * elast) / (Math.PI * b * invR)); // half-width mm
+      const sf = mCam.Sc / sigmaMax;
+
+      const elSc = document.getElementById('out-hz-sc');
+      const elBw = document.getElementById('out-hz-halfwidth');
+      const elAllow = document.getElementById('out-hz-allow');
+      const elMat = document.getElementById('out-hz-matlabel');
+      const elSf = document.getElementById('out-hz-sf');
+      const elSt = document.getElementById('out-hz-status');
+
+      if (elSc) elSc.textContent = `${sigmaMax.toFixed(0)} MPa`;
+      if (elBw) elBw.textContent = `Semiancho bₕ = ${bh.toFixed(3)} mm (ρ = ${rho.toFixed(1)} mm, Rᵣ = ${Rr} mm)`;
+      if (elAllow) elAllow.textContent = `${mCam.Sc.toLocaleString('es-419')} MPa`;
+      if (elMat) elMat.textContent = mCam.name;
+      if (elSf) elSf.textContent = sf.toFixed(2);
+      if (elSt) {
+        if (sf >= 1.5) elSt.innerHTML = `<span class="status-pill status-ok">Aprobado (SF ≥ 1.5)</span>`;
+        else if (sf >= 1.0) elSt.innerHTML = `<span class="status-pill status-warn">Justo (1.0 ≤ SF &lt; 1.5)</span>`;
+        else elSt.innerHTML = `<span class="status-pill status-err">Falla por picadura (SF &lt; 1.0)</span>`;
+      }
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN ACTIVA POR SCROLL E INICIALIZACIÓN
+    // =========================================================================
+    function initScrollSpy() {
+      const links = document.querySelectorAll('.side-nav a');
+      const sections = document.querySelectorAll('main .section-block');
+      if (!links.length || !sections.length) return;
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            links.forEach((a) => {
+              a.classList.toggle('is-active', a.getAttribute('href') === `#${entry.target.id}`);
+            });
+          }
+        });
+      }, { rootMargin: '-15% 0px -70% 0px', threshold: 0.01 });
+
+      sections.forEach((sec) => observer.observe(sec));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+      if (window.renderMathInElement) {
+        window.renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ]
+        });
+      }
+
+      updateCordalSim();
+      calcChain();
+      selectCamCurve('shm');
+      updateCamProfile();
+      calcSpringForces();
+      calcHertz();
+      initScrollSpy();
+
+      cancelAnimationFrame(cordalAnimId);
+      cordalAnimId = requestAnimationFrame(stepCordalLoop);
+      cancelAnimationFrame(camAnimId);
+      camAnimId = requestAnimationFrame(stepCamLoop);
+    });
+  </script>
+
+<script id="ulp-unified-js">
+(function(){
+  function wrapTables(){
+    document.querySelectorAll('table').forEach(function(t){
+      var p=t.parentElement, ok=false;
+      while(p && p!==document.body){ var o=getComputedStyle(p).overflowX; if(o==='auto'||o==='scroll'){ ok=true; p.classList.add('ulp-scroll'); if(!p.hasAttribute('tabindex')) p.setAttribute('tabindex','0'); if(!p.dataset.ulpHint){ p.dataset.ulpHint='1'; var h=document.createElement('div'); h.className='ulp-hint'; h.textContent='↔ Desliza para ver toda la tabla'; p.parentNode.insertBefore(h,p);} break; } p=p.parentElement; }
+      if(!ok){ var w=document.createElement('div'); w.className='ulp-scroll'; w.tabIndex=0; t.parentNode.insertBefore(w,t); w.appendChild(t);
+        var h2=document.createElement('div'); h2.className='ulp-hint'; h2.textContent='↔ Desliza para ver toda la tabla'; w.parentNode.insertBefore(h2,w); }
+    });
+  }
+  function expandVB(s){
+    // amplía el viewBox si algún texto se sale del dibujo (evita textos cortados)
+    var texts=s.querySelectorAll('text'); if(!texts.length) return;
+    var vb=s.viewBox.baseVal, minX=vb.x, maxX=vb.x+vb.width, pad=8, changed=false;
+    texts.forEach(function(t){ try{ var b=t.getBBox(); if(!b.width) return;
+      if(b.x+b.width+pad>maxX){ maxX=b.x+b.width+pad; changed=true; }
+      if(b.x-pad<minX){ minX=b.x-pad; changed=true; } }catch(e){} });
+    if(changed){ s.setAttribute('viewBox',[minX,vb.y,maxX-minX,vb.height].join(' ')); }
+  }
+  function fitSvgs(){
+    var narrow = window.matchMedia('(max-width:640px)').matches;
+    document.querySelectorAll('svg[viewBox]').forEach(function(s){
+      if(s.closest('button,.icon,[class*="icon"]')) return;
+      expandVB(s);
+      var vb=s.viewBox.baseVal; if(!vb||!vb.width) return;
+      if(s.getBoundingClientRect().width<2 && !s.dataset.ulpMin) return;
+      if(vb.width>=420){
+        var box=s.parentElement;
+        if(!box.classList.contains('ulp-svg-scroll')) box.classList.add('ulp-svg-scroll');
+        s.style.minWidth = narrow ? Math.round(vb.width*0.9)+'px' : '';
+        s.dataset.ulpMin='1';
+      }
+    });
+  }
+  function init(){ wrapTables(); fitSvgs(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  window.addEventListener('load',function(){ fitSvgs(); });
+  var t; window.addEventListener('resize',function(){ clearTimeout(t); t=setTimeout(fitSvgs,150); });
+  // Tras renderizar KaTeX, vuelve a medir
+  setTimeout(fitSvgs,1200);
+  // SVG que se generan dinámicamente (pestañas, controles)
+  var mt; new MutationObserver(function(muts){
+    if(!muts.some(function(m){ return [].some.call(m.addedNodes,function(n){ return n.nodeType===1 && (n.tagName==='svg'||n.querySelector&&n.querySelector('svg')); }); })) return;
+    clearTimeout(mt); mt=setTimeout(fitSvgs,80);
+  }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+</body>
+</html>
