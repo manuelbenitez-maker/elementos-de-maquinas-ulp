@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Unidad VII: Estudio resistente de engranajes y transmisiones</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Figure style) */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #1b8a6b;
+      --warning: #b45309;
+      --focus: #1f5fa8;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --border-control: 1px solid var(--outline);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+      --positive-bg: color-mix(in srgb, var(--positive) 10%, var(--background));
+      --warning-bg: color-mix(in srgb, var(--warning) 10%, var(--background));
+      --error-bg: color-mix(in srgb, var(--error) 9%, var(--background));
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.35rem, 1.4rem + 3.8vw, 4.1rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography roles */
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-sm);
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      margin: 0 0 var(--space-md);
+      max-width: 22ch;
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.12;
+      letter-spacing: -0.022em;
+      margin: 0 0 var(--space-md);
+      max-width: 32ch;
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin: 0 0 var(--space-sm);
+    }
+
+    .deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.32rem);
+      line-height: 1.48;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin: 0 0 var(--space-lg);
+    }
+
+    .prose {
+      max-width: 65ch;
+      margin: 0;
+    }
+    .prose + .prose {
+      margin-top: var(--space-md);
+    }
+
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 var(--space-xs);
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 var(--space-xs);
+    }
+
+    /* Section cadence */
+    .story-section {
+      border-top: var(--hairline);
+      padding-top: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .hero-block {
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Quick navigation bar inside hero (no sticky, clean flow) */
+    .section-index {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs) var(--space-md);
+      padding: var(--space-sm) 0;
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+    }
+    .section-index a {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .section-index a:hover {
+      color: var(--on-surface);
+    }
+
+    /* Ink-ruled stat blocks */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-sm);
+    }
+
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: clamp(1.4rem, 1.15rem + 0.9vw, 1.95rem);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+    .stat-delta.story { color: var(--tertiary); }
+    .stat-delta.compare { color: var(--secondary); }
+    .stat-delta.ok { color: var(--positive); }
+    .stat-delta.fail { color: var(--error); }
+
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+      overflow: hidden;
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .stat-bar.compare > span { background: var(--data-2); }
+    .stat-bar.ok > span { background: var(--positive); }
+
+    /* Interactive figure container */
+    .figure-block {
+      margin-top: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .figure-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm) var(--space-lg);
+      border-bottom: var(--ink-rule);
+      padding-bottom: var(--space-xs);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+    .chart-sub, .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Two-column asymmetric workbench */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .controls-panel {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-top: var(--ink-rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Tabs / Chips (Figure style: squarish tabs, not pills) */
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .tab-btn {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.9rem;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-control);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--surface-container);
+    }
+    .tab-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .preset-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .preset-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--on-surface);
+    }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .field label .val-readout {
+      color: var(--on-surface);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .dual-input {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 88px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="number"], select {
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--border-control);
+      border-radius: var(--rounded);
+      width: 100%;
+    }
+    select {
+      padding-right: var(--space-lg);
+    }
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Schematic & Chart boxes */
+    .viz-stage {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .svg-frame {
+      width: 100%;
+      min-height: 300px;
+      background: var(--background);
+      border-bottom: var(--ink-rule);
+      padding: var(--space-sm) 0;
+    }
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+    }
+
+    /* Equation strip */
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .eq-card {
+      background: var(--surface-container-low);
+      border-top: var(--ink-rule);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .eq-card.story-accent {
+      border-top: 2px solid var(--data-1);
+    }
+    .eq-card.compare-accent {
+      border-top: 2px solid var(--data-2);
+    }
+    .eq-math {
+      overflow-x: auto;
+      padding: var(--space-xs) 0;
+    }
+
+    /* Status banner */
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--on-surface);
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .status-strip.is-ok {
+      border-left-color: var(--positive);
+      background: var(--positive-bg);
+      color: var(--on-surface);
+    }
+    .status-strip.is-warn {
+      border-left-color: var(--warning);
+      background: var(--warning-bg);
+      color: var(--on-surface);
+    }
+    .status-strip.is-fail {
+      border-left-color: var(--error);
+      background: var(--error-bg);
+      color: var(--on-surface);
+    }
+
+    /* Tables (Figure rules: no vertical lines, no zebra fills) */
+    .table-wrap {
+      overflow-x: auto;
+      width: 100%;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    table.data-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+      border-bottom: var(--ink-rule);
+    }
+    table.data-table thead th.num,
+    table.data-table tbody td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    table.data-table tbody td {
+      padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+
+    /* Inline collapsible methodology / formulas */
+    details.method-note {
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) 0;
+      max-width: 68ch;
+    }
+    details.method-note summary {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--secondary);
+    }
+    details.method-note .details-body {
+      padding-top: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.98rem;
+    }
+
+    /* Asymmetric 2-col layout for narrative + visual */
+    .split-narrative {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    /* SVG classes matching Figure style */
+    .svg-gridline { stroke: var(--outline-variant); stroke-width: 1; stroke-dasharray: var(--grid-dash); }
+    .svg-baseline { stroke: var(--on-surface); stroke-width: 1; }
+    .svg-context { stroke: var(--data-context); stroke-width: var(--context-stroke); fill: none; }
+    .svg-gear { stroke: var(--on-surface); stroke-width: 1.5; fill: var(--surface-container-low); }
+    .svg-gear-accent { stroke: var(--data-2); stroke-width: 1.75; fill: color-mix(in srgb, var(--data-2) 10%, var(--background)); }
+    .svg-gear-story { stroke: var(--data-1); stroke-width: 2; fill: color-mix(in srgb, var(--data-1) 12%, var(--background)); }
+    .svg-vec-wt { stroke: var(--data-1); stroke-width: 3; }
+    .svg-vec-wr { stroke: var(--data-2); stroke-width: 2.5; }
+    .svg-vec-wx { stroke: var(--data-3); stroke-width: 2.5; }
+    .svg-txt-mono { font-family: var(--font-label); font-size: 12px; fill: var(--on-surface); font-variant-numeric: tabular-nums; }
+    .svg-txt-muted { font-family: var(--font-label); font-size: 11px; fill: var(--on-surface-variant); }
+    .svg-txt-story { font-family: var(--font-label); font-size: 12px; font-weight: 500; fill: var(--tertiary); }
+    .svg-txt-compare { font-family: var(--font-label); font-size: 12px; font-weight: 500; fill: var(--secondary); }
+    .svg-txt-pos { font-family: var(--font-label); font-size: 12px; font-weight: 500; fill: var(--positive); }
+
+    /* Container queries */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 560px) {
+      .workbench, .split-narrative {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Footer */
+    footer.doc-footer {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 780px) {
+      .workbench, .split-narrative {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .dual-input {
+        grid-template-columns: minmax(0, 1fr) 76px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO / APERTURA -->
+    <header class="hero-block">
+      <p class="kicker">Unidad VII · Elementos de Máquinas y Transmisiones</p>
+      <h1>Estudio resistente de engranajes y transmisiones</h1>
+      <p class="deck">
+        Un par de engranes puede resistir la fractura en la raíz durante décadas y, sin embargo, destruirse por picadura superficial en semanas. Cómo distinguir fuerzas tridimensionales, calcular resistencia con Lewis y AGMA, proyectar árboles y disipar calor, y estructurar trenes hasta cajas automotrices.
+      </p>
+
+      <nav class="section-index" aria-label="Índice de secciones">
+        <a href="#sec-fuerzas">01 · Fuerzas 3D</a>
+        <a href="#sec-lewis-agma">02 · Lewis y AGMA</a>
+        <a href="#sec-desgaste">03 · Desgaste y Verificación</a>
+        <a href="#sec-arboles-calor">04 · Árboles, Calor y Diagnóstico</a>
+        <a href="#sec-trenes">05 · Trenes y Transmisiones</a>
+      </nav>
+
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-label">Modos de falla críticos</div>
+          <div class="figure-value">2 criterios</div>
+          <div class="stat-delta story">Flexión en chaflán vs. picadura en paso</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Pérdida térmica por etapa</div>
+          <div class="figure-value">0,5 % – 2,0 %</div>
+          <div class="stat-delta compare">~1,0 % típico en pares rectos/helicoidales</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Escala de seguridad AGMA</div>
+          <div class="figure-value">σc ∝ √Wt</div>
+          <div class="stat-delta">Duplicar SF en contacto exige 4× carga admisible</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECCIÓN 1: ANÁLISIS DE FUERZAS POR TIPOLOGÍA -->
+    <section id="sec-fuerzas" class="story-section reveal">
+      <div>
+        <p class="kicker">01 · Análisis espacial de cargas</p>
+        <h2>La geometría del diente convierte el par útil en cargas radiales y empujes axiales</h2>
+      </div>
+
+      <div class="split-narrative">
+        <div>
+          <p class="prose">
+            Toda transmisión por engranajes intercambia velocidad por par torsional: si el piñón impulsor gira a $n_P$ y transmite una potencia $P$, el par en el eje obedece $T = P/\omega$ ($T = 9550\,P_{\text{kW}}/n_{\text{rpm}}$ en $\text{N}\cdot\text{m}$). La única componente que produce trabajo mecánico útil es la <span class="hl-1">fuerza tangencial transmitida $W_t$</span>, aplicada sobre el diámetro primitivo $d_P$.
+          </p>
+          <p class="prose">
+            Sin embargo, el perfil de evolvente obliga a que el contacto ocurra a lo largo de la línea de acción inclinada según el ángulo de presión $\phi$ ($14{,}5^\circ$, $20^\circ$ o $25^\circ$). Esto introduce de inmediato una <span class="hl-2">fuerza radial de separación $W_r$</span> que tiende a apartar los ejes. Al inclinar los dientes (helicoidales), intersectar ejes (cónicos) o emplear un tornillo sinfín con corona, aparece además una <strong>fuerza axial de empuje $W_x$</strong> que deben absorber los rodamientos de contacto angular o cónicos.
+          </p>
+        </div>
+
+        <div class="eq-card">
+          <div class="stat-label">Relaciones cinemáticas y de fuerza</div>
+          <div class="eq-math">
+            $$i = \frac{n_P}{n_G} = \frac{z_G}{z_P} \qquad v_t = \frac{\pi d_P n_P}{60\,000}\;[\text{m/s}] \qquad W_t = \frac{1000\,P_{\text{kW}}}{v_t}\;[\text{N}]$$
+          </div>
+          <p class="chart-sub" style="margin:0;">
+            En trenes de doble o múltiple reducción, $W_t$ actúa en sentido opuesto en el impulsor (reacción) respecto al impulsado (acción). En helicoidales, invertir el sentido de giro o la mano de la hélice invierte $W_x$.
+          </p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVO 1: EXPLORADOR VECTORIAL DE FUERZAS -->
+      <div class="figure-block card-wrapper">
+        <div class="figure-head">
+          <h3 class="chart-title">Descomposición tridimensional de fuerzas sobre el piñón impulsor</h3>
+          <span class="chart-sub">Unidades SI · Cargas sobre el punto medio de la cara o diámetro primitivo</span>
+        </div>
+
+        <div class="tab-row" role="tablist" aria-label="Tipo de engranaje">
+          <button type="button" class="tab-btn is-active" id="btn-gear-spur" onclick="selectGearType('spur')">Cilíndrico recto</button>
+          <button type="button" class="tab-btn" id="btn-gear-helical" onclick="selectGearType('helical')">Cilíndrico helicoidal</button>
+          <button type="button" class="tab-btn" id="btn-gear-bevel" onclick="selectGearType('bevel')">Rueda cónica recta</button>
+          <button type="button" class="tab-btn" id="btn-gear-worm" onclick="selectGearType('worm')">Tornillo sinfín y corona</button>
+        </div>
+
+        <div class="workbench">
+          <div class="controls-panel">
+            <div class="field">
+              <label for="f-power">Potencia transmitida $P$ (kW) <span class="val-readout" id="lbl-f-power">7,5 kW</span></label>
+              <div class="dual-input">
+                <input type="range" id="f-power" min="0.5" max="75" step="0.5" value="7.5" oninput="syncForceSlider('power', this.value)">
+                <input type="number" id="f-power-num" min="0.5" max="75" step="0.5" value="7.5" oninput="syncForceNumber('power', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-rpm">Velocidad del impulsor $n_P$ (rpm) <span class="val-readout" id="lbl-f-rpm">1450 rpm</span></label>
+              <div class="dual-input">
+                <input type="range" id="f-rpm" min="150" max="3600" step="25" value="1450" oninput="syncForceSlider('rpm', this.value)">
+                <input type="number" id="f-rpm-num" min="150" max="3600" step="25" value="1450" oninput="syncForceNumber('rpm', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-diam">Diámetro primitivo medio $d_m$ (mm) <span class="val-readout" id="lbl-f-diam">90 mm</span></label>
+              <div class="dual-input">
+                <input type="range" id="f-diam" min="30" max="300" step="5" value="90" oninput="syncForceSlider('diam', this.value)">
+                <input type="number" id="f-diam-num" min="30" max="300" step="5" value="90" oninput="syncForceNumber('diam', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-phi">Ángulo de presión normal $\phi_n$</label>
+              <select id="f-phi" onchange="updateForceExplorer()">
+                <option value="14.5">14,5° (perfil clásico)</option>
+                <option value="20" selected>20° (estándar AGMA / ISO)</option>
+                <option value="25">25° (alta capacidad flexión)</option>
+              </select>
+            </div>
+
+            <div class="field" id="wrap-f-aux" style="display:none;">
+              <label for="f-aux" id="lbl-f-aux-title">Ángulo de hélice $\psi$ (°) <span class="val-readout" id="lbl-f-aux">15°</span></label>
+              <div class="dual-input">
+                <input type="range" id="f-aux" min="5" max="65" step="1" value="15" oninput="syncForceSlider('aux', this.value)">
+                <input type="number" id="f-aux-num" min="5" max="65" step="1" value="15" oninput="syncForceNumber('aux', this.value)">
+              </div>
+            </div>
+
+            <div class="status-strip" id="force-note">
+              Sin empuje axial ($W_x = 0$). Cojinetes soportan únicamente carga radial.
+            </div>
+          </div>
+
+          <div class="viz-stage">
+            <div class="svg-frame" id="force-svg-box"></div>
+
+            <div class="stat-row">
+              <div class="stat">
+                <div class="stat-label">Tangencial $W_t$</div>
+                <div class="figure-value" id="out-wt">—</div>
+                <div class="stat-delta story" id="out-torque">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Radial $W_r$</div>
+                <div class="figure-value" id="out-wr">—</div>
+                <div class="stat-delta compare" id="out-phi-eff">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Axial $W_x$</div>
+                <div class="figure-value" id="out-wx">—</div>
+                <div class="stat-delta" id="out-wn">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="source" id="force-formula-caption">Fórmulas aplicadas: $W_t = 2T/d_P$, $W_r = W_t \tan\phi$. Fuente: Mott (cap. 9, 10 y 12).</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: CÁLCULO POR RESISTENCIA Y CONCENTRACIÓN DE TENSIONES -->
+    <section id="sec-lewis-agma" class="story-section reveal">
+      <div>
+        <p class="kicker">02 · Resistencia a la flexión en raíz</p>
+        <h2>De la viga de Lewis al factor geométrico AGMA: por qué importa el chaflán</h2>
+      </div>
+
+      <p class="prose">
+        En 1892, Wilfred Lewis modeló el diente de un engrane como una viga en voladizo cargada en su extremo superior por la componente tangencial $W_t$. Cuando el diente del piñón empuja al diente conducido, la zona más crítica de tracción aparece en el chaflán de la raíz. Sin embargo, los estudios fotoelásticos de dientes bajo carga demuestran que la ecuación clásica de Lewis subestima el esfuerzo real porque omite la <span class="hl-1">concentración de tensiones en el chaflán $K_f$</span>, las variaciones dinámicas por imprecisión del tallado y el reparto desigual de la carga a lo largo de la cara del diente.
+      </p>
+
+      <div class="eq-grid">
+        <div class="eq-card story-accent">
+          <div class="stat-label">Método clásico de Lewis (SI / US)</div>
+          <div class="eq-math">
+            $$\sigma_{\text{Lewis}} = \frac{K_v \cdot W^t}{b \cdot m \cdot Y} \quad [\text{MPa}] \qquad \left(\text{US: }\sigma_t = \frac{W_t P_d}{F Y}\right)$$
+          </div>
+          <p class="prose" style="font-size:0.95rem;">
+            El factor de forma $Y$ depende solo de la geometría teórica (número de dientes $z$ y ángulo de presión $\phi$). Para dientes fresados en SI suele emplearse $K_v = (6{,}1 + v)/6{,}1$ (o factor dinámico equivalente). Es una estimación rápida de anteproyecto, útil además en engranes plásticos donde no rigen tablas metálicas AGMA.
+          </p>
+        </div>
+
+        <div class="eq-card compare-accent">
+          <div class="stat-label">Método refinado AGMA 2001-C95</div>
+          <div class="eq-math">
+            $$\sigma_F = \frac{W^t}{b \cdot m \cdot J}\, K_o K_v K_s K_H K_B \quad [\text{MPa}]$$
+          </div>
+          <p class="prose" style="font-size:0.95rem;">
+            AGMA reemplaza $Y$ por el factor geométrico $J = Y / (K_f \cdot m_N)$, que incorpora la <strong>concentración de tensiones $K_f$</strong> en la raíz y el reparto de carga entre dientes ($m_N = 1$ en rectos, $m_N &lt; 1$ en helicoidales). La carga se evalúa en el punto más bajo de contacto de un solo diente (LPSTC).
+          </p>
+        </div>
+      </div>
+
+      <details class="method-note">
+        <summary>Desglose de factores de modificación de esfuerzo y resistencia en AGMA</summary>
+        <div class="details-body">
+          <ul>
+            <li><strong>$K_o$ (sobrecarga):</strong> Penaliza choques del motor impulsor y de la máquina conducida ($1{,}0$ uniforme-uniforme hasta $2{,}25$ choque pesado).</li>
+            <li><strong>$K_v$ (dinámico):</strong> Refleja impactos por error de transmisión en función de la velocidad tangencial $v_t$ y el número de calidad AGMA $Q_v$ (5–7 comercial, 8–11 rectificado de alta precisión).</li>
+            <li><strong>$K_s$ (tamaño):</strong> Considera defectos en módulos grandes ($K_s = 1{,}0$ para $m \le 5\;\text{mm}$; sube hasta $1{,}40$ en $m = 20\;\text{mm}$).</li>
+            <li><strong>$K_H$ / $K_m$ (distribución de carga):</strong> Corrige la no uniformidad de contacto a lo largo de la cara $b$ por deflexión del eje, holguras en cojinetes y ancho $b/d$.</li>
+            <li><strong>$K_B$ (espesor de orilla):</strong> Si la relación de respaldo $m_B = t_R / h_t &lt; 1{,}2$, el aro cede y la falla migra hacia el interior; para coronas macizas ($m_B &gt; 1{,}2$), $K_B = 1{,}0$.</li>
+            <li><strong>Resistencia admisible:</strong> Se verifica $\sigma_F \le \sigma_{\text{adm}} = \dfrac{s_{at} Y_N}{SF \cdot Y_\theta Y_Z}$, corrigiendo por ciclos de vida $Y_N$, temperatura $Y_\theta$ y confiabilidad $Y_Z$.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- SECCIÓN 3: DESGASTE POR CONTACTO Y LABORATORIO LEWIS VS AGMA -->
+    <section id="sec-desgaste" class="story-section reveal">
+      <div>
+        <p class="kicker">03 · Verificación por desgaste y simulación</p>
+        <h2>La fatiga superficial por picadura suele gobernar el tamaño final del engrane</h2>
+      </div>
+
+      <p class="prose">
+        Aunque los dientes satisfagan el criterio de flexión, dos superficies convexas presionadas a lo largo de la línea de paso experimentan altísimos esfuerzos hertzianos de compresión y cortante subsuperficial. Tras millones de ciclos aparecen microgrietas y desprendimiento de material: la <span class="hl-2">picadura superficial (pitting)</span>. Debido a que el piñón es menor que la corona, acumula más ciclos de carga y suele fallar primero por desgaste.
+      </p>
+
+      <div class="eq-card compare-accent" style="max-width:68ch;">
+        <div class="stat-label">Ecuación AGMA de esfuerzo de contacto (picadura)</div>
+        <div class="eq-math">
+          $$\sigma_c = Z_E \sqrt{\frac{W^t K_o K_v K_s K_H Z_R}{d_P \cdot b \cdot Z_I}} \le \frac{s_{ac} Z_N C_H}{SF \cdot Y_\theta Y_Z} \qquad Z_I = \frac{\cos\phi_t \sin\phi_t}{2\,m_N}\frac{m_G}{m_G + 1}$$
+        </div>
+        <p class="chart-sub" style="margin:0;">
+          Para acero contra acero ($E = 207\text{–}210\;\text{GPa}$, $\nu = 0{,}29$), el coeficiente elástico vale $Z_E \approx 191\;\text{MPa}^{1/2}$ ($C_p \approx 2300\;\text{psi}^{1/2}$). En pares tornillo sinfín de acero endurecido con corona de bronce se complementa con la carga nominal AGMA 6034-B92 ($W_{tR} = C_s D_G^{0{,}8} F_e C_m C_v$) o el criterio de desgaste de Buckingham ($W_{Gt,\text{adm}} = K_w d_G F_e$).
+        </p>
+      </div>
+
+      <!-- INTERACTIVO 2: BANCO COMPARATIVO LEWIS VS AGMA -->
+      <div class="figure-block card-wrapper">
+        <div class="figure-head">
+          <h3 class="chart-title">Verificador interactivo: método de Lewis vs. norma AGMA (flexión y desgaste)</h3>
+          <span class="chart-sub">Evaluación simultánea en el piñón · Unidades métricas (SI)</span>
+        </div>
+
+        <div class="tab-row" role="group" aria-label="Casos de estudio">
+          <button type="button" class="preset-btn is-active" id="preset-reversa" onclick="loadDesignPreset('reversa')">Caso A · Marcha atrás AISI 1020 (m=5, z₁=19)</button>
+          <button type="button" class="preset-btn" id="preset-industrial" onclick="loadDesignPreset('industrial')">Caso B · Reductor industrial templado (HB 300)</button>
+          <button type="button" class="preset-btn" id="preset-mixto" onclick="loadDesignPreset('mixto')">Caso C · Piñón acero / Corona hierro nodular</button>
+        </div>
+
+        <div class="workbench">
+          <div class="controls-panel">
+            <div class="field">
+              <label for="d-wt">Carga tangencial $W^t$ (N) <span class="val-readout" id="lbl-d-wt">2000 N</span></label>
+              <div class="dual-input">
+                <input type="range" id="d-wt" min="400" max="12000" step="100" value="2000" oninput="syncDesignSlider('wt', this.value)">
+                <input type="number" id="d-wt-num" min="400" max="12000" step="100" value="2000" oninput="syncDesignNumber('wt', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="d-m">Módulo normalizado $m$ (mm)</label>
+              <select id="d-m" onchange="updateDesignCalculator()">
+                <option value="2.5">2,5 mm</option>
+                <option value="3">3,0 mm</option>
+                <option value="4">4,0 mm</option>
+                <option value="5" selected>5,0 mm</option>
+                <option value="6">6,0 mm</option>
+                <option value="8">8,0 mm</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="d-b">Ancho de cara $b$ (mm) <span class="val-readout" id="lbl-d-b">42 mm</span></label>
+              <div class="dual-input">
+                <input type="range" id="d-b" min="15" max="140" step="1" value="42" oninput="syncDesignSlider('b', this.value)">
+                <input type="number" id="d-b-num" min="15" max="140" step="1" value="42" oninput="syncDesignNumber('b', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="d-z1">Dientes del piñón $z_1$ <span class="val-readout" id="lbl-d-z1">19</span></label>
+              <div class="dual-input">
+                <input type="range" id="d-z1" min="14" max="45" step="1" value="19" oninput="syncDesignSlider('z1', this.value)">
+                <input type="number" id="d-z1-num" min="14" max="45" step="1" value="19" oninput="syncDesignNumber('z1', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="d-vt">Velocidad de línea de paso $v_t$ (m/s) <span class="val-readout" id="lbl-d-vt">7,65 m/s</span></label>
+              <div class="dual-input">
+                <input type="range" id="d-vt" min="1" max="25" step="0.25" value="7.65" oninput="syncDesignSlider('vt', this.value)">
+                <input type="number" id="d-vt-num" min="1" max="25" step="0.25" value="7.65" oninput="syncDesignNumber('vt', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="d-qv">Calidad de manufactura AGMA $Q_v$</label>
+              <select id="d-qv" onchange="updateDesignCalculator()">
+                <option value="5" selected>Qv 5 · Fresado / tallado comercial</option>
+                <option value="7">Qv 7 · Tallado con fresa madre promedio</option>
+                <option value="9">Qv 9 · Afeitado / rectificado precisión</option>
+                <option value="11">Qv 11 · Rectificado alta exactitud</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="d-ko">Factor de sobrecarga $K_o$</label>
+              <select id="d-ko" onchange="updateDesignCalculator()">
+                <option value="1.00" selected>1,00 · Motor eléctrico / carga uniforme</option>
+                <option value="1.25">1,25 · Choque ligero</option>
+                <option value="1.50">1,50 · Choque moderado (sierra / malacate)</option>
+                <option value="1.75">1,75 · Choque medio-alto (motor combustión)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="d-mat">Material y tratamiento térmico</label>
+              <select id="d-mat" onchange="updateDesignCalculator()">
+                <option value="aisi1020" selected>Acero AISI 1020 laminado (fluencia 201 / contacto 235 MPa)</option>
+                <option value="hb300">Acero templado total HB 300 Grado 1 (sat = 248 / sac = 860 MPa)</option>
+                <option value="carburized">Acero cementado 58-62 HRC Grado 1 (sat = 380 / sac = 1240 MPa)</option>
+                <option value="nodular">Acero / Hierro dúctil 100-70-03 (sat = 186 / sac = 634 MPa)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="viz-stage">
+            <div class="status-strip" id="design-verdict">Calculando verificación…</div>
+
+            <div class="stat-row">
+              <div class="stat">
+                <div class="stat-label">Lewis flexión ($\sigma_{\text{Lewis}}$)</div>
+                <div class="figure-value" id="out-sig-lewis">—</div>
+                <div class="stat-delta story" id="out-sf-lewis">—</div>
+                <div class="stat-bar"><span id="bar-lewis" style="width:0%"></span></div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">AGMA flexión ($\sigma_F$)</div>
+                <div class="figure-value" id="out-sig-agma-f">—</div>
+                <div class="stat-delta story" id="out-sf-agma-f">—</div>
+                <div class="stat-bar"><span id="bar-agma-f" style="width:0%"></span></div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">AGMA contacto ($\sigma_c$)</div>
+                <div class="figure-value" id="out-sig-agma-c">—</div>
+                <div class="stat-delta compare" id="out-sf-agma-c">—</div>
+                <div class="stat-bar compare"><span id="bar-agma-c" style="width:0%"></span></div>
+              </div>
+            </div>
+
+            <div class="chart-box" style="min-height:240px;">
+              <canvas id="chart-stress-compare" aria-label="Comparación de esfuerzos calculados frente a límites admisibles"></canvas>
+            </div>
+
+            <div class="chart-box" style="min-height:230px;">
+              <canvas id="chart-kv-curves" aria-label="Factor dinámico Kv respecto a la velocidad tangencial y calidad AGMA"></canvas>
+            </div>
+          </div>
+        </div>
+        <p class="source">
+          Fuentes: Criterios de esfuerzo y límites $s_{at}$, $s_{ac}$ basados en AGMA 2001-C95 (Mott, tabla 9-4 y cap. 9) y verificación de marcha atrás SI (Budynas &amp; Nisbett / Elementos de Máquinas, U1). Se asume $z_2 = 50$ por defecto en Caso A ($m_G = 2{,}63$), $K_B = 1{,}0$ y $SF_{\text{objetivo}} = 1{,}0$ para comparación directa de límites.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: ÁRBOLES, APOYOS, DISIPACIÓN TÉRMICA Y DIAGNÓSTICO -->
+    <section id="sec-arboles-calor" class="story-section reveal">
+      <div>
+        <p class="kicker">04 · Integración estructural y térmica</p>
+        <h2>Esfuerzos sobre árboles, vida de apoyos, balance térmico y diagnóstico en servicio</h2>
+      </div>
+
+      <div class="split-narrative">
+        <div>
+          <h3>Esfuerzos combinados en árboles y selección de rodamientos</h3>
+          <p class="prose">
+            Las fuerzas $W_t$, $W_r$ y $W_x$ se transmiten desde el engrane al árbol mediante cuñas o estrías, generando flexión biaxial ($M = \sqrt{M_x^2 + M_y^2}$) que se invierte en cada rotación, superpuesta con torsión casi constante $T$. En los cambios de sección y cuñeros se aplican factores de concentración de esfuerzos ($K_f$) evitando que las ranuras coincidan con los chaflanes de apoyo.
+          </p>
+          <p class="prose">
+            Las reacciones en los apoyos determinan la carga dinámica equivalente $P = X F_r + Y F_a$. Para garantizar confiabilidad del $90\,\%$, la vida nominal sigue $L_{10} = (C/P)^k$ millones de revoluciones ($k=3$ en rodamientos de bolas; $k=10/3$ en rodillos). En pares helicoidales y cónicos, la componente axial $F_a$ exige fijación axial escalonada y rodamientos de contacto angular o de rodillos cónicos.
+          </p>
+        </div>
+
+        <div>
+          <h3>Disipación del calor y técnicas de diagnóstico</h3>
+          <p class="prose">
+            Cada engranado recto, helicoidal o cónico bien lubricado disipa entre $0{,}5\,\%$ y $2{,}0\,\%$ de la potencia por rodadura y deslizamiento entre flancos (valor típico de diseño: $1\,\%$). En cajas de múltiples etapas o en tornillos sinfín-corona de menor eficiencia, el calor acumulado reduce la viscosidad del lubricante y amenaza la película elastohidrodinámica. Si la convección natural de la carcasa ($A_{\min}$) no basta, se incorporan aletas, ventilación forzada o intercambiadores.
+          </p>
+          <p class="prose">
+            Para verificar calidad y detectar fallas incipientes se combinan <strong>medición funcional</strong> (variación total compuesta de distancia entre centros y diente a diente en una vuelta, norma AGMA 2000-A88), <strong>medición analítica</strong> (perfil de evolvente y ángulo de hélice) y <strong>diagnóstico vibratorio en servicio</strong> (frecuencia de engranado $f_m = z \cdot n/60$ y bandas laterales indicadoras de excentricidad o picadura).
+          </p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVO 3: CALCULADORA DE BALANCE TÉRMICO Y VIDA L10 -->
+      <div class="figure-block">
+        <div class="figure-head">
+          <h3 class="chart-title">Estimador rápido: pérdida térmica en caja reductora y vida de rodamiento $L_{10}$</h3>
+          <span class="chart-sub">Balance de potencia de entrada y capacidad dinámica de catálogo $C$</span>
+        </div>
+
+        <div class="workbench">
+          <div class="controls-panel">
+            <div class="field">
+              <label for="t-pin">Potencia de entrada $P_{\text{ent}}$ (kW) <span class="val-readout" id="lbl-t-pin">18,5 kW</span></label>
+              <div class="dual-input">
+                <input type="range" id="t-pin" min="1" max="150" step="0.5" value="18.5" oninput="syncThermalSlider('pin', this.value)">
+                <input type="number" id="t-pin-num" min="1" max="150" step="0.5" value="18.5" oninput="syncThermalNumber('pin', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="t-config">Arquitectura de la caja</label>
+              <select id="t-config" onchange="updateThermalAndBearing()">
+                <option value="1-spur">1 etapa · Recto / Helicoidal (~99,0 % por paso)</option>
+                <option value="2-spur" selected>2 etapas · Doble reducción (~98,0 % total)</option>
+                <option value="3-spur">3 etapas · Triple reducción (~97,0 % total)</option>
+                <option value="worm-30">Sinfín-corona · Paso medio (~72,0 % típica)</option>
+                <option value="worm-75">Sinfín-corona · Alta relación autotrabante (~52,0 %)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="t-c">Capacidad dinámica rodamiento $C$ (kN) <span class="val-readout" id="lbl-t-c">35 kN</span></label>
+              <div class="dual-input">
+                <input type="range" id="t-c" min="10" max="180" step="1" value="35" oninput="syncThermalSlider('c', this.value)">
+                <input type="number" id="t-c-num" min="10" max="180" step="1" value="35" oninput="syncThermalNumber('c', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="t-p">Carga equivalente en apoyo $P_{\text{eq}}$ (kN) <span class="val-readout" id="lbl-t-p">4,2 kN</span></label>
+              <div class="dual-input">
+                <input type="range" id="t-p" min="0.5" max="40" step="0.2" value="4.2" oninput="syncThermalSlider('p', this.value)">
+                <input type="number" id="t-p-num" min="0.5" max="40" step="0.2" value="4.2" oninput="syncThermalNumber('p', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="t-bearing-type">Tipo de elemento rodante ($k$)</label>
+              <select id="t-bearing-type" onchange="updateThermalAndBearing()">
+                <option value="3" selected>Bolas ($k = 3$)</option>
+                <option value="3.3333">Rodillos cilíndricos / cónicos ($k = 10/3$)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="viz-stage">
+            <div class="stat-row">
+              <div class="stat">
+                <div class="stat-label">Calor a disipar ($\dot{Q}$)</div>
+                <div class="figure-value" id="out-heat">—</div>
+                <div class="stat-delta story" id="out-eff">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Potencia útil de salida</div>
+                <div class="figure-value" id="out-pout">—</div>
+                <div class="stat-delta compare" id="out-cooling-note">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Vida nominal $L_{10}$ (a 1450 rpm)</div>
+                <div class="figure-value" id="out-l10">—</div>
+                <div class="stat-delta" id="out-l10h">—</div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Modo de falla / Diagnóstico</th>
+                    <th>Síntoma característico</th>
+                    <th>Causa raíz habitual</th>
+                    <th>Acción correctiva</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Fractura por flexión</strong></td>
+                    <td>Grieta que inicia en el chaflán de raíz</td>
+                    <td>Sobrecarga $K_o$, módulo pequeño, $K_f$ elevado</td>
+                    <td>Aumentar $m$, mejorar radio de raíz o endurecer núcleo</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Picadura (pitting)</strong></td>
+                    <td>Cráteres cerca de la línea de paso</td>
+                    <td>Fatiga hertziana $\sigma_c &gt; s_{ac}$ tras alto ciclaje</td>
+                    <td>Cementado/nitrurado superficial, mayor $d_P$ o $b$</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Rayado / Desgaste adhesivo</strong></td>
+                    <td>Estrías radiales en dirección de deslizamiento</td>
+                    <td>Colapso térmico de película lubricante</td>
+                    <td>Subir viscosidad ISO VG, aditivos EP, disipación térmica</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Error compuesto / Vibración</strong></td>
+                    <td>Picos a frecuencia $f_m$ y bandas laterales</td>
+                    <td>Descentramiento, desalineación, holgura excesiva</td>
+                    <td>Subir calidad $Q_v$, ajustar ejes/cojinetes, revisar $K_m$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: MECANISMOS DE ENGRANAJES Y TRANSMISIONES -->
+    <section id="sec-trenes" class="story-section reveal">
+      <div>
+        <p class="kicker">05 · Cinemática de transmisiones</p>
+        <h2>De trenes coaxiales a cajas automotrices: arquitecturas para multiplicar par o dividir potencia</h2>
+      </div>
+
+      <p class="prose">
+        Cuando un solo par de engranes no alcanza la relación deseada sin generar volúmenes desproporcionados, se encadenan ruedas en <strong>trenes de engranajes</strong>. En los <em>trenes simples</em> existe una sola rueda por eje y los engranes intermedios ("locos") únicamente invierten el sentido de giro; en los <em>trenes compuestos</em>, al fijar dos ruedas de distinto diámetro sobre un eje común, las relaciones parciales se multiplican ($i_{\text{total}} = i_1 \cdot i_2$).
+      </p>
+      <p class="prose">
+        Si se requiere alinear entrada y salida sobre el mismo eje geométrico aparecen los <strong>trenes coaxiales</strong> (frecuentes en cajas de velocidades manuales mediante eje intermediario o contraeje) o los <strong>trenes epicicloidales (planetarios)</strong>, donde los planetas orbitan sobre un portasatélites entre un sol central y una corona interior. Esta arquitectura compacta habilita transmisiones con <strong>potencia dividida</strong> (dos trayectorias paralelas, mecánica y de variación continua, para optimizar eficiencia) y constituye el núcleo del <strong>mecanismo diferencial</strong> automotriz.
+      </p>
+
+      <!-- INTERACTIVO 4: SIMULADOR DE TRENES, EPICICLOIDALES Y DIFERENCIAL -->
+      <div class="figure-block card-wrapper">
+        <div class="figure-head">
+          <h3 class="chart-title">Simulador cinemático de trenes de engranajes y transmisiones automotrices</h3>
+          <span class="chart-sub">Relación de transmisión $i$, sentido de giro y flujo de par</span>
+        </div>
+
+        <div class="tab-row" role="tablist" aria-label="Arquitectura de transmisión">
+          <button type="button" class="tab-btn is-active" id="btn-train-compound" onclick="selectTrainMode('compound')">Tren compuesto / Coaxial</button>
+          <button type="button" class="tab-btn" id="btn-train-planetary" onclick="selectTrainMode('planetary')">Tren epicicloidal (planetario)</button>
+          <button type="button" class="tab-btn" id="btn-train-auto" onclick="selectTrainMode('auto')">Caja automotriz y diferencial</button>
+        </div>
+
+        <div class="workbench">
+          <!-- Panel Compuesto/Coaxial -->
+          <div class="controls-panel" id="panel-train-compound">
+            <div class="field">
+              <label for="tr-nin">Velocidad motor $n_1$ (rpm) <span class="val-readout" id="lbl-tr-nin">1750 rpm</span></label>
+              <input type="range" id="tr-nin" min="300" max="3600" step="50" value="1750" oninput="updateTrainSimulator()">
+            </div>
+            <div class="field">
+              <label for="tr-tin">Par de entrada $T_1$ (N·m) <span class="val-readout" id="lbl-tr-tin">40 N·m</span></label>
+              <input type="range" id="tr-tin" min="10" max="300" step="5" value="40" oninput="updateTrainSimulator()">
+            </div>
+            <div class="field">
+              <label for="tr-z1">Etapa 1 · Piñón $z_1$ <span class="val-readout" id="lbl-tr-z1">18</span></label>
+              <input type="range" id="tr-z1" min="14" max="36" step="1" value="18" oninput="updateTrainSimulator()">
+            </div>
+            <div class="field">
+              <label for="tr-z2">Etapa 1 · Corona $z_2$ <span class="val-readout" id="lbl-tr-z2">54</span></label>
+              <input type="range" id="tr-z2" min="24" max="90" step="1" value="54" oninput="updateTrainSimulator()">
+            </div>
+            <div class="field">
+              <label for="tr-z3">Etapa 2 · Piñón $z_3$ <span class="val-readout" id="lbl-tr-z3">20</span></label>
+              <input type="range" id="tr-z3" min="14" max="36" step="1" value="20" oninput="updateTrainSimulator()">
+            </div>
+            <div class="field">
+              <label for="tr-z4">Etapa 2 · Corona $z_4$ <span class="val-readout" id="lbl-tr-z4">52</span></label>
+              <input type="range" id="tr-z4" min="24" max="90" step="1" value="52" oninput="updateTrainSimulator()">
+            </div>
+            <div class="status-strip" id="coaxial-check">Verificación coaxial…</div>
+          </div>
+
+          <!-- Panel Epicicloidal -->
+          <div class="controls-panel" id="panel-train-planetary" style="display:none;">
+            <div class="field">
+              <label for="pl-config">Configuración cinemática</label>
+              <select id="pl-config" onchange="updateTrainSimulator()">
+                <option value="ring-fixed-sun-in" selected>Corona fija · Entrada Sol · Salida Portasatélites (Reductor)</option>
+                <option value="ring-fixed-car-in">Corona fija · Entrada Portasatélites · Salida Sol (Multiplicador)</option>
+                <option value="carrier-fixed">Portasatélites fijo · Entrada Sol · Salida Corona (Inversor)</option>
+                <option value="sun-fixed-ring-in">Sol fijo · Entrada Corona · Salida Portasatélites (Reductor suave)</option>
+                <option value="power-split">Potencia dividida · Entrada Portasatélites · Salida Sol + Corona</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pl-nin">Velocidad entrada $n_{\text{ent}}$ (rpm) <span class="val-readout" id="lbl-pl-nin">1800 rpm</span></label>
+              <input type="range" id="pl-nin" min="300" max="3600" step="50" value="1800" oninput="updateTrainSimulator()">
+            </div>
+            <div class="field">
+              <label for="pl-zs">Dientes del Sol $z_S$ <span class="val-readout" id="lbl-pl-zs">24</span></label>
+              <input type="range" id="pl-zs" min="15" max="42" step="3" value="24" oninput="updateTrainSimulator()">
+            </div>
+            <div class="field">
+              <label for="pl-zr">Dientes de la Corona $z_R$ <span class="val-readout" id="lbl-pl-zr">72</span></label>
+              <input type="range" id="pl-zr" min="48" max="120" step="3" value="72" oninput="updateTrainSimulator()">
+            </div>
+            <div class="status-strip" id="planetary-assembly-check">Condición de montaje…</div>
+          </div>
+
+          <!-- Panel Automotriz & Diferencial -->
+          <div class="controls-panel" id="panel-train-auto" style="display:none;">
+            <div class="field">
+              <label for="au-gear">Marcha seleccionada en caja (5 vel. + R)</label>
+              <select id="au-gear" onchange="updateTrainSimulator()">
+                <option value="3.60" selected>1.ª marcha (i = 3,60 : 1 · arranque)</option>
+                <option value="2.10">2.ª marcha (i = 2,10 : 1)</option>
+                <option value="1.40">3.ª marcha (i = 1,40 : 1)</option>
+                <option value="1.00">4.ª directa coaxial (i = 1,00 : 1)</option>
+                <option value="0.82">5.ª sobremarcha / multiplicadora (i = 0,82 : 1)</option>
+                <option value="-3.40">Reversa con piñón loco (i = -3,40 : 1)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="au-rpm">Régimen del motor $n_{\text{motor}}$ (rpm) <span class="val-readout" id="lbl-au-rpm">2400 rpm</span></label>
+              <input type="range" id="au-rpm" min="800" max="6000" step="100" value="2400" oninput="updateTrainSimulator()">
+            </div>
+            <div class="field">
+              <label for="au-torque">Par motor $T_{\text{motor}}$ (N·m) <span class="val-readout" id="lbl-au-torque">180 N·m</span></label>
+              <input type="range" id="au-torque" min="60" max="450" step="10" value="180" oninput="updateTrainSimulator()">
+            </div>
+            <div class="field">
+              <label for="au-turn">Viraje en diferencial ($\Delta n$ rueda ext./int.) <span class="val-readout" id="lbl-au-turn">0 % (recta)</span></label>
+              <input type="range" id="au-turn" min="-30" max="30" step="2" value="0" oninput="updateTrainSimulator()">
+            </div>
+            <div class="status-strip is-ok">
+              Grupo cónico final fijo $i_{\text{dif}} = 3{,}90 : 1$ · Reparto de par 50 % / 50 % en diferencial abierto.
+            </div>
+          </div>
+
+          <div class="viz-stage">
+            <div class="svg-frame" id="train-svg-box"></div>
+
+            <div class="stat-row">
+              <div class="stat">
+                <div class="stat-label" id="tr-stat-1-lbl">Relación total ($i$)</div>
+                <div class="figure-value" id="tr-stat-1-val">—</div>
+                <div class="stat-delta story" id="tr-stat-1-sub">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label" id="tr-stat-2-lbl">Velocidad de salida</div>
+                <div class="figure-value" id="tr-stat-2-val">—</div>
+                <div class="stat-delta compare" id="tr-stat-2-sub">—</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label" id="tr-stat-3-lbl">Par en eje de salida</div>
+                <div class="figure-value" id="tr-stat-3-val">—</div>
+                <div class="stat-delta" id="tr-stat-3-sub">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="source" id="train-source-caption">Ecuación de Willis y cinemática de trenes según Mott (cap. 8) y Elementos de Máquinas (U1 y U14).</p>
+      </div>
+
+      <!-- TABLA COMPARATIVA FINAL DE ARQUITECTURAS -->
+      <div class="figure-block">
+        <div class="figure-head">
+          <h3 class="chart-title">Matriz de selección rápida de engranajes y transmisiones</h3>
+          <span class="chart-sub">Criterios comparativos de diseño mecánico</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tipo de mecanismo</th>
+                <th>Disposición de ejes</th>
+                <th class="num">Relación típica / etapa</th>
+                <th class="num">Eficiencia aprox.</th>
+                <th>Empuje axial</th>
+                <th>Aplicación característica</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cilíndrico recto</strong></td>
+                <td>Paralelos</td>
+                <td class="num">1 : 1 a 6 : 1</td>
+                <td class="num">98 – 99 %</td>
+                <td>Nulo ($W_x = 0$)</td>
+                <td>Reductores industriales, marchas bajas y reversa</td>
+              </tr>
+              <tr>
+                <td><strong>Cilíndrico helicoidal</strong></td>
+                <td>Paralelos o cruzados</td>
+                <td class="num">1 : 1 a 8 : 1</td>
+                <td class="num">98 – 99 %</td>
+                <td>Presente ($W_t\tan\psi$)</td>
+                <td>Cajas automotrices silenciosas, alta potencia</td>
+              </tr>
+              <tr>
+                <td><strong>Cónico (recto / espiral)</strong></td>
+                <td>Se cortan (90°) o hipoides</td>
+                <td class="num">1 : 1 a 6 : 1</td>
+                <td class="num">97 – 99 %</td>
+                <td>Sí, hacia la base</td>
+                <td>Diferenciales automotrices, cambio de dirección</td>
+              </tr>
+              <tr>
+                <td><strong>Tornillo sinfín y corona</strong></td>
+                <td>Perpendiculares no se cortan</td>
+                <td class="num">5 : 1 a 100 : 1</td>
+                <td class="num">45 – 90 %</td>
+                <td>Muy alto en gusano</td>
+                <td>Malacates, elevadores autotravantes</td>
+              </tr>
+              <tr>
+                <td><strong>Tren epicicloidal / Potencia dividida</strong></td>
+                <td>Coaxial</td>
+                <td class="num">3 : 1 a 12 : 1</td>
+                <td class="num">96 – 98 %</td>
+                <td>Nulo o equilibrado</td>
+                <td>Cubos reductores, cajas automáticas e híbridos</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <p class="kicker" style="margin:0;">Fuentes de referencia y metodología</p>
+      <p class="source" style="margin:0;">
+        Síntesis técnica elaborada a partir de Robert L. Mott, <em>Diseño de elementos de máquinas</em> (capítulos 8, 9, 10, 12, 14 y 16; normas AGMA 2001-C95, 2000-A88 y 6034-B92); Richard G. Budynas y J. Keith Nisbett, <em>Diseño en ingeniería mecánica de Shigley</em>; manual de estudio <em>Elementos de máquinas</em> (unidades 1, 3, 5, 14 y 15); y principios de acoplamiento electromecánico de Stephen J. Chapman y Jesús Fraile Mora.
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    // Paleta resuelta desde tokens CSS (sin hex fijos en el cuerpo)
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      return {
+        data1: s.getPropertyValue('--data-1').trim(),
+        data2: s.getPropertyValue('--data-2').trim(),
+        data3: s.getPropertyValue('--data-3').trim(),
+        context: s.getPropertyValue('--data-context').trim(),
+        ink: s.getPropertyValue('--on-surface').trim(),
+        muted: s.getPropertyValue('--on-surface-variant').trim(),
+        outlineVar: s.getPropertyValue('--outline-variant').trim(),
+        positive: s.getPropertyValue('--positive').trim(),
+        error: s.getPropertyValue('--error').trim(),
+        tertiary: s.getPropertyValue('--tertiary').trim(),
+        secondary: s.getPropertyValue('--secondary').trim()
+      };
+    }
+
+    // Estado global
+    const state = {
+      gearType: 'spur',
+      force: { power: 7.5, rpm: 1450, diam: 90, phi: 20, aux: 15 },
+      design: { wt: 2000, m: 5, b: 42, z1: 19, vt: 7.65, qv: 5, ko: 1.0, mat: 'aisi1020' },
+      thermal: { pin: 18.5, config: '2-spur', c: 35, p: 4.2, k: 3 },
+      trainMode: 'compound'
+    };
+
+    let stressChart = null;
+    let kvChart = null;
+
+    // ---------------------------------------------------------
+    // SECCIÓN 1: EXPLORADOR DE FUERZAS 3D
+    // ---------------------------------------------------------
+    function selectGearType(type) {
+      state.gearType = type;
+      const ids = ['spur', 'helical', 'bevel', 'worm'];
+      ids.forEach(function(id) {
+        const btn = document.getElementById('btn-gear-' + id);
+        if (btn) btn.classList.toggle('is-active', id === type);
+      });
+
+      const wrapAux = document.getElementById('wrap-f-aux');
+      const titleAux = document.getElementById('lbl-f-aux-title');
+      const sliderAux = document.getElementById('f-aux');
+      const numAux = document.getElementById('f-aux-num');
+
+      if (type === 'spur') {
+        if (wrapAux) wrapAux.style.display = 'none';
+      } else if (type === 'helical') {
+        if (wrapAux) wrapAux.style.display = 'flex';
+        if (sliderAux && numAux) {
+          sliderAux.min = '5'; sliderAux.max = '45'; sliderAux.value = '15';
+          numAux.min = '5'; numAux.max = '45'; numAux.value = '15';
+        }
+        state.force.aux = 15;
+        if (titleAux) titleAux.innerHTML = `Ángulo de hélice &psi; (°) <span class="val-readout" id="lbl-f-aux">15°</span>`;
+      } else if (type === 'bevel') {
+        if (wrapAux) wrapAux.style.display = 'flex';
+        if (sliderAux && numAux) {
+          sliderAux.min = '12'; sliderAux.max = '45'; sliderAux.value = '25';
+          numAux.min = '12'; numAux.max = '45'; numAux.value = '25';
+        }
+        state.force.aux = 25;
+        if (titleAux) titleAux.innerHTML = `Semiángulo de cono &gamma; (°) <span class="val-readout" id="lbl-f-aux">25°</span>`;
+      } else if (type === 'worm') {
+        if (wrapAux) wrapAux.style.display = 'flex';
+        if (sliderAux && numAux) {
+          sliderAux.min = '4'; sliderAux.max = '25'; sliderAux.value = '8';
+          numAux.min = '4'; numAux.max = '25'; numAux.value = '8';
+        }
+        state.force.aux = 8;
+        if (titleAux) titleAux.innerHTML = `Ángulo de avance &lambda; (°) <span class="val-readout" id="lbl-f-aux">8°</span>`;
+      }
+      updateForceExplorer();
+    }
+
+    function syncForceSlider(key, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      state.force[key] = num;
+      const numEl = document.getElementById('f-' + key + '-num');
+      if (numEl) numEl.value = val;
+      updateForceExplorer();
+    }
+
+    function syncForceNumber(key, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      state.force[key] = num;
+      const rngEl = document.getElementById('f-' + key);
+      if (rngEl) rngEl.value = val;
+      updateForceExplorer();
+    }
+
+    function updateForceExplorer() {
+      const P = state.force.power;
+      const n = state.force.rpm;
+      const d = state.force.diam;
+      const phiSel = document.getElementById('f-phi');
+      const phiN = phiSel ? parseFloat(phiSel.value) : 20;
+      const aux = state.force.aux;
+
+      const lblP = document.getElementById('lbl-f-power');
+      const lblR = document.getElementById('lbl-f-rpm');
+      const lblD = document.getElementById('lbl-f-diam');
+      const lblAux = document.getElementById('lbl-f-aux');
+      if (lblP) lblP.textContent = P.toFixed(1).replace('.', ',') + ' kW';
+      if (lblR) lblR.textContent = Math.round(n) + ' rpm';
+      if (lblD) lblD.textContent = Math.round(d) + ' mm';
+      if (lblAux) lblAux.textContent = aux + '°';
+
+      const T = (9550 * P) / n; // N·m
+      const vt = (Math.PI * d * n) / 60000; // m/s
+      const Wt = (2000 * T) / d; // N
+
+      const rad = Math.PI / 180;
+      const phiRad = phiN * rad;
+      const auxRad = aux * rad;
+
+      let Wr = 0;
+      let Wx = 0;
+      let Wn = 0;
+      let note = '';
+      let phiSub = '';
+      let caption = '';
+
+      if (state.gearType === 'spur') {
+        Wr = Wt * Math.tan(phiRad);
+        Wx = 0;
+        Wn = Math.sqrt(Wt * Wt + Wr * Wr);
+        phiSub = `Ángulo de presión ${phiN}°`;
+        note = `Sin empuje axial (Wx = 0 N). Los rodamientos soportan carga puramente radial.`;
+        caption = `Engranaje cilíndrico recto: Wt = 2T/d, Wr = Wt·tan(φ), Wx = 0.`;
+      } else if (state.gearType === 'helical') {
+        const phiT = Math.atan(Math.tan(phiRad) / Math.cos(auxRad));
+        Wr = Wt * Math.tan(phiT);
+        Wx = Wt * Math.tan(auxRad);
+        Wn = Math.sqrt(Wt * Wt + Wr * Wr + Wx * Wx);
+        phiSub = `φt transversal = ${(phiT / rad).toFixed(1).replace('.', ',')}°`;
+        note = `Empuje axial Wx = ${Math.round(Wx)} N. Requiere rodamientos de contacto angular o rodillos cónicos.`;
+        caption = `Helicoidal: tan(φt) = tan(φn)/cos(ψ), Wr = Wt·tan(φt), Wx = Wt·tan(ψ).`;
+      } else if (state.gearType === 'bevel') {
+        Wr = Wt * Math.tan(phiRad) * Math.cos(auxRad);
+        Wx = Wt * Math.tan(phiRad) * Math.sin(auxRad);
+        Wn = Math.sqrt(Wt * Wt + Wr * Wr + Wx * Wx);
+        phiSub = `Cono γ = ${aux}° · φ = ${phiN}°`;
+        note = `En cónicos rectos, Wx (${Math.round(Wx)} N) empuja siempre alejando al piñón del vértice del cono.`;
+        caption = `Cónico recto: Wr = Wt·tan(φ)·cos(γ), Wx = Wt·tan(φ)·sin(γ) en radio medio rm.`;
+      } else {
+        const mu = 0.05; // coeficiente fricción bronce-acero lubricado
+        const num = Math.cos(phiRad) * Math.sin(auxRad) + mu * Math.cos(auxRad);
+        const den = Math.cos(phiRad) * Math.cos(auxRad) - mu * Math.sin(auxRad);
+        Wx = Wt * (den / num); // fuerza tangencial sobre corona = axial sobre sinfín
+        Wr = Wt * (Math.sin(phiRad) / num);
+        Wn = Math.sqrt(Wt * Wt + Wr * Wr + Wx * Wx);
+        phiSub = `Avance λ = ${aux}° · μ ≈ 0,05`;
+        note = `En el sinfín, Wx (${Math.round(Wx)} N) iguala la carga tangencial útil sobre la corona.`;
+        caption = `Sinfín-corona: la alta componente axial Wx sobre el gusano exige cojinetes axiales o cónicos enfrentados.`;
+      }
+
+      const elWt = document.getElementById('out-wt');
+      const elWr = document.getElementById('out-wr');
+      const elWx = document.getElementById('out-wx');
+      const elT = document.getElementById('out-torque');
+      const elPhi = document.getElementById('out-phi-eff');
+      const elWn = document.getElementById('out-wn');
+      const elNote = document.getElementById('force-note');
+      const elCap = document.getElementById('force-formula-caption');
+
+      if (elWt) elWt.textContent = Math.round(Wt).toLocaleString('es-AR') + ' N';
+      if (elWr) elWr.textContent = Math.round(Wr).toLocaleString('es-AR') + ' N';
+      if (elWx) elWx.textContent = Math.round(Wx).toLocaleString('es-AR') + ' N';
+      if (elT) elT.textContent = `Par T = ${T.toFixed(1).replace('.', ',')} N·m · vt = ${vt.toFixed(2).replace('.', ',')} m/s`;
+      if (elPhi) elPhi.textContent = phiSub;
+      if (elWn) elWn.textContent = `Resultante WN = ${Math.round(Wn).toLocaleString('es-AR')} N`;
+      if (elNote) {
+        elNote.textContent = note;
+        elNote.className = Wx > 0 ? 'status-strip is-warn' : 'status-strip is-ok';
+      }
+      if (elCap) elCap.textContent = caption;
+
+      renderForceSVG(Wt, Wr, Wx, state.gearType, aux);
+    }
+
+    function renderForceSVG(Wt, Wr, Wx, type, aux) {
+      const box = document.getElementById('force-svg-box');
+      if (!box) return;
+      const maxF = Math.max(Wt, Wr, Wx, 1);
+      const scale = 95 / maxF;
+      const lenT = Math.max(24, Math.min(115, Wt * scale));
+      const lenR = Math.max(18, Math.min(105, Wr * scale));
+      const lenX = Wx > 1 ? Math.max(18, Math.min(115, Wx * scale)) : 0;
+
+      // Diagrama claro con proyección isométrica ligera para mostrar ejes X (axial), Y (radial), Z (tangencial)
+      const cx = 240, cy = 148;
+      // Vector radial hacia arriba (-y), tangencial hacia derecha-arriba, axial hacia la izquierda (-x)
+      const tx = cx + lenT * 0.86, ty = cy + lenT * 0.38;
+      const rx = cx, ry = cy - lenR;
+      const ax = cx - lenX * 0.92, ay = cy + lenX * 0.35;
+
+      let gearGeom = '';
+      if (type === 'spur') {
+        gearGeom = `
+          <ellipse cx="240" cy="148" rx="44" ry="72" class="svg-gear"/>
+          <line x1="150" y1="148" x2="330" y2="148" class="svg-gridline"/>
+          <text x="150" y="138" class="svg-txt-muted">Eje de rotación (árbol)</text>
+          <line x1="210" y1="76" x2="270" y2="76" class="svg-baseline"/>
+          <text x="275" y="80" class="svg-txt-muted">Diente recto (ψ = 0°)</text>
+        `;
+      } else if (type === 'helical') {
+        gearGeom = `
+          <ellipse cx="240" cy="148" rx="44" ry="72" class="svg-gear-accent"/>
+          <line x1="150" y1="148" x2="330" y2="148" class="svg-gridline"/>
+          <line x1="218" y1="84" x2="262" y2="108" class="svg-baseline"/>
+          <line x1="218" y1="112" x2="262" y2="136" class="svg-baseline"/>
+          <text x="275" y="85" class="svg-txt-compare">Hélice ψ = ${aux}°</text>
+        `;
+      } else if (type === 'bevel') {
+        gearGeom = `
+          <polygon points="195,105 275,80 275,216 195,191" class="svg-gear-accent"/>
+          <line x1="140" y1="148" x2="340" y2="148" class="svg-gridline"/>
+          <line x1="240" y1="40" x2="240" y2="250" class="svg-gridline"/>
+          <text x="282" y="82" class="svg-txt-compare">Cono de paso γ = ${aux}°</text>
+        `;
+      } else {
+        gearGeom = `
+          <rect x="195" y="114" width="90" height="68" rx="4" class="svg-gear-story"/>
+          <line x1="210" y1="114" x2="225" y2="182" class="svg-baseline"/>
+          <line x1="230" y1="114" x2="245" y2="182" class="svg-baseline"/>
+          <line x1="250" y1="114" x2="265" y2="182" class="svg-baseline"/>
+          <line x1="135" y1="148" x2="345" y2="148" class="svg-gridline"/>
+          <text x="278" y="106" class="svg-txt-story">Sinfín λ = ${aux}°</text>
+        `;
+      }
+
+      box.innerHTML = `
+        <svg viewBox="0 0 560 270" role="img" aria-label="Diagrama de vectores de fuerza sobre el diente del engrane">
+          <defs>
+            <marker id="arr-wt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-1)"/>
+            </marker>
+            <marker id="arr-wr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-2)"/>
+            </marker>
+            <marker id="arr-wx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-3)"/>
+            </marker>
+          </defs>
+
+          ${gearGeom}
+
+          <!-- Punto de paso / aplicación -->
+          <circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--on-surface)"/>
+          <text x="${cx + 8}" y="${cy - 8}" class="svg-txt-muted">Punto de contacto</text>
+
+          <!-- Wt Tangencial -->
+          <line x1="${cx}" y1="${cy}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" class="svg-vec-wt" marker-end="url(#arr-wt)"/>
+          <text x="${(tx + 8).toFixed(1)}" y="${(ty + 4).toFixed(1)}" class="svg-txt-story">Wt = ${Math.round(Wt)} N</text>
+
+          <!-- Wr Radial -->
+          <line x1="${cx}" y1="${cy}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" class="svg-vec-wr" marker-end="url(#arr-wr)"/>
+          <text x="${(rx + 8).toFixed(1)}" y="${(ry + 4).toFixed(1)}" class="svg-txt-compare">Wr = ${Math.round(Wr)} N</text>
+
+          ${lenX > 0 ? `
+          <!-- Wx Axial -->
+          <line x1="${cx}" y1="${cy}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" class="svg-vec-wx" marker-end="url(#arr-wx)"/>
+          <text x="${Math.max(12, ax - 95).toFixed(1)}" y="${(ay + 14).toFixed(1)}" class="svg-txt-pos">Wx = ${Math.round(Wx)} N</text>
+          ` : `
+          <text x="20" y="246" class="svg-txt-muted">Empuje axial Wx = 0 N (no requiere cojinetes de empuje por el engrane)</text>
+          `}
+        </svg>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // SECCIÓN 2 & 3: COMPARADOR LEWIS VS AGMA
+    // ---------------------------------------------------------
+    const DESIGN_PRESETS = {
+      reversa: { wt: 2000, m: 5, b: 42, z1: 19, vt: 7.65, qv: 5, ko: 1.0, mat: 'aisi1020' },
+      industrial: { wt: 3200, m: 4, b: 50, z1: 20, vt: 8.70, qv: 7, ko: 1.25, mat: 'hb300' },
+      mixto: { wt: 1800, m: 3, b: 38, z1: 18, vt: 5.20, qv: 7, ko: 1.25, mat: 'nodular' }
+    };
+
+    const MATERIALS_DB = {
+      aisi1020: { name: 'AISI 1020 laminado', sat: 201, sac: 235, ze: 191 },
+      hb300: { name: 'Acero templado HB 300 (Gr. 1)', sat: 248, sac: 860, ze: 191 },
+      carburized: { name: 'Acero cementado 58-62 HRC', sat: 380, sac: 1240, ze: 191 },
+      nodular: { name: 'Hierro dúctil 100-70-03', sat: 186, sac: 634, ze: 162 }
+    };
+
+    function loadDesignPreset(key) {
+      const p = DESIGN_PRESETS[key];
+      if (!p) return;
+      state.design = Object.assign({}, p);
+
+      ['reversa', 'industrial', 'mixto'].forEach(function(k) {
+        const b = document.getElementById('preset-' + k);
+        if (b) b.classList.toggle('is-active', k === key);
+      });
+
+      const setPair = function(id, val) {
+        const r = document.getElementById('d-' + id);
+        const n = document.getElementById('d-' + id + '-num');
+        if (r) r.value = val;
+        if (n) n.value = val;
+      };
+      setPair('wt', p.wt);
+      setPair('b', p.b);
+      setPair('z1', p.z1);
+      setPair('vt', p.vt);
+
+      const selM = document.getElementById('d-m');
+      const selQv = document.getElementById('d-qv');
+      const selKo = document.getElementById('d-ko');
+      const selMat = document.getElementById('d-mat');
+      if (selM) selM.value = String(p.m);
+      if (selQv) selQv.value = String(p.qv);
+      if (selKo) selKo.value = p.ko.toFixed(2);
+      if (selMat) selMat.value = p.mat;
+
+      updateDesignCalculator();
+    }
+
+    function syncDesignSlider(key, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      state.design[key] = num;
+      const nEl = document.getElementById('d-' + key + '-num');
+      if (nEl) nEl.value = val;
+      updateDesignCalculator();
+    }
+
+    function syncDesignNumber(key, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      state.design[key] = num;
+      const rEl = document.getElementById('d-' + key);
+      if (rEl) rEl.value = val;
+      updateDesignCalculator();
+    }
+
+    // Factor de Lewis métrico aproximado (20° profundidad completa, Shigley/Budynas tabla)
+    function lewisYMetric(z) {
+      if (z <= 14) return 0.277;
+      if (z >= 45) return 0.399;
+      return 0.484 - 3.22 / z;
+    }
+
+    // Factor de geometría J AGMA (recto 20°, carga LPSTC aproximado)
+    function agmaJFactor(z1) {
+      return Math.min(0.45, Math.max(0.24, 0.20 + 0.0072 * z1));
+    }
+
+    // Factor dinámico Kv AGMA 2001-C95 en función de vt (m/s) y Qv
+    function agmaKv(vt, qv) {
+      const B = 0.25 * Math.pow(12 - qv, 2 / 3);
+      const A = 50 + 56 * (1 - B);
+      return Math.pow((A + Math.sqrt(200 * vt)) / A, B);
+    }
+
+    function updateDesignCalculator() {
+      const selM = document.getElementById('d-m');
+      const selQv = document.getElementById('d-qv');
+      const selKo = document.getElementById('d-ko');
+      const selMat = document.getElementById('d-mat');
+
+      const m = selM ? parseFloat(selM.value) : state.design.m;
+      const qv = selQv ? parseInt(selQv.value, 10) : state.design.qv;
+      const ko = selKo ? parseFloat(selKo.value) : state.design.ko;
+      const matKey = selMat ? selMat.value : state.design.mat;
+
+      const wt = state.design.wt;
+      const b = state.design.b;
+      const z1 = state.design.z1;
+      const vt = state.design.vt;
+      const mat = MATERIALS_DB[matKey] || MATERIALS_DB.aisi1020;
+
+      const lblWt = document.getElementById('lbl-d-wt');
+      const lblB = document.getElementById('lbl-d-b');
+      const lblZ1 = document.getElementById('lbl-d-z1');
+      const lblVt = document.getElementById('lbl-d-vt');
+      if (lblWt) lblWt.textContent = Math.round(wt) + ' N';
+      if (lblB) lblB.textContent = Math.round(b) + ' mm';
+      if (lblZ1) lblZ1.textContent = Math.round(z1);
+      if (lblVt) lblVt.textContent = vt.toFixed(2).replace('.', ',') + ' m/s';
+
+      // Cálculos Lewis (dientes fresados Kv = (6.1 + vt)/6.1)
+      const Y = lewisYMetric(z1);
+      const KvLewis = (6.1 + vt) / 6.1;
+      const sigLewis = (KvLewis * wt) / (b * m * Y);
+      const sfLewis = mat.sat / sigLewis;
+
+      // Cálculos AGMA Flexión
+      const J = agmaJFactor(z1);
+      const KvAgma = agmaKv(vt, qv);
+      const Ks = m <= 5 ? 1.0 : (m === 6 ? 1.05 : 1.15);
+      const dp = m * z1;
+      // Factor distribución de carga simplificado AGMA para montaje comercial cerrado
+      const Kh = 1 + 0.14 + 0.0008 * b + 0.06 * Math.min(2, b / dp);
+      const Kb = 1.0;
+      const sigAgmaF = (wt / (b * m * J)) * ko * KvAgma * Ks * Kh * Kb;
+      const sfAgmaF = mat.sat / sigAgmaF;
+
+      // Cálculos AGMA Contacto / Picadura (corona z2 = 50)
+      const z2 = 50;
+      const mG = z2 / z1;
+      const phiRad = 20 * Math.PI / 180;
+      const Zi = (Math.cos(phiRad) * Math.sin(phiRad) / 2) * (mG / (mG + 1));
+      const Zr = 1.0;
+      const sigAgmaC = mat.ze * Math.sqrt((wt * ko * KvAgma * Ks * Kh * Zr) / (dp * b * Zi));
+      const sfAgmaC = mat.sac / sigAgmaC;
+
+      const elSL = document.getElementById('out-sig-lewis');
+      const elSF = document.getElementById('out-sig-agma-f');
+      const elSC = document.getElementById('out-sig-agma-c');
+      const elSFL = document.getElementById('out-sf-lewis');
+      const elSFF = document.getElementById('out-sf-agma-f');
+      const elSFC = document.getElementById('out-sf-agma-c');
+      const bL = document.getElementById('bar-lewis');
+      const bF = document.getElementById('bar-agma-f');
+      const bC = document.getElementById('bar-agma-c');
+
+      if (elSL) elSL.textContent = sigLewis.toFixed(1).replace('.', ',') + ' MPa';
+      if (elSF) elSF.textContent = sigAgmaF.toFixed(1).replace('.', ',') + ' MPa';
+      if (elSC) elSC.textContent = sigAgmaC.toFixed(1).replace('.', ',') + ' MPa';
+
+      if (elSFL) {
+        elSFL.textContent = `SF = ${sfLewis.toFixed(2).replace('.', ',')} (Y=${Y.toFixed(3)}, Kv=${KvLewis.toFixed(2)})`;
+        elSFL.className = 'stat-delta ' + (sfLewis >= 1 ? 'ok' : 'fail');
+      }
+      if (elSFF) {
+        elSFF.textContent = `SF = ${sfAgmaF.toFixed(2).replace('.', ',')} (J=${J.toFixed(2)}, Kv=${KvAgma.toFixed(2)})`;
+        elSFF.className = 'stat-delta ' + (sfAgmaF >= 1 ? 'ok' : 'fail');
+      }
+      if (elSFC) {
+        elSFC.textContent = `SF = ${sfAgmaC.toFixed(2).replace('.', ',')} (límite ${mat.sac} MPa)`;
+        elSFC.className = 'stat-delta ' + (sfAgmaC >= 1 ? 'ok' : 'fail');
+      }
+
+      if (bL) bL.style.width = Math.min(100, (sigLewis / mat.sat) * 100).toFixed(0) + '%';
+      if (bF) bF.style.width = Math.min(100, (sigAgmaF / mat.sat) * 100).toFixed(0) + '%';
+      if (bC) bC.style.width = Math.min(100, (sigAgmaC / mat.sac) * 100).toFixed(0) + '%';
+
+      const verdict = document.getElementById('design-verdict');
+      if (verdict) {
+        if (sfAgmaF >= 1.2 && sfAgmaC >= 1.1) {
+          verdict.className = 'status-strip is-ok';
+          verdict.textContent = `Diseño ACEPTABLE en flexión (SF ${sfAgmaF.toFixed(2)}) y contacto (SF ${sfAgmaC.toFixed(2)}) para ${mat.name}.`;
+        } else if (sfAgmaF >= 1.0 && sfAgmaC < 1.0) {
+          verdict.className = 'status-strip is-fail';
+          verdict.textContent = `ALERTA DE DESGASTE: cumple a flexión (SF ${sfAgmaF.toFixed(2)}), pero falla por picadura superficial (σc = ${sigAgmaC.toFixed(0)} > ${mat.sac} MPa). Endurecer superficie o aumentar módulo/diámetro.`;
+        } else {
+          verdict.className = 'status-strip is-fail';
+          verdict.textContent = `FALLA ESTRUCTURAL: esfuerzos exceden límites del material (${mat.name}). Aumente módulo m, ancho b o grado de tratamiento.`;
+        }
+      }
+
+      renderDesignCharts(sigLewis, sigAgmaF, sigAgmaC, mat, qv, vt);
+    }
+
+    function renderDesignCharts(sigLewis, sigAgmaF, sigAgmaC, mat, activeQv, activeVt) {
+      if (typeof Chart === 'undefined') return;
+      const colors = getThemeColors();
+
+      // Gráfico 1: Porcentaje de utilización del límite admisible (100% = falla)
+      const c1 = document.getElementById('chart-stress-compare');
+      if (c1) {
+        const utilLewis = (sigLewis / mat.sat) * 100;
+        const utilAgmaF = (sigAgmaF / mat.sat) * 100;
+        const utilAgmaC = (sigAgmaC / mat.sac) * 100;
+
+        if (stressChart) stressChart.destroy();
+        stressChart = new Chart(c1.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: ['Lewis Flexión', 'AGMA Flexión', 'AGMA Contacto (Picadura)'],
+            datasets: [{
+              label: '% del límite admisible (100 % = SF 1,0)',
+              data: [utilLewis, utilAgmaF, utilAgmaC],
+              backgroundColor: [
+                colors.context,
+                colors.data1,
+                colors.data2
+              ],
+              borderWidth: 0,
+              barThickness: 24
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              title: {
+                display: true,
+                text: 'Consumo del esfuerzo admisible (%) · Barra azul = criterio de picadura',
+                align: 'start',
+                color: colors.ink,
+                font: { family: 'Schibsted Grotesk', size: 14, weight: '600' }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                suggestedMax: 150,
+                grid: { color: colors.outlineVar },
+                ticks: { color: colors.muted, font: { family: 'Roboto Mono', size: 11 } }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: colors.ink, font: { family: 'Roboto Mono', size: 11 } }
+              }
+            }
+          }
+        });
+      }
+
+      // Gráfico 2: Curvas Kv vs vt para Qv = 5, 7, 9, 11 (contexto gris, Qv activo en naranja)
+      const c2 = document.getElementById('chart-kv-curves');
+      if (c2) {
+        const speeds = [1, 3, 5, 7.65, 10, 14, 18, 22, 25];
+        const qvs = [5, 7, 9, 11];
+        const datasets = qvs.map(function(q) {
+          const isAct = q === activeQv;
+          return {
+            label: isAct ? `Calidad activa Qv = ${q}` : `Qv = ${q}`,
+            data: speeds.map(function(v) { return { x: v, y: agmaKv(v, q) }; }),
+            borderColor: isAct ? colors.data1 : colors.context,
+            borderWidth: isAct ? 3 : 1.4,
+            pointRadius: 0,
+            tension: 0.25,
+            fill: false
+          };
+        });
+
+        const currentKv = agmaKv(activeVt, activeQv);
+        datasets.push({
+          label: `Punto operativo (${activeVt.toFixed(1)} m/s, Kv ${currentKv.toFixed(2)})`,
+          data: [{ x: activeVt, y: currentKv }],
+          borderColor: colors.ink,
+          backgroundColor: colors.data1,
+          borderWidth: 2,
+          pointRadius: 6,
+          pointHoverRadius: 7,
+          showLine: false
+        });
+
+        if (kvChart) kvChart.destroy();
+        kvChart = new Chart(c2.getContext('2d'), {
+          type: 'line',
+          data: {
+            datasets: datasets
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+                align: 'start',
+                labels: {
+                  boxWidth: 14,
+                  color: colors.muted,
+                  font: { family: 'Roboto Mono', size: 11 }
+                }
+              },
+              title: {
+                display: true,
+                text: `Factor dinámico Kv según calidad AGMA (destacado Qv = ${activeQv} · Kv actual = ${currentKv.toFixed(2)})`,
+                align: 'start',
+                color: colors.ink,
+                font: { family: 'Schibsted Grotesk', size: 14, weight: '600' }
+              }
+            },
+            scales: {
+              x: {
+                type: 'linear',
+                min: 1,
+                max: 25,
+                grid: { display: false },
+                ticks: {
+                  color: colors.muted,
+                  font: { family: 'Roboto Mono', size: 11 },
+                  callback: function(val) { return val + ' m/s'; }
+                }
+              },
+              y: {
+                min: 1.0,
+                suggestedMax: 1.9,
+                grid: { color: colors.outlineVar },
+                ticks: { color: colors.muted, font: { family: 'Roboto Mono', size: 11 } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // ---------------------------------------------------------
+    // SECCIÓN 4: CALOR Y RODAMIENTOS
+    // ---------------------------------------------------------
+    function syncThermalSlider(key, val) {
+      const n = parseFloat(val);
+      if (isNaN(n)) return;
+      state.thermal[key] = n;
+      const el = document.getElementById('t-' + key + '-num');
+      if (el) el.value = val;
+      updateThermalAndBearing();
+    }
+
+    function syncThermalNumber(key, val) {
+      const n = parseFloat(val);
+      if (isNaN(n)) return;
+      state.thermal[key] = n;
+      const el = document.getElementById('t-' + key);
+      if (el) el.value = val;
+      updateThermalAndBearing();
+    }
+
+    function updateThermalAndBearing() {
+      const selCfg = document.getElementById('t-config');
+      const selB = document.getElementById('t-bearing-type');
+      const cfg = selCfg ? selCfg.value : '2-spur';
+      const k = selB ? parseFloat(selB.value) : 3;
+
+      const pin = state.thermal.pin;
+      const C = state.thermal.c;
+      const P = state.thermal.p;
+
+      const lPin = document.getElementById('lbl-t-pin');
+      const lC = document.getElementById('lbl-t-c');
+      const lP = document.getElementById('lbl-t-p');
+      if (lPin) lPin.textContent = pin.toFixed(1).replace('.', ',') + ' kW';
+      if (lC) lC.textContent = Math.round(C) + ' kN';
+      if (lP) lP.textContent = P.toFixed(1).replace('.', ',') + ' kN';
+
+      const effMap = {
+        '1-spur': 0.99,
+        '2-spur': 0.9801,
+        '3-spur': 0.9703,
+        'worm-30': 0.72,
+        'worm-75': 0.52
+      };
+      const eta = effMap[cfg] || 0.98;
+      const pout = pin * eta;
+      const heatKw = pin - pout;
+      const heatW = heatKw * 1000;
+
+      const l10Rev = Math.pow(C / P, k); // millones de vueltas
+      const l10Hours = (l10Rev * 1e6) / (60 * 1450);
+
+      const elHeat = document.getElementById('out-heat');
+      const elEff = document.getElementById('out-eff');
+      const elPout = document.getElementById('out-pout');
+      const elCool = document.getElementById('out-cooling-note');
+      const elL10 = document.getElementById('out-l10');
+      const elL10h = document.getElementById('out-l10h');
+
+      if (elHeat) elHeat.textContent = Math.round(heatW).toLocaleString('es-AR') + ' W';
+      if (elEff) elEff.textContent = `Eficiencia global η = ${(eta * 100).toFixed(1).replace('.', ',')} %`;
+      if (elPout) elPout.textContent = pout.toFixed(2).replace('.', ',') + ' kW';
+      if (elCool) {
+        elCool.textContent = heatW > 1800
+          ? 'Requiere aletas amplias o enfriamiento forzado de aceite'
+          : 'Disipable por convección natural de carcasa';
+      }
+      if (elL10) elL10.textContent = l10Rev.toFixed(1).replace('.', ',') + ' M rev';
+      if (elL10h) {
+        elL10h.textContent = `≈ ${Math.round(l10Hours).toLocaleString('es-AR')} h (meta industrial típica: 20 000 h)`;
+        elL10h.className = 'stat-delta ' + (l10Hours >= 15000 ? 'ok' : 'fail');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // SECCIÓN 5: SIMULADOR DE TRENES Y TRANSMISIONES
+    // ---------------------------------------------------------
+    function selectTrainMode(mode) {
+      state.trainMode = mode;
+      ['compound', 'planetary', 'auto'].forEach(function(m) {
+        const b = document.getElementById('btn-train-' + m);
+        const p = document.getElementById('panel-train-' + m);
+        if (b) b.classList.toggle('is-active', m === mode);
+        if (p) p.style.display = m === mode ? 'flex' : 'none';
+      });
+      updateTrainSimulator();
+    }
+
+    function updateTrainSimulator() {
+      if (state.trainMode === 'compound') {
+        renderCompoundTrain();
+      } else if (state.trainMode === 'planetary') {
+        renderPlanetaryTrain();
+      } else {
+        renderAutoTrain();
+      }
+    }
+
+    function renderCompoundTrain() {
+      const nin = parseFloat((document.getElementById('tr-nin') || {}).value || 1750);
+      const tin = parseFloat((document.getElementById('tr-tin') || {}).value || 40);
+      const z1 = parseInt((document.getElementById('tr-z1') || {}).value || 18, 10);
+      const z2 = parseInt((document.getElementById('tr-z2') || {}).value || 54, 10);
+      const z3 = parseInt((document.getElementById('tr-z3') || {}).value || 20, 10);
+      const z4 = parseInt((document.getElementById('tr-z4') || {}).value || 52, 10);
+
+      const setTxt = function(id, t) {
+        const e = document.getElementById(id);
+        if (e) e.textContent = t;
+      };
+      setTxt('lbl-tr-nin', nin + ' rpm');
+      setTxt('lbl-tr-tin', tin + ' N·m');
+      setTxt('lbl-tr-z1', z1);
+      setTxt('lbl-tr-z2', z2);
+      setTxt('lbl-tr-z3', z3);
+      setTxt('lbl-tr-z4', z4);
+
+      const i1 = z2 / z1;
+      const i2 = z4 / z3;
+      const iTot = i1 * i2;
+      const nOut = nin / iTot;
+      const tOut = tin * iTot * 0.98; // ~2% pérdida en 2 etapas
+
+      const isCoaxial = (z1 + z2) === (z3 + z4);
+      const coaxEl = document.getElementById('coaxial-check');
+      if (coaxEl) {
+        coaxEl.className = 'status-strip ' + (isCoaxial ? 'is-ok' : 'is-warn');
+        coaxEl.textContent = isCoaxial
+          ? `Tren COAXIAL exacto (z₁+z₂ = ${z1+z2} = z₃+z₄ a igual módulo).`
+          : `Ejes paralelos desplazados: z₁+z₂ = ${z1+z2} vs. z₃+z₄ = ${z3+z4} (iguale sumas para alineación coaxial).`;
+      }
+
+      setTxt('tr-stat-1-lbl', 'Relación total (i = i₁ · i₂)');
+      setTxt('tr-stat-1-val', iTot.toFixed(2).replace('.', ',') + ' : 1');
+      setTxt('tr-stat-1-sub', `i₁ = ${i1.toFixed(2)} · i₂ = ${i2.toFixed(2)} · Mismo sentido que entrada`);
+
+      setTxt('tr-stat-2-lbl', 'Velocidad salida (eje 3)');
+      setTxt('tr-stat-2-val', nOut.toFixed(1).replace('.', ',') + ' rpm');
+      setTxt('tr-stat-2-sub', `Eje intermedio gira a ${(nin / i1).toFixed(0)} rpm (sentido inverso)`);
+
+      setTxt('tr-stat-3-lbl', 'Par salida (η ≈ 98 %)');
+      setTxt('tr-stat-3-val', tOut.toFixed(1).replace('.', ',') + ' N·m');
+      setTxt('tr-stat-3-sub', `Multiplicación efectiva ×${(tOut / tin).toFixed(2).replace('.', ',')}`);
+
+      const box = document.getElementById('train-svg-box');
+      if (box) {
+        const s = 1.25;
+        const r1 = z1 * s, r2 = z2 * s, r3 = z3 * s, r4 = z4 * s;
+        const x1 = 160, y1 = 135;
+        const y2 = y1 - (r1 + r2) * 0.65;
+        const x2 = x1 + (r1 + r2) * 0.76;
+        const y3 = isCoaxial ? y1 : y2 + (r3 + r4) * 0.65;
+        const x3 = isCoaxial ? x1 : x2 - (r3 + r4) * 0.76;
+
+        box.innerHTML = `
+          <svg viewBox="0 0 560 270" role="img" aria-label="Esquema cinemático de tren de engranajes compuesto">
+            <!-- Eje 1 entrada -->
+            <line x1="65" y1="${y1}" x2="210" y2="${y1}" class="svg-baseline" stroke-width="2"/>
+            <circle cx="135" cy="${y1}" r="${Math.min(48, r1)}" class="svg-gear-story"/>
+            <text x="72" y="${y1 - 10}" class="svg-txt-story">Entrada z₁=${z1}</text>
+
+            <!-- Eje 2 intermedio (solidarios z2 y z3) -->
+            <line x1="175" y1="78" x2="385" y2="78" class="svg-baseline" stroke-width="2"/>
+            <circle cx="235" cy="78" r="${Math.min(62, r2 * 0.75)}" class="svg-gear"/>
+            <circle cx="325" cy="78" r="${Math.min(42, r3)}" class="svg-gear-accent"/>
+            <text x="200" y="22" class="svg-txt-muted">Eje intermedio solidario (z₂=${z2}, z₃=${z3})</text>
+
+            <!-- Eje 3 salida -->
+            <line x1="350" y1="${isCoaxial ? y1 : 175}" x2="500" y2="${isCoaxial ? y1 : 175}" class="svg-baseline" stroke-width="2"/>
+            <circle cx="425" cy="${isCoaxial ? y1 : 175}" r="${Math.min(60, r4 * 0.75)}" class="svg-gear-accent"/>
+            <text x="380" y="${(isCoaxial ? y1 : 175) + 74}" class="svg-txt-compare">Salida z₄=${z4} (${nOut.toFixed(0)} rpm)</text>
+
+            <!-- Líneas de engranado -->
+            <line x1="135" y1="${y1}" x2="235" y2="78" class="svg-gridline"/>
+            <line x1="325" y1="78" x2="425" y2="${isCoaxial ? y1 : 175}" class="svg-gridline"/>
+            <text x="20" y="255" class="svg-txt-muted">
+              ${isCoaxial ? 'Ejes de entrada y salida colineales (arquitectura coaxial).' : 'Ejes de entrada y salida paralelos no colineales.'}
+            </text>
+          </svg>
+        `;
+      }
+    }
+
+    function renderPlanetaryTrain() {
+      const cfg = (document.getElementById('pl-config') || {}).value || 'ring-fixed-sun-in';
+      const nin = parseFloat((document.getElementById('pl-nin') || {}).value || 1800);
+      const zs = parseInt((document.getElementById('pl-zs') || {}).value || 24, 10);
+      const zr = parseInt((document.getElementById('pl-zr') || {}).value || 72, 10);
+
+      const setTxt = function(id, t) {
+        const e = document.getElementById(id);
+        if (e) e.textContent = t;
+      };
+      setTxt('lbl-pl-nin', nin + ' rpm');
+      setTxt('lbl-pl-zs', zs);
+      setTxt('lbl-pl-zr', zr);
+
+      const zp = Math.round((zr - zs) / 2);
+      const validAssembly = ((zs + zr) % 3 === 0) && ((zr - zs) % 2 === 0) && zp >= 12;
+
+      const chk = document.getElementById('planetary-assembly-check');
+      if (chk) {
+        chk.className = 'status-strip ' + (validAssembly ? 'is-ok' : 'is-warn');
+        chk.textContent = validAssembly
+          ? `Montaje válido para 3 planetas de zP = ${zp} dientes ((zS + zR)/3 = ${(zs + zr) / 3} entero).`
+          : `Ajuste dientes: para 3 planetas equiespaciados, (zS + zR) debe ser múltiplo de 3 y zP = (zR-zS)/2 ≥ 12.`;
+      }
+
+      // Willis: (nR - nC) / (nS - nC) = -zS / zR
+      let i = 1;
+      let nOut = nin;
+      let desc = '';
+      let stat1Lbl = 'Relación Willis (i)';
+      let stat1Val = '';
+      let stat2Lbl = 'Velocidad salida';
+      let stat2Val = '';
+      let stat2Sub = '';
+      let stat3Lbl = 'Multiplicación de par';
+      let stat3Val = '';
+      let stat3Sub = `3 planetas reparten la carga (zP = ${zp})`;
+
+      if (cfg === 'power-split') {
+        // Potencia dividida: entrada por portasatélites (nC = nin), se divide en par proporcional a zS y zR
+        const fracSun = zs / (zs + zr);
+        const fracRing = zr / (zs + zr);
+        // Suponiendo corona modulada al 70% de nC para control continuo, nS = (zS+zR)*nC - zR*nR todo sobre zS
+        const nRing = 0.70 * nin;
+        const nSun = ((zs + zr) * nin - zr * nRing) / zs;
+        nOut = nSun;
+        stat1Lbl = 'División de par (Sol / Corona)';
+        stat1Val = `${(fracSun * 100).toFixed(0)} % / ${(fracRing * 100).toFixed(0)} %`;
+        desc = 'Entrada única por Portasatélites, dos trayectorias de potencia';
+        stat2Lbl = 'Ramas (Sol / Corona)';
+        stat2Val = `${nSun.toFixed(0)} / ${nRing.toFixed(0)} rpm`;
+        stat2Sub = `nC = ${nin} rpm · Sumatoria de potencias PS + PR = PC`;
+        stat3Lbl = 'Flujo mecánico directo';
+        stat3Val = `${(fracRing * 100).toFixed(0)} % vía Corona`;
+        stat3Sub = `${(fracSun * 100).toFixed(0)} % vía rama reguladora (Sol)`;
+      } else {
+        if (cfg === 'ring-fixed-sun-in') {
+          i = 1 + zr / zs;
+          nOut = nin / i;
+          desc = 'Reducción coaxial directa (mismo sentido)';
+        } else if (cfg === 'ring-fixed-car-in') {
+          i = 1 / (1 + zr / zs);
+          nOut = nin / i;
+          desc = 'Multiplicador de velocidad (sobrevelocidad)';
+        } else if (cfg === 'carrier-fixed') {
+          i = -(zr / zs);
+          nOut = nin / i;
+          desc = 'Tren ordinario con inversión de sentido de giro';
+        } else {
+          i = 1 + zs / zr;
+          nOut = nin / i;
+          desc = 'Reducción suave coaxial (mismo sentido)';
+        }
+        const tOutFactor = Math.abs(i) * 0.97;
+        stat1Val = i.toFixed(2).replace('.', ',') + ' : 1';
+        stat2Val = nOut.toFixed(1).replace('.', ',') + ' rpm';
+        stat2Sub = nOut < 0 ? 'Sentido INVERTIDO respecto a la entrada' : 'Mismo sentido que la entrada';
+        stat3Val = '× ' + tOutFactor.toFixed(2).replace('.', ',');
+      }
+
+      setTxt('tr-stat-1-lbl', stat1Lbl);
+      setTxt('tr-stat-1-val', stat1Val);
+      setTxt('tr-stat-1-sub', desc);
+
+      setTxt('tr-stat-2-lbl', stat2Lbl);
+      setTxt('tr-stat-2-val', stat2Val);
+      setTxt('tr-stat-2-sub', stat2Sub);
+
+      setTxt('tr-stat-3-lbl', stat3Lbl);
+      setTxt('tr-stat-3-val', stat3Val);
+      setTxt('tr-stat-3-sub', stat3Sub);
+
+      const box = document.getElementById('train-svg-box');
+      if (box) {
+        const cx = 240, cy = 135;
+        const rR = 102;
+        const rS = Math.max(22, Math.min(48, (zs / zr) * rR));
+        const rP = (rR - rS) / 2;
+        const rOrbit = rS + rP;
+
+        const planets = [0, 120, 240].map(function(deg) {
+          const rad = (deg - 90) * Math.PI / 180;
+          const px = cx + rOrbit * Math.cos(rad);
+          const py = cy + rOrbit * Math.sin(rad);
+          return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${rP.toFixed(1)}" class="svg-gear"/>`;
+        }).join('');
+
+        box.innerHTML = `
+          <svg viewBox="0 0 560 270" role="img" aria-label="Tren de engranajes epicicloidal con sol, tres planetas y corona exterior">
+            <!-- Corona exterior -->
+            <circle cx="${cx}" cy="${cy}" r="${rR + 10}" class="svg-gear" stroke-width="2"/>
+            <circle cx="${cx}" cy="${cy}" r="${rR}" fill="var(--background)" stroke="var(--on-surface)" stroke-dasharray="3 3"/>
+            <!-- Brazo portasatélites -->
+            <circle cx="${cx}" cy="${cy}" r="${rOrbit}" class="svg-gridline" fill="none"/>
+            ${planets}
+            <!-- Sol central -->
+            <circle cx="${cx}" cy="${cy}" r="${rS}" class="svg-gear-story"/>
+            <circle cx="${cx}" cy="${cy}" r="5" fill="var(--on-surface)"/>
+
+            <!-- Anotaciones directas -->
+            <text x="372" y="60" class="svg-txt-story">Sol: zS = ${zs}</text>
+            <text x="372" y="85" class="svg-txt-mono">3 Planetas: zP = ${zp}</text>
+            <text x="372" y="110" class="svg-txt-compare">Corona: zR = ${zr}</text>
+            <text x="372" y="145" class="svg-txt-muted">Willis: (nR - nC)/(nS - nC) = -zS/zR</text>
+            <text x="372" y="170" class="svg-txt-pos">Salida: ${nOut.toFixed(1).replace('.', ',')} rpm</text>
+          </svg>
+        `;
+      }
+    }
+
+    function renderAutoTrain() {
+      const iGear = parseFloat((document.getElementById('au-gear') || {}).value || 3.60);
+      const nMot = parseFloat((document.getElementById('au-rpm') || {}).value || 2400);
+      const tMot = parseFloat((document.getElementById('au-torque') || {}).value || 180);
+      const turnPct = parseFloat((document.getElementById('au-turn') || {}).value || 0);
+
+      const setTxt = function(id, t) {
+        const e = document.getElementById(id);
+        if (e) e.textContent = t;
+      };
+      setTxt('lbl-au-rpm', nMot + ' rpm');
+      setTxt('lbl-au-torque', tMot + ' N·m');
+      setTxt('lbl-au-turn', turnPct === 0 ? '0 % (marcha recta)' : (turnPct > 0 ? `+${turnPct} % curva izq.` : `${turnPct} % curva der.`));
+
+      const iFinal = 3.90;
+      const iTot = iGear * iFinal;
+      const nCrown = nMot / iTot;
+      const nLeft = nCrown * (1 - turnPct / 100);
+      const nRight = nCrown * (1 + turnPct / 100);
+      const tCrown = tMot * Math.abs(iTot) * 0.95;
+
+      setTxt('tr-stat-1-lbl', 'Relación total rueda/motor');
+      setTxt('tr-stat-1-val', iTot.toFixed(2).replace('.', ',') + ' : 1');
+      setTxt('tr-stat-1-sub', `Caja (${iGear.toFixed(2)}) × Grupo cónico (${iFinal.toFixed(2)})`);
+
+      setTxt('tr-stat-2-lbl', 'Semiejes (Izq / Der)');
+      setTxt('tr-stat-2-val', `${nLeft.toFixed(0)} / ${nRight.toFixed(0)} rpm`);
+      setTxt('tr-stat-2-sub', `Corona diferencial: ${nCrown.toFixed(0)} rpm · Promedio = (nI+nD)/2`);
+
+      setTxt('tr-stat-3-lbl', 'Par total en eje motriz');
+      setTxt('tr-stat-3-val', Math.round(tCrown).toLocaleString('es-AR') + ' N·m');
+      setTxt('tr-stat-3-sub', `${Math.round(tCrown / 2).toLocaleString('es-AR')} N·m por semieje (diferencial abierto)`);
+
+      const box = document.getElementById('train-svg-box');
+      if (box) {
+        box.innerHTML = `
+          <svg viewBox="0 0 560 270" role="img" aria-label="Esquema de caja de cambios automotriz y diferencial">
+            <!-- Motor -> Caja -->
+            <rect x="20" y="96" width="76" height="64" class="svg-gear"/>
+            <text x="32" y="132" class="svg-txt-mono">Motor</text>
+            <line x1="96" y1="128" x2="140" y2="128" class="svg-vec-wt"/>
+
+            <!-- Caja de cambios -->
+            <rect x="140" y="76" width="125" height="104" class="svg-gear-story"/>
+            <text x="155" y="102" class="svg-txt-story">Caja (i = ${iGear.toFixed(2)})</text>
+            <text x="155" y="126" class="svg-txt-mono">Cardán:</text>
+            <text x="155" y="146" class="svg-txt-mono">${(nMot / iGear).toFixed(0)} rpm</text>
+
+            <!-- Eje hacia diferencial -->
+            <line x1="265" y1="128" x2="345" y2="128" class="svg-vec-wr"/>
+
+            <!-- Diferencial cónico + satélites -->
+            <polygon points="345,104 375,88 375,168 345,152" class="svg-gear-accent"/>
+            <rect x="375" y="82" width="78" height="92" class="svg-gear"/>
+            <text x="383" y="114" class="svg-txt-compare">Diferencial</text>
+            <text x="383" y="134" class="svg-txt-mono">i = 3,90</text>
+            <text x="383" y="154" class="svg-txt-muted">50% / 50% par</text>
+
+            <!-- Semiejes Izq y Der -->
+            <line x1="414" y1="82" x2="414" y2="28" class="svg-baseline" stroke-width="3"/>
+            <text x="424" y="46" class="svg-txt-mono">Rueda izq: ${nLeft.toFixed(0)} rpm</text>
+
+            <line x1="414" y1="174" x2="414" y2="232" class="svg-baseline" stroke-width="3"/>
+            <text x="424" y="218" class="svg-txt-mono">Rueda der: ${nRight.toFixed(0)} rpm</text>
+          </svg>
+        `;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // INICIALIZACIÓN Y REVEAL
+    // ---------------------------------------------------------
+    function initScrollReveal() {
+      const els = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) {
+        els.forEach(function(el) { el.classList.add('is-visible'); });
+        return;
+      }
+      const obs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      els.forEach(function(el) { obs.observe(el); });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initScrollReveal();
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+      updateForceExplorer();
+      updateDesignCalculator();
+      updateThermalAndBearing();
+      updateTrainSimulator();
+    });
+  </script>
+</body>
+</html>

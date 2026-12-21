@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Unidad VIII: Cojinetes de Deslizamiento y Lubricación Hidrodinámica</title>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Figure style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      --ink-rule: 1px solid var(--on-surface);
+      --ink-rule-heavy: 2px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --border-control: 1px solid var(--outline);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+      --highlight-3: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-3) 14%, var(--background)) 60%);
+
+      /* 3. Shared tokens */
+      --positive: #1b8a6b;
+      --warning: #9a4a04;
+      --focus: var(--primary);
+      --surface-oil: color-mix(in srgb, var(--data-1) 14%, var(--background));
+      --surface-oil-high: color-mix(in srgb, var(--data-1) 26%, var(--background));
+      --surface-mixed: color-mix(in srgb, var(--data-1) 9%, var(--background));
+      --surface-hydro: color-mix(in srgb, var(--data-2) 8%, var(--background));
+      --surface-metal: var(--surface-container-high);
+      --surface-shaft: var(--surface-container);
+
+      /* Narrative type scale */
+      --display-size: clamp(2.45rem, 1.4rem + 3.6vw, 4.25rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Editorial Reading Column vs Wide Figures */
+    .prose-col {
+      max-width: 66ch;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+
+    .deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.325rem);
+      line-height: 1.48;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-lg) 0;
+      max-width: 62ch;
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.12;
+      letter-spacing: -0.022em;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin: var(--space-lg) 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+    }
+
+    ul, ol {
+      margin: 0 0 var(--space-md) 0;
+      padding-left: var(--space-lg);
+      max-width: 64ch;
+    }
+    li + li { margin-top: var(--space-xs); }
+
+    /* Highlighted series phrases in prose */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 0.12em;
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 0.12em;
+    }
+    .hl-3 {
+      background: var(--highlight-3);
+      color: var(--positive);
+      font-weight: 500;
+      padding: 0 0.12em;
+    }
+
+    /* Section separators */
+    .section-block {
+      padding-top: var(--space-xl);
+      border-top: var(--hairline);
+    }
+    .hero-header {
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--ink-rule);
+    }
+
+    /* Toc index strip */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-md);
+      padding: var(--space-md) 0 0 0;
+      margin-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .toc-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 var(--space-xs);
+    }
+    .toc-link:hover {
+      color: var(--on-surface);
+    }
+
+    /* Ink-ruled Stat Blocks */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .stat-value {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: clamp(1.35rem, 1.15rem + 0.65vw, 1.75rem);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+    .stat-delta.story { color: var(--tertiary); }
+    .stat-delta.compare { color: var(--secondary); }
+    .stat-delta.ok { color: var(--positive); }
+    .stat-delta.warn { color: var(--warning); }
+    .stat-delta.danger { color: var(--error); }
+
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+      overflow: hidden;
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .stat-bar.blue > span { background: var(--data-2); }
+    .stat-bar.green > span { background: var(--data-3); }
+
+    /* Figure Wrapper */
+    .figure-wrap {
+      margin: var(--space-lg) 0 var(--space-md) 0;
+    }
+    .figure-header {
+      margin-bottom: var(--space-sm);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .chart-sub, .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .figure-wrap .source {
+      margin-top: var(--space-xs);
+    }
+
+    /* Interactive Tool Split Layout (asymmetric: controls aside + plot main) */
+    .figure-workbench {
+      display: grid;
+      grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      margin-top: var(--space-md);
+    }
+    .figure-workbench.wide-controls {
+      grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
+    }
+    .dual-chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+
+    .controls-panel {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-top: var(--ink-rule);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    label.ctrl-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .ctrl-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--tertiary);
+    }
+
+    /* Inputs & Controls */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 32px;
+      margin: 0;
+    }
+    input[type="number"], select {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      background: var(--background);
+      border: var(--border-control);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      width: 100%;
+    }
+    select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    input[type="number"]:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    /* Buttons & Chips */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .btn {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--label-size);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      cursor: pointer;
+      border: var(--border-control);
+      background: var(--background);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+    }
+    .btn:hover {
+      background: var(--surface-container);
+    }
+    .btn.is-active, .btn.primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn.primary:hover {
+      background: color-mix(in srgb, var(--primary) 85%, var(--background));
+    }
+
+    .chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: 1px solid transparent;
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .chip:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .chip.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* SVG Chart Containers */
+    .svg-stage {
+      width: 100%;
+      min-height: 290px;
+      position: relative;
+    }
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* SVG Style Treatments */
+    .series-context { stroke: var(--data-context); stroke-width: var(--context-stroke); fill: none; }
+    .series-compare { stroke: var(--data-2); stroke-width: var(--compare-stroke); fill: none; }
+    .series-story { stroke: var(--data-1); stroke-width: var(--story-stroke); fill: none; stroke-linejoin: round; stroke-linecap: round; }
+    .series-story-end { fill: var(--data-1); }
+    .series-compare-end { fill: var(--data-2); }
+    .label-story { fill: var(--tertiary); font-family: var(--font-label); font-weight: 500; font-size: 11px; }
+    .label-compare { fill: var(--secondary); font-family: var(--font-label); font-weight: 500; font-size: 11px; }
+    .label-context { fill: var(--on-surface-variant); font-family: var(--font-label); font-weight: 400; font-size: 11px; }
+    .axis-tick { fill: var(--on-surface-variant); font-family: var(--font-label); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .gridline { stroke: var(--outline-variant); stroke-width: 1; stroke-dasharray: var(--grid-dash); }
+    .baseline { stroke: var(--on-surface); stroke-width: 1; }
+    .annot-text { fill: var(--on-surface); font-family: var(--font-label); font-size: 11px; }
+    .annot-leader { stroke: var(--on-surface); stroke-width: 1; fill: none; }
+
+    /* Formulas */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin: var(--space-lg) 0;
+    }
+    .formula-item {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+    }
+    .formula-name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+    }
+    .formula-math {
+      padding: var(--space-sm) 0;
+      overflow-x: auto;
+      font-size: 1.05rem;
+    }
+    .formula-note {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Figure Tables (no vertical lines, ink header rule, mono numeric columns) */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      margin: var(--space-md) 0;
+    }
+    table.fig-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    table.fig-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--ink-rule);
+      white-space: nowrap;
+    }
+    table.fig-table td {
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    table.fig-table th.num, table.fig-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--label-size);
+      white-space: nowrap;
+    }
+    table.fig-table td.mono-cell {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+    }
+    table.fig-table tbody tr:hover {
+      background: var(--surface-container-low);
+    }
+
+    /* Step-by-step calculation table */
+    .calc-grid-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-top: var(--ink-rule);
+      align-items: end;
+    }
+    .field-stack {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Inline mini bar inside material table */
+    .mini-track {
+      width: 96px;
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: var(--space-xs);
+    }
+    .mini-fill {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+    }
+    .mini-fill.blue { background: var(--data-2); }
+
+    /* Callout status line (replaces alert/popup) */
+    .status-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--primary);
+      color: var(--on-surface);
+    }
+    .status-line.ok { border-left-color: var(--positive); }
+    .status-line.warn { border-left-color: var(--warning); }
+    .status-line.err { border-left-color: var(--error); color: var(--error); }
+
+    /* Progressive Disclosure Details */
+    details.method-note {
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) 0;
+      margin: var(--space-md) 0;
+    }
+    details.method-note summary {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      color: var(--on-surface);
+    }
+    details.method-note[open] summary {
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Reveal animation for scroll */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 820px) {
+      .figure-workbench, .figure-workbench.wide-controls, .dual-chart-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .calc-grid-inputs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-item {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO / MASTHEAD -->
+    <header class="hero-header">
+      <p class="kicker">Unidad VIII · Diseño de Elementos de Máquinas</p>
+      <h1>Cojinetes de deslizamiento y lubricación hidrodinámica</h1>
+      <p class="deck">Cómo una cuña microscópica de aceite generada por el propio movimiento del muñón sustituye el rozamiento sólido por flujo viscoso, y cómo dimensionar su equilibrio geométrico, friccional y térmico.</p>
+
+      <div class="stats-row" aria-label="Magnitudes características de referencia">
+        <div class="stat">
+          <div class="stat-label">Fricción hidrodinámica f</div>
+          <div class="stat-value">0.001 – 0.005</div>
+          <div class="stat-delta story">vs. 0.08 – 0.14 en lubricación límite</div>
+          <div class="stat-bar"><span style="width: 12%"></span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Límite térmico aceite</div>
+          <div class="stat-value">70 °C</div>
+          <div class="stat-delta">160 °F máx. para evitar oxidación</div>
+          <div class="stat-bar blue"><span style="width: 70%"></span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Relación L / D típica</div>
+          <div class="stat-value">0.60</div>
+          <div class="stat-delta">Rango industrial 0.35 – 1.50</div>
+          <div class="stat-bar"><span style="width: 40%"></span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Holgura diametral Cd</div>
+          <div class="stat-value">0.001 – 0.002 D</div>
+          <div class="stat-delta compare">Presión industrial 1.4 – 3.4 MPa</div>
+          <div class="stat-bar blue"><span style="width: 55%"></span></div>
+        </div>
+      </div>
+
+      <nav class="toc-strip" aria-label="Índice de la unidad">
+        <a class="toc-link" href="#clasificacion">1. Clasificación</a>
+        <a class="toc-link" href="#cuna-hidrodinamica">2. Cuña hidrodinámica</a>
+        <a class="toc-link" href="#newton-petroff-sommerfeld">3. Newton, Petroff y Sommerfeld</a>
+        <a class="toc-link" href="#raimondi-potencia">4. Raimondi-Boyd y potencia</a>
+        <a class="toc-link" href="#curva-operativa">5. Curva operativa y equilibrio térmico</a>
+        <a class="toc-link" href="#calculo-paso-a-paso">6. Dimensionado paso a paso</a>
+        <a class="toc-link" href="#hidrostaticos">7. Cojinetes hidrostáticos</a>
+        <a class="toc-link" href="#materiales">8. Materiales</a>
+      </nav>
+    </header>
+
+    <!-- SECCIÓN 1: CLASIFICACIÓN -->
+    <section id="clasificacion" class="section-block reveal-item">
+      <div class="prose-col">
+        <p class="kicker">Sección 1 · Arquitectura y regímenes</p>
+        <h2>Sin elementos rodantes: clasificación por carga, forma y régimen de lubricación</h2>
+        <p>Un cojinete de deslizamiento —también denominado cojinete de superficie plana, casquillo o chumacera— soporta la carga de un eje o muñón giratorio mediante el deslizamiento directo entre dos superficies conformadas, sin bolas ni rodillos intermedios. Su comportamiento tribológico cambia de forma radical según la dirección de la carga que resiste y el espesor de la película fluida que separa las piezas.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="fig-table">
+          <thead>
+            <tr>
+              <th>Criterio</th>
+              <th>Tipo</th>
+              <th>Geometría y mecanismo</th>
+              <th class="num">Velocidad / Fricción típica</th>
+              <th>Aplicaciones habituales</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-cell">Dirección de carga</td>
+              <td><strong>Radiales</strong></td>
+              <td>Casquillos cilíndricos lisos o chumaceras bipartidas; soportan cargas perpendiculares al eje.</td>
+              <td class="num">Carga radial F</td>
+              <td>Cigüeñales, ejes de transmisión, bombas, transportadores.</td>
+            </tr>
+            <tr>
+              <td class="mono-cell">Dirección de carga</td>
+              <td><strong>Axiales (de empuje)</strong></td>
+              <td>Forma de arandela o zapata fija/basculante; resisten empujes paralelos al eje.</td>
+              <td class="num">Carga axial Fa</td>
+              <td>Turbinas, ejes verticales, hélices navales, husillos.</td>
+            </tr>
+            <tr>
+              <td class="mono-cell">Dirección de carga</td>
+              <td><strong>Mixtos</strong></td>
+              <td>Casquillos con valona (pestaña lateral, DIN 1850) o asientos esféricos autoalineantes.</td>
+              <td class="num">Radial + Axial</td>
+              <td>Poleas locas, articulaciones con desalineamiento.</td>
+            </tr>
+            <tr>
+              <td class="mono-cell">Régimen de fluido</td>
+              <td><strong>Lubricación límite</strong></td>
+              <td>Contacto real entre asperezas sólidas pese a existir capa delgada de lubricante o estado seco.</td>
+              <td class="num">v &lt; 0.05 m/s · f ≈ 0.08–0.14</td>
+              <td>Movimiento intermitente, oscilatorio, bisagras, cargas elevadas a baja velocidad.</td>
+            </tr>
+            <tr>
+              <td class="mono-cell">Régimen de fluido</td>
+              <td><strong>Película mixta</strong></td>
+              <td>Transición inestable donde parte de la carga la toma el fluido y parte las asperezas.</td>
+              <td class="num">Zona de transición a evitar</td>
+              <td>Solo transitoria durante el arranque o parada de máquinas rotativas.</td>
+            </tr>
+            <tr>
+              <td class="mono-cell">Régimen de fluido</td>
+              <td><strong>Hidrodinámica (película completa)</strong></td>
+              <td>El giro del muñón bombea aceite a una cuña convergente y levanta el eje sin contacto sólido.</td>
+              <td class="num">v &gt; 0.13 m/s · f ≈ 0.001–0.005</td>
+              <td>Motores de combustión interna, turbinas, reductores continuos.</td>
+            </tr>
+            <tr>
+              <td class="mono-cell">Presión externa</td>
+              <td><strong>Hidrostáticos</strong></td>
+              <td>Una bomba externa inyecta fluido a alta presión en cámaras para sustentar la carga a cualquier velocidad.</td>
+              <td class="num">v ≥ 0 m/s · f → 0 en arranque</td>
+              <td>Grandes telescopios, antenas de radioastronomía, rectificadoras de precisión.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="source">Fuente: Robert L. Mott, Diseño de elementos de máquinas (Cap. 16) y Elementos de máquinas (Unidad 3: Sistemas de apoyo y guiado).</p>
+    </section>
+
+    <!-- SECCIÓN 2: TEORÍA DE LUBRICACIÓN HIDRODINÁMICA -->
+    <section id="cuna-hidrodinamica" class="section-block reveal-item">
+      <div class="prose-col">
+        <p class="kicker">Sección 2 · Teoría de lubricación hidrodinámica</p>
+        <h2>La cuña convergente convierte la rotación del muñón en presión sustentadora</h2>
+        <p>Para que un cojinete opere en régimen de película completa sin bomba externa, necesita tres condiciones simultáneas: una holgura radial pequeña entre muñón y casquillo, un lubricante con viscosidad adecuada y un movimiento relativo continuo que arrastre el fluido hacia una zona convergente.</p>
+        <p>Durante el proceso de arranque hasta alcanzar el régimen estable ocurren tres fases bien diferenciadas. En reposo, la carga radial <span class="hl-1">empuja al muñón contra el fondo</span> del cojinete. Al comenzar a girar lentamente, el rozamiento hace que el muñón trepe brevemente por la pared opuesta al sentido de rotación mientras los esfuerzos cortantes viscosos succionan aceite dentro de la cuña convergente. Cuando la velocidad supera el umbral crítico, la <span class="hl-2">presión hidrodinámica integrada</span> iguala la carga aplicada, despega por completo las superficies y desplaza el centro del muñón con una excentricidad <em>e</em> y un espesor mínimo de película <em>h</em><sub>0</sub>.</p>
+      </div>
+
+      <div class="figure-wrap">
+        <div class="figure-header">
+          <h3 class="chart-title">Formación de la película de aceite y distribución circunferencial de presión</h3>
+          <p class="chart-sub">Holgura radial exagerada para visualización · Carga radial vertical descendente F · Sentido de giro horario</p>
+        </div>
+
+        <div class="figure-workbench">
+          <div class="controls-panel">
+            <div class="control-group">
+              <label class="ctrl-label">Etapa de operación</label>
+              <div class="btn-row">
+                <button type="button" class="btn" id="btn-stage-0" onclick="setWedgeStage(0)">1. Arranque</button>
+                <button type="button" class="btn" id="btn-stage-1" onclick="setWedgeStage(1)">2. Mixta</button>
+                <button type="button" class="btn is-active" id="btn-stage-2" onclick="setWedgeStage(2)">3. Completa</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-row">
+                <label class="ctrl-label" for="slider-wedge-rpm">Velocidad de giro n</label>
+                <span class="ctrl-readout" id="readout-wedge-rpm">900 rpm</span>
+              </div>
+              <input type="range" id="slider-wedge-rpm" min="0" max="1800" step="25" value="900" oninput="onWedgeSliderChange()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-row">
+                <label class="ctrl-label" for="slider-wedge-load">Carga radial F</label>
+                <span class="ctrl-readout" id="readout-wedge-load">4.5 kN</span>
+              </div>
+              <input type="range" id="slider-wedge-load" min="1.0" max="12.0" step="0.5" value="4.5" oninput="onWedgeSliderChange()">
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Espesor mínimo h0</div>
+              <div class="stat-value" id="wedge-h0-val">18.4 µm</div>
+              <div class="stat-delta story" id="wedge-regime-note">Película hidrodinámica estable</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Excentricidad relativa ε = e / Cr</div>
+              <div class="stat-value" id="wedge-eps-val">0.63</div>
+              <div class="stat-delta compare" id="wedge-pmax-val">Presión pico p_max = 4.9 MPa</div>
+            </div>
+          </div>
+
+          <div class="svg-stage" id="wedge-svg-stage" style="min-height: 360px;">
+            <svg id="wedge-svg" viewBox="0 0 680 370" role="img" aria-label="Esquema interactivo del muñón dentro del cojinete y curva de presión"></svg>
+          </div>
+        </div>
+        <p class="source">Nota: Para un diámetro D = 60 mm, L = 45 mm, holgura radial Cr = 50 µm y aceite SAE 30 a 70 °C (μ = 0.0228 Pa·s).</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: ECUACIONES DE NEWTON, PETROFF Y SOMMERFELD -->
+    <section id="newton-petroff-sommerfeld" class="section-block reveal-item">
+      <div class="prose-col">
+        <p class="kicker">Sección 3 · Fundamentos matemáticos</p>
+        <h2>De la viscosidad de Newton a las ecuaciones de Petroff y Sommerfeld</h2>
+        <p>El análisis cuantitativo de la lubricación fluida parte de tres expresiones fundamentales que vinculan la reología del aceite con la geometría del cojinete y el coeficiente de fricción resultante.</p>
+      </div>
+
+      <div class="formula-grid">
+        <div class="formula-item">
+          <div class="formula-name">1. Ley de Newton de la viscosidad</div>
+          <div class="formula-math">$$\tau = \mu \frac{du}{dy} \approx \mu \frac{U}{h}$$</div>
+          <p class="formula-note">El esfuerzo cortante en el fluido es proporcional a la viscosidad dinámica <em>μ</em> (en Pa·s o reyn, donde 1 reyn = 6895 Pa·s) y al gradiente de velocidad entre el muñón móvil (<em>U</em> = π<em>Dn</em><sub>s</sub>) y el cojinete estacionario separados por el espesor <em>h</em>.</p>
+        </div>
+
+        <div class="formula-item">
+          <div class="formula-name">2. Ecuación de Petroff (e = 0)</div>
+          <div class="formula-math">$$f = 2\pi^2 \left(\frac{\mu n_s}{p}\right) \left(\frac{R}{C_r}\right)$$</div>
+          <p class="formula-note">Suponiendo muñón concéntrico con holgura radial uniforme <em>C</em><sub>r</sub> = <em>C</em><sub>d</sub>/2 y carga ligera, el par viscoso iguala el par de fricción <em>fFR</em>. Explica el crecimiento lineal del rozamiento en régimen hidrodinámico pleno.</p>
+        </div>
+
+        <div class="formula-item">
+          <div class="formula-name">3. Número de Sommerfeld (S)</div>
+          <div class="formula-math">$$S = \left(\frac{R}{C_r}\right)^2 \frac{\mu n_s}{p}$$</div>
+          <p class="formula-note">Número adimensional característico del cojinete que combina holgura relativa (<em>R</em>/<em>C</em><sub>r</sub>), viscosidad <em>μ</em>, velocidad en rev/s (<em>n</em><sub>s</sub> = <em>n</em>/60) y presión proyectada <em>p</em> = <em>F</em>/(<em>LD</em>). En el límite concéntrico, <em>f</em>(<em>R</em>/<em>C</em><sub>r</sub>) = 2π<sup>2</sup><em>S</em>.</p>
+        </div>
+      </div>
+
+      <div class="prose-col">
+        <h3>La curva de Stribeck y el parámetro del cojinete μn/p</h3>
+        <p>Al graficar el coeficiente de fricción <em>f</em> frente al parámetro adimensional <em>μn</em><sub>s</sub>/<em>p</em> —conocido como la <span class="hl-1">curva de Stribeck</span>— aparecen las tres regiones operativas. A valores muy bajos de <em>μn</em><sub>s</sub>/<em>p</em> domina la lubricación límite con fricción elevada. Al crecer el parámetro, la caída brusca atraviesa la zona de película mixta, cuya pendiente extrema vuelve errático cualquier cambio de temperatura o carga. Superado el mínimo de fricción se ingresa a la rama hidrodinámica, donde las mediciones reales convergen progresivamente hacia la <span class="hl-2">recta teórica de Petroff</span>.</p>
+      </div>
+
+      <div class="figure-wrap">
+        <div class="figure-header">
+          <h3 class="chart-title">Curva de Stribeck frente a la aproximación concéntrica de Petroff</h3>
+          <p class="chart-sub">Coeficiente de fricción f en función de μ·ns / p (escala logarítmica) · Relación radial R / Cr ajustable</p>
+        </div>
+
+        <div class="figure-workbench">
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-row">
+                <label class="ctrl-label" for="slider-str-mu">Viscosidad μ</label>
+                <span class="ctrl-readout" id="readout-str-mu">0.025 Pa·s</span>
+              </div>
+              <input type="range" id="slider-str-mu" min="0.005" max="0.120" step="0.005" value="0.025" oninput="updateStribeck()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-row">
+                <label class="ctrl-label" for="slider-str-rpm">Velocidad n</label>
+                <span class="ctrl-readout" id="readout-str-rpm">900 rpm</span>
+              </div>
+              <input type="range" id="slider-str-rpm" min="30" max="3000" step="30" value="900" oninput="updateStribeck()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-row">
+                <label class="ctrl-label" for="slider-str-p">Presión proyectada p</label>
+                <span class="ctrl-readout" id="readout-str-p">2.0 MPa</span>
+              </div>
+              <input type="range" id="slider-str-p" min="0.4" max="8.0" step="0.2" value="2.0" oninput="updateStribeck()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-row">
+                <label class="ctrl-label" for="slider-str-rc">Relación R / Cr</label>
+                <span class="ctrl-readout" id="readout-str-rc">800</span>
+              </div>
+              <input type="range" id="slider-str-rc" min="400" max="1200" step="50" value="800" oninput="updateStribeck()">
+            </div>
+
+            <div class="stat">
+              <div class="stat-label">Número de Sommerfeld S</div>
+              <div class="stat-value" id="str-s-val">0.120</div>
+              <div class="stat-delta story" id="str-f-real">f real = 0.0040 · Régimen hidrodinámico</div>
+              <div class="stat-delta compare" id="str-f-petroff">f Petroff = 0.0030</div>
+            </div>
+          </div>
+
+          <div class="svg-stage" style="min-height: 350px;">
+            <svg id="stribeck-svg" viewBox="0 0 680 360" role="img" aria-label="Gráfico interactivo de la curva de Stribeck y la ecuación de Petroff"></svg>
+          </div>
+        </div>
+        <p class="source">Fuente: Adaptado de R. L. Mott, Fig. 16-2 (Curva de Stribeck) y modelo Raimondi-Boyd para L/D = 1.0.</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: RAIMONDI-BOYD Y POTENCIA CONSUMIDA POR FRICCIÓN -->
+    <section id="raimondi-potencia" class="section-block reveal-item">
+      <div class="prose-col">
+        <p class="kicker">Sección 4 · Solución numérica y pérdidas mecánicas</p>
+        <h2>Ábacos de Raimondi y Boyd y potencia disipada por rozamiento viscoso</h2>
+        <p>Como el muñón opera excéntricamente bajo carga real y existe fuga lateral de aceite en los extremos axiales del cojinete, la ecuación de Petroff no basta por sí sola para hallar el espesor mínimo de película <em>h</em><sub>0</sub>. Las soluciones numéricas de la ecuación de Reynolds desarrolladas por Boyd y Raimondi relacionan el número de Sommerfeld <em>S</em> y la razón longitud-diámetro <em>L</em>/<em>D</em> directamente con dos variables de diseño: la variable de espesor <em>h</em><sub>0</sub>/<em>C</em><sub>r</sub> y la variable del coeficiente de fricción <em>f</em>(<em>R</em>/<em>C</em><sub>r</sub>).</p>
+      </div>
+
+      <div class="formula-grid">
+        <div class="formula-item">
+          <div class="formula-name">Par torsional de fricción</div>
+          <div class="formula-math">$$T_f = F_f \cdot R = f \cdot F \cdot R$$</div>
+          <p class="formula-note">El producto del coeficiente de fricción por la carga radial da la fuerza tangencial de cizallamiento en la superficie del muñón.</p>
+        </div>
+        <div class="formula-item">
+          <div class="formula-name">Potencia consumida (SI e Inglés)</div>
+          <div class="formula-math">$$P_f = 2\pi n_s T_f \text{ (W)} \qquad P_f = \frac{T_f \, n}{63\,000}\text{ (hp)}$$</div>
+          <p class="formula-note">En unidades inglesas, <em>T</em><sub>f</sub> se expresa en lb·pulg y <em>n</em> en rpm. Toda esta potencia mecánica se transforma en calor dentro de la película de aceite.</p>
+        </div>
+      </div>
+
+      <div class="figure-wrap">
+        <div class="figure-header">
+          <h3 class="chart-title">Cartas de diseño de Raimondi y Boyd para cojinetes completos de 360°</h3>
+          <p class="chart-sub">Curva activa en naranja según L / D seleccionado · Otras relaciones L / D mostradas en gris de referencia</p>
+        </div>
+
+        <div class="controls-panel" style="grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); align-items: end;">
+          <div class="control-group">
+            <label class="ctrl-label">Relación L / D activa</label>
+            <div class="btn-row" id="rb-ld-buttons">
+              <button type="button" class="chip" data-ld="inf" onclick="setRB_LD('inf')">L/D = ∞</button>
+              <button type="button" class="chip is-active" data-ld="1" onclick="setRB_LD('1')">L/D = 1.0</button>
+              <button type="button" class="chip" data-ld="0.5" onclick="setRB_LD('0.5')">L/D = 0.5</button>
+              <button type="button" class="chip" data-ld="0.25" onclick="setRB_LD('0.25')">L/D = 0.25</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label class="ctrl-label" for="slider-rb-s">Número de Sommerfeld S</label>
+              <span class="ctrl-readout" id="readout-rb-s">0.135</span>
+            </div>
+            <input type="range" id="slider-rb-s" min="-2.2" max="0.8" step="0.02" value="-0.87" oninput="updateRBCharts()">
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Lectura en el punto S</div>
+            <div class="stat-value" id="rb-readout-main">h0/Cr = 0.42</div>
+            <div class="stat-delta story" id="rb-readout-sub">f(R/Cr) = 3.51</div>
+          </div>
+        </div>
+
+        <div class="dual-chart-grid">
+          <div class="svg-stage" style="min-height: 310px;">
+            <svg id="rb-h0-svg" viewBox="0 0 460 320" role="img" aria-label="Variable de espesor de película h0/Cr vs Número de Sommerfeld S"></svg>
+          </div>
+          <div class="svg-stage" style="min-height: 310px;">
+            <svg id="rb-f-svg" viewBox="0 0 460 320" role="img" aria-label="Variable de coeficiente de fricción f(R/Cr) vs Número de Sommerfeld S"></svg>
+          </div>
+        </div>
+        <p class="source">Fuente: Adaptado de John Boyd y Albert A. Raimondi (1958), reproducido en R. L. Mott, Figs. 16-7 y 16-8.</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: CURVA OPERATIVA Y PUNTO ESTABLE TÉRMICO -->
+    <section id="curva-operativa" class="section-block reveal-item">
+      <div class="prose-col">
+        <p class="kicker">Sección 5 · Comportamiento térmico y estabilidad</p>
+        <h2>Curva operativa y punto estable de funcionamiento bajo efectos térmicos</h2>
+        <p>En la práctica, la viscosidad del aceite no es un valor fijo: disminuye exponencialmente conforme aumenta la temperatura dentro de la película lubricante. Por ello, todo cojinete acopla su hidráulica con un balance energético entre el <span class="hl-1">calor generado por fricción <em>H</em><sub>g</sub>(<em>T</em>)</span> y el <span class="hl-2">calor disipado al entorno y al caudal de aceite <em>H</em><sub>d</sub>(<em>T</em>)</span>.</p>
+        <p>Mientras el cojinete trabaja en la rama hidrodinámica, un incremento de temperatura adelgaza el aceite y reduce la fricción viscosa, de modo que <em>H</em><sub>g</sub>(<em>T</em>) desciende suavemente. En cambio, la capacidad de evacuación térmica <em>H</em><sub>d</sub>(<em>T</em>) = <em>K</em><sub>enfr</sub>(<em>T</em> − <em>T</em><sub>amb</sub>) crece de forma lineal. La intersección donde <em>H</em><sub>g</sub>(<em>T</em><sub>op</sub>) = <em>H</em><sub>d</sub>(<em>T</em><sub>op</sub>) define el punto estable de funcionamiento: si la temperatura sube levemente por encima de <em>T</em><sub>op</sub>, se disipa más calor del que se genera y el cojinete vuelve al equilibrio. Pero si el aceite pierde demasiada viscosidad y la película <em>h</em><sub>0</sub> colapsa hacia la zona mixta, <em>H</em><sub>g</sub>(<em>T</em>) se dispara verticalmente y conduce al gripaje térmico.</p>
+      </div>
+
+      <div class="figure-wrap">
+        <div class="figure-header">
+          <h3 class="chart-title">Curva viscosidad-temperatura y equilibrio térmico en el punto de funcionamiento</h3>
+          <p class="chart-sub">Izquierda: viscosidad dinámica μ(T) para aceites SAE · Derecha: calor generado Hg(T) frente a calor disipado Hd(T)</p>
+        </div>
+
+        <div class="controls-panel" style="grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr)); align-items: end;">
+          <div class="control-group">
+            <label class="ctrl-label" for="select-therm-oil">Grado de aceite SAE</label>
+            <select id="select-therm-oil" onchange="updateThermalSim()">
+              <option value="SAE10W">SAE 10W (baja viscosidad)</option>
+              <option value="SAE20W">SAE 20W</option>
+              <option value="SAE30" selected>SAE 30 (industrial estándar)</option>
+              <option value="SAE40">SAE 40</option>
+              <option value="SAE50">SAE 50 (alta viscosidad)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label class="ctrl-label" for="slider-therm-load">Carga radial F</label>
+              <span class="ctrl-readout" id="readout-therm-load">5.5 kN</span>
+            </div>
+            <input type="range" id="slider-therm-load" min="1.5" max="14.0" step="0.5" value="5.5" oninput="updateThermalSim()">
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label class="ctrl-label" for="slider-therm-rpm">Velocidad n</label>
+              <span class="ctrl-readout" id="readout-therm-rpm">1200 rpm</span>
+            </div>
+            <input type="range" id="slider-therm-rpm" min="300" max="2400" step="50" value="1200" oninput="updateThermalSim()">
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label class="ctrl-label" for="slider-therm-cool">Capacidad de enfriamiento K</label>
+              <span class="ctrl-readout" id="readout-therm-cool">3.8 W/°C</span>
+            </div>
+            <input type="range" id="slider-therm-cool" min="1.4" max="8.0" step="0.2" value="3.8" oninput="updateThermalSim()">
+          </div>
+
+          <div class="control-group">
+            <div class="control-row">
+              <label class="ctrl-label" for="slider-therm-tamb">Temp. ambiente Tamb</label>
+              <span class="ctrl-readout" id="readout-therm-tamb">25 °C</span>
+            </div>
+            <input type="range" id="slider-therm-tamb" min="15" max="45" step="5" value="25" oninput="updateThermalSim()">
+          </div>
+        </div>
+
+        <div class="stats-row" style="margin-top: var(--space-md);">
+          <div class="stat">
+            <div class="stat-label">Temperatura de equilibrio Top</div>
+            <div class="stat-value" id="therm-top-val">62.4 °C</div>
+            <div class="stat-delta ok" id="therm-status-val">Estable bajo límite de 70 °C</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Viscosidad en operación μ(Top)</div>
+            <div class="stat-value" id="therm-mu-val">0.031 Pa·s</div>
+            <div class="stat-delta compare" id="therm-s-val">S = 0.214</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Espesor mínimo h0(Top)</div>
+            <div class="stat-value" id="therm-h0-val">20.8 µm</div>
+            <div class="stat-delta" id="therm-f-val">f = 0.0052</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Calor disipado en equilibrio</div>
+            <div class="stat-value" id="therm-pf-val">142 W</div>
+            <div class="stat-delta story" id="therm-hp-val">0.190 hp</div>
+          </div>
+        </div>
+
+        <div class="dual-chart-grid">
+          <div class="svg-stage" style="min-height: 310px;">
+            <svg id="visc-svg" viewBox="0 0 460 320" role="img" aria-label="Curvas de viscosidad dinámica vs temperatura para aceites SAE"></svg>
+          </div>
+          <div class="svg-stage" style="min-height: 310px;">
+            <svg id="thermal-svg" viewBox="0 0 460 320" role="img" aria-label="Curva operativa de calor generado frente a calor disipado"></svg>
+          </div>
+        </div>
+        <p class="source">Fuente: Curvas μ(T) calibradas según R. L. Mott, Fig. 16-6 (SAE 10W–50). Geometría base: D = 60 mm, L = 45 mm, Cd = 0.08 mm.</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 6: FÓRMULAS PRÁCTICAS Y CÁLCULO PASO A PASO -->
+    <section id="calculo-paso-a-paso" class="section-block reveal-item">
+      <div class="prose-col">
+        <p class="kicker">Sección 6 · Metodología de diseño</p>
+        <h2>Fórmulas prácticas y proceso de cálculo para dimensionar un cojinete</h2>
+        <p>El diseño de un cojinete de deslizamiento no conduce a una única solución cerrada: exige iterar entre diámetro de eje (fijado por resistencia y deflexión), presión proyectada admisible, relación <em>L</em>/<em>D</em> y holgura manufacturable. Las reglas prácticas de partida acotan el problema antes de ejecutar los catorce pasos del método hidrodinámico.</p>
+      </div>
+
+      <div class="formula-grid">
+        <div class="formula-item">
+          <div class="formula-name">Presión proyectada</div>
+          <div class="formula-math">$$p = \frac{F}{L \cdot D}$$</div>
+          <p class="formula-note">Maquinaria industrial general: 1.4 a 3.4 MPa (200–500 psi). Equipo ligero: desde 0.34 MPa. Motores pesados: hasta 13.4 MPa.</p>
+        </div>
+        <div class="formula-item">
+          <div class="formula-name">Holgura diametral práctica</div>
+          <div class="formula-math">$$C_d \approx (0.001 \text{ a } 0.002)\, D \qquad C_r = \frac{C_d}{2}$$</div>
+          <p class="formula-note">Debe verificarse bajo la condición más estrecha de tolerancias para evitar atascamiento por dilatación térmica.</p>
+        </div>
+        <div class="formula-item">
+          <div class="formula-name">Criterio pV (lubricación límite)</div>
+          <div class="formula-math">$$pV = \left(\frac{F}{LD}\right)\left(\pi D n_s\right) \le 0.5\,(pV)_{\text{límite}}$$</div>
+          <p class="formula-note">Cuando la velocidad superficial es menor de 0.05 m/s, <em>pV</em> mide la tasa de energía por área proyectada que el casquillo tolera sin sobrecalentarse.</p>
+        </div>
+      </div>
+
+      <div class="figure-wrap">
+        <div class="figure-header">
+          <h3 class="chart-title">Calculadora hidrodinámica de 14 pasos (método de Mott y Raimondi-Boyd)</h3>
+          <p class="chart-sub">Cargue un escenario de referencia o modifique los parámetros del cojinete para verificar película, viscosidad y potencia</p>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: var(--space-md);">
+          <button type="button" class="btn is-active" id="preset-mott" onclick="loadDesignPreset('mott')">Problema Modelo 16-3 (Mott)</button>
+          <button type="button" class="btn" id="preset-reductor" onclick="loadDesignPreset('reductor')">Reductor industrial 60 mm</button>
+          <button type="button" class="btn" id="preset-transportador" onclick="loadDesignPreset('transportador')">Polea de transportador</button>
+        </div>
+
+        <div class="calc-grid-inputs">
+          <div class="field-stack">
+            <label class="ctrl-label" for="inp-calc-F">Carga radial F (N)</label>
+            <input type="number" id="inp-calc-F" min="100" max="100000" step="50" value="6672" oninput="runDesignCalc()">
+          </div>
+          <div class="field-stack">
+            <label class="ctrl-label" for="inp-calc-n">Velocidad n (rpm)</label>
+            <input type="number" id="inp-calc-n" min="50" max="6000" step="10" value="850" oninput="runDesignCalc()">
+          </div>
+          <div class="field-stack">
+            <label class="ctrl-label" for="inp-calc-D">Diámetro muñón D (mm)</label>
+            <input type="number" id="inp-calc-D" min="15" max="300" step="0.5" value="63.5" oninput="runDesignCalc()">
+          </div>
+          <div class="field-stack">
+            <label class="ctrl-label" for="inp-calc-ld">Relación L / D</label>
+            <select id="inp-calc-ld" onchange="runDesignCalc()">
+              <option value="0.25">0.25</option>
+              <option value="0.5">0.50</option>
+              <option value="1" selected>1.00 (estándar)</option>
+            </select>
+          </div>
+          <div class="field-stack">
+            <label class="ctrl-label" for="inp-calc-cd">Holgura diametral Cd (mm)</label>
+            <input type="number" id="inp-calc-cd" min="0.015" max="0.500" step="0.005" value="0.076" oninput="runDesignCalc()">
+          </div>
+          <div class="field-stack">
+            <label class="ctrl-label" for="inp-calc-h0">Espesor mínimo obj. h0 (mm)</label>
+            <input type="number" id="inp-calc-h0" min="0.004" max="0.100" step="0.002" value="0.015" oninput="runDesignCalc()">
+          </div>
+          <div class="field-stack">
+            <label class="ctrl-label" for="inp-calc-tmax">Temp. máx. aceite (°C)</label>
+            <input type="number" id="inp-calc-tmax" min="35" max="95" step="5" value="70" oninput="runDesignCalc()">
+          </div>
+          <div class="field-stack">
+            <label class="ctrl-label" for="inp-calc-oil">Aceite seleccionado</label>
+            <select id="inp-calc-oil" onchange="runDesignCalc()">
+              <option value="AUTO">Automático (mínimo suficiente)</option>
+              <option value="SAE10W">SAE 10W</option>
+              <option value="SAE20W">SAE 20W</option>
+              <option value="SAE30">SAE 30</option>
+              <option value="SAE40">SAE 40</option>
+              <option value="SAE50">SAE 50</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="calc-status-banner" class="status-line ok" style="margin-top: var(--space-md);">
+          Verificación hidrodinámica satisfactoria.
+        </div>
+
+        <div class="table-scroll">
+          <table class="fig-table" id="calc-steps-table">
+            <thead>
+              <tr>
+                <th>Paso</th>
+                <th>Parámetro calculado</th>
+                <th>Expresión / criterio</th>
+                <th class="num">Resultado SI</th>
+                <th class="num">Equiv. Inglés</th>
+              </tr>
+            </thead>
+            <tbody id="calc-steps-body"></tbody>
+          </table>
+        </div>
+        <p class="source">Nota: El Problema Modelo 16-3 de Mott usa F = 1500 lb (6672 N), n = 850 rpm, D = 2.50 pulg (63.5 mm), L/D = 1.0, Cd = 0.0030 pulg (0.0762 mm) y h0 = 0.0006 pulg (0.0152 mm), resultando en aceite SAE 30 a 70 °C (160 °F).</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 7: COJINETES HIDROSTÁTICOS -->
+    <section id="hidrostaticos" class="section-block reveal-item">
+      <div class="prose-col">
+        <p class="kicker">Sección 7 · Sustento por presión externa</p>
+        <h2>Cojinetes hidrostáticos: película completa incluso a velocidad cero</h2>
+        <p>Cuando un equipo debe posicionarse con exactitud nanométrica o mover cargas masivas a velocidades cercanas a cero —como en grandes telescopios, antenas de radioastronomía o mesas de máquinas herramienta—, la acción de bombeo hidrodinámico desaparece. Los cojinetes hidrostáticos resuelven este límite inyectando lubricante presurizado mediante una bomba externa hacia cámaras o recesos labrados en el cojinete.</p>
+        <p>El fluido sale de cada receso a través de un umbral periférico estrecho (zona de sellado) separado de la superficie móvil por un espesor de diseño <em>h</em> comprendido normalmente entre 0.025 y 0.25 mm (0.001 a 0.010 pulg, con 0.13 mm como valor típico). Mientras se mantenga el caudal de la bomba, la fricción de arranque es prácticamente nula y el desgaste por contacto sólido desaparece por completo.</p>
+      </div>
+
+      <div class="figure-wrap">
+        <div class="figure-header">
+          <h3 class="chart-title">Esquema de funcionamiento de una zapata o cojinete hidrostático presurizado</h3>
+          <p class="chart-sub">Suministro continuo por bomba externa con restrictor de flujo · Película constante h independiente de la velocidad</p>
+        </div>
+
+        <div class="svg-stage" style="min-height: 250px;">
+          <svg viewBox="0 0 760 250" role="img" aria-label="Diagrama esquemático de un cojinete hidrostático con bomba, restrictor, cámara de presión y fugas">
+            <!-- Elemento móvil superior -->
+            <rect x="110" y="34" width="540" height="44" fill="var(--surface-shaft)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="380" y="61" text-anchor="middle" class="annot-text" style="font-size: 13px; font-weight: 500;">ELEMENTO MÓVIL (CARGA F DESCENDENTE)</text>
+
+            <!-- Flecha de carga F -->
+            <line x1="380" y1="6" x2="380" y2="31" stroke="var(--data-1)" stroke-width="3"/>
+            <polygon points="380,34 374,23 386,23" fill="var(--data-1)"/>
+            <text x="394" y="21" class="label-story">F</text>
+
+            <!-- Película de aceite presurizada -->
+            <rect x="140" y="78" width="480" height="22" fill="var(--surface-oil)"/>
+            <!-- Cámara / Receso central -->
+            <rect x="250" y="100" width="260" height="26" fill="var(--surface-oil-high)"/>
+
+            <!-- Cuerpo estacionario del cojinete (umbral izq, fondo, umbral der) -->
+            <path d="M 140 100 L 250 100 L 250 126 L 366 126 L 366 175 L 140 175 Z" fill="var(--surface-metal)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <path d="M 394 175 L 394 126 L 510 126 L 510 100 L 620 100 L 620 175 Z" fill="var(--surface-metal)" stroke="var(--on-surface)" stroke-width="1.5"/>
+
+            <!-- Conducto de entrada desde bomba -->
+            <rect x="366" y="126" width="28" height="72" fill="var(--surface-oil-high)"/>
+            <line x1="366" y1="126" x2="366" y2="198" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="394" y1="126" x2="394" y2="198" stroke="var(--on-surface)" stroke-width="1.5"/>
+
+            <!-- Restrictor -->
+            <path d="M 366 154 L 375 162 L 366 170 M 394 154 L 385 162 L 394 170" fill="none" stroke="var(--secondary)" stroke-width="2"/>
+            <text x="406" y="166" class="label-compare">Restrictor (capilar / orificio)</text>
+
+            <!-- Bomba -->
+            <circle cx="380" cy="218" r="20" fill="var(--background)" stroke="var(--secondary)" stroke-width="2"/>
+            <text x="380" y="222" text-anchor="middle" class="label-compare">ps</text>
+            <text x="412" y="222" class="label-compare">Bomba externa · Caudal Q, presión ps</text>
+
+            <!-- Flujo de fuga lateral -->
+            <line x1="250" y1="89" x2="120" y2="89" stroke="var(--data-1)" stroke-width="2" stroke-dasharray="4 3"/>
+            <polygon points="115,89 125,84 125,94" fill="var(--data-1)"/>
+            <line x1="510" y1="89" x2="640" y2="89" stroke="var(--data-1)" stroke-width="2" stroke-dasharray="4 3"/>
+            <polygon points="645,89 635,84 635,94" fill="var(--data-1)"/>
+            <text x="66" y="93" class="label-story">Q/2</text>
+            <text x="655" y="93" class="label-story">Q/2</text>
+
+            <!-- Cota de espesor h -->
+            <line x1="634" y1="78" x2="634" y2="100" stroke="var(--on-surface)" stroke-width="1"/>
+            <line x1="628" y1="78" x2="640" y2="78" stroke="var(--on-surface)" stroke-width="1"/>
+            <line x1="628" y1="100" x2="640" y2="100" stroke="var(--on-surface)" stroke-width="1"/>
+            <text x="646" y="114" class="annot-text">Espesor h (0.025–0.25 mm)</text>
+
+            <!-- Etiqueta receso -->
+            <text x="380" y="117" text-anchor="middle" class="label-story">Cámara presurizada pr = F / A_ef</text>
+          </svg>
+        </div>
+
+        <div class="formula-grid">
+          <div class="formula-item">
+            <div class="formula-name">Capacidad de carga</div>
+            <div class="formula-math">$$F = p_r \cdot A_{\text{ef}}$$</div>
+            <p class="formula-note">El área efectiva <em>A</em><sub>ef</sub> combina el área del receso más la mitad del área de los umbrales de fuga.</p>
+          </div>
+          <div class="formula-item">
+            <div class="formula-name">Caudal y potencia de bombeo</div>
+            <div class="formula-math">$$Q \propto \frac{p_r \, h^3}{\mu} \qquad P_b = p_s \, Q$$</div>
+            <p class="formula-note">El caudal crece con el cubo de la película <em>h</em>; duplicar la separación exige ocho veces más potencia de bombeo.</p>
+          </div>
+        </div>
+        <p class="source">Fuente: R. L. Mott, Diseño de elementos de máquinas, Sec. 16-8 (Cojinetes hidrostáticos).</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 8: MATERIALES DE CONSTRUCCIÓN -->
+    <section id="materiales" class="section-block reveal-item">
+      <div class="prose-col">
+        <p class="kicker">Sección 8 · Tribología y metalurgia</p>
+        <h2>Materiales de construcción para cojinetes y casquillos</h2>
+        <p>Dado que prácticamente todo cojinete hidrodinámico atraviesa instantes de lubricación límite al arrancar o detenerse —y muchos casquillos industriales trabajan de forma continua bajo régimen límite o en seco—, el material del cojinete debe ser más blando que el muñón de acero templado y reunir cinco propiedades clave: <strong>compatibilidad</strong> (baja tendencia a soldarse por adhesión con el acero), <strong>incrustabilidad</strong> (capacidad para alojar partículas abrasivas sin rayar el eje), <strong>conformabilidad</strong> (ceder localmente ante desalineamientos), resistencia a la fatiga por carga cíclica y buena conductividad térmica.</p>
+      </div>
+
+      <div class="figure-wrap">
+        <div class="figure-header">
+          <h3 class="chart-title">Comparativa de materiales comerciales para cojinetes de deslizamiento</h3>
+          <p class="chart-sub">Filtre por régimen de trabajo · Barras de proporción indican capacidad pV relativa y temperatura máxima continua</p>
+        </div>
+
+        <div class="btn-row" id="mat-filter-row" style="margin-bottom: var(--space-md);">
+          <button type="button" class="chip is-active" data-filter="todos" onclick="filterMaterials('todos')">Todos los materiales</button>
+          <button type="button" class="chip" data-filter="hidrodinamico" onclick="filterMaterials('hidrodinamico')">Película completa</button>
+          <button type="button" class="chip" data-filter="limite" onclick="filterMaterials('limite')">Lubricación límite</button>
+          <button type="button" class="chip" data-filter="seco" onclick="filterMaterials('seco')">Operación en seco</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="fig-table">
+            <thead>
+              <tr>
+                <th>Material / Familia</th>
+                <th>Régimen óptimo</th>
+                <th class="num">Límite pV (MPa·m/s)</th>
+                <th class="num">Temp. máx (°C)</th>
+                <th class="num">Fricción f (límite)</th>
+                <th>Rasgos y usos destacados</th>
+              </tr>
+            </thead>
+            <tbody id="materials-tbody"></tbody>
+          </table>
+        </div>
+        <p class="source">Fuente: R. L. Mott, Cap. 2 y Sec. 16-4 (Tabla 16-1, Bunting Bearings, cojinetes KU y Rulon®) y Elementos de máquinas (casquillos DIN 1850).</p>
+      </div>
+    </section>
+
+    <!-- FUENTES Y NOTAS METODOLÓGICAS -->
+    <footer class="section-block">
+      <details class="method-note">
+        <summary>Notas metodológicas y fuentes bibliográficas consultadas</summary>
+        <p>Todos los modelos matemáticos, rangos de diseño y datos de materiales presentados en esta unidad proceden de las fuentes técnicas del curso:</p>
+        <ul>
+          <li><strong>Robert L. Mott</strong>, <em>Diseño de elementos de máquinas</em> — Capítulo 2 (Materiales en el diseño mecánico: termoplásticos Nylon y Acetal) y Capítulo 16 (Cojinetes de superficie plana: parámetro μn/p, curva de Stribeck, factor pV, lubricación hidrodinámica de película completa, número de Sommerfeld, cartas de Raimondi y Boyd, viscosidad SAE, procedimiento de 14 pasos, cojinetes hidrostáticos y tribología).</li>
+          <li><strong>Elementos de máquinas (Primera edición)</strong> — Unidad 3 (Sistemas de apoyo y guiado: clasificación de cojinetes de fricción radiales, axiales y mixtos, casquillos de bronce DIN 1850) y Unidad 5 (Lubricantes, variación exponencial de la viscosidad con la temperatura, grados ISO VG).</li>
+          <li><strong>Elementos de máquinas (Compendio Budynas y Nisbett / Shigley)</strong> — Relaciones pV de desgaste uniforme y consideraciones térmicas en superficies de fricción.</li>
+        </ul>
+      </details>
+    </footer>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       DATA & PHYSICS ENGINE (Raimondi-Boyd, SAE Oils, Stribeck, Thermal Balance)
+       ========================================================================= */
+
+    /* Raimondi & Boyd (1958) full 360-deg bearing tables: [S, h0/Cr, f(R/Cr)] */
+    const RB_TABLES = {
+      'inf': [
+        [0.002, 0.050, 0.38],
+        [0.008, 0.140, 0.85],
+        [0.020, 0.270, 1.48],
+        [0.040, 0.400, 2.05],
+        [0.080, 0.540, 2.65],
+        [0.130, 0.640, 3.15],
+        [0.240, 0.750, 4.95],
+        [0.500, 0.845, 10.1],
+        [1.000, 0.910, 19.9],
+        [2.500, 0.960, 49.4],
+        [8.000, 0.986, 158.0]
+      ],
+      '1': [
+        [0.0047, 0.030, 0.50],
+        [0.0188, 0.100, 1.05],
+        [0.0446, 0.200, 1.70],
+        [0.0800, 0.300, 2.45],
+        [0.1250, 0.400, 3.30],
+        [0.1950, 0.500, 4.60],
+        [0.2850, 0.600, 6.30],
+        [0.4200, 0.700, 8.80],
+        [0.6500, 0.800, 13.2],
+        [1.3500, 0.900, 26.8],
+        [3.0000, 0.955, 59.3],
+        [8.0000, 0.984, 158.0]
+      ],
+      '0.5': [
+        [0.015, 0.045, 0.92],
+        [0.044, 0.100, 1.60],
+        [0.121, 0.200, 3.10],
+        [0.215, 0.300, 4.85],
+        [0.319, 0.400, 6.80],
+        [0.490, 0.500, 10.1],
+        [0.800, 0.600, 16.0],
+        [1.350, 0.700, 26.8],
+        [2.500, 0.800, 49.5],
+        [5.000, 0.890, 98.8],
+        [8.000, 0.930, 158.0]
+      ],
+      '0.25': [
+        [0.045, 0.050, 1.85],
+        [0.130, 0.100, 3.40],
+        [0.370, 0.200, 7.90],
+        [0.720, 0.300, 14.6],
+        [1.150, 0.400, 23.0],
+        [1.850, 0.500, 36.8],
+        [3.000, 0.600, 59.8],
+        [5.200, 0.700, 103.0],
+        [8.000, 0.775, 158.2]
+      ]
+    };
+
+    /* SAE Dynamic Viscosity curves calibrated to Mott Fig. 16-6 (Pa*s at T in °C) */
+    const SAE_OILS = {
+      'SAE10W': { label: `SAE 10W`, mu40: 0.028, mu70: 0.0095, mu100: 0.0044 },
+      'SAE20W': { label: `SAE 20W`, mu40: 0.048, mu70: 0.0150, mu100: 0.0066 },
+      'SAE30':  { label: `SAE 30`,  mu40: 0.085, mu70: 0.0228, mu100: 0.0093 },
+      'SAE40':  { label: `SAE 40`,  mu40: 0.130, mu70: 0.0320, mu100: 0.0124 },
+      'SAE50':  { label: `SAE 50`,  mu40: 0.210, mu70: 0.0480, mu100: 0.0172 }
+    };
+
+    function getOilViscosity(oilKey, tempC) {
+      const oil = SAE_OILS[oilKey] || SAE_OILS['SAE30'];
+      const T = Math.max(10, Math.min(120, tempC));
+      /* Smooth 3-point exponential-quadratic fit in log(mu) vs 1/(T+95) */
+      const x1 = 1 / (40 + 95);
+      const x2 = 1 / (70 + 95);
+      const x3 = 1 / (100 + 95);
+      const x  = 1 / (T + 95);
+      const y1 = Math.log(oil.mu40);
+      const y2 = Math.log(oil.mu70);
+      const y3 = Math.log(oil.mu100);
+      const l1 = ((x - x2) * (x - x3)) / ((x1 - x2) * (x1 - x3));
+      const l2 = ((x - x1) * (x - x3)) / ((x2 - x1) * (x2 - x3));
+      const l3 = ((x - x1) * (x - x2)) / ((x3 - x1) * (x3 - x2));
+      return Math.exp(y1 * l1 + y2 * l2 + y3 * l3);
+    }
+
+    function evalRB(ldKey, S) {
+      const pts = RB_TABLES[ldKey] || RB_TABLES['1'];
+      if (S <= pts[0][0]) {
+        const ratio = Math.max(0.05, S / pts[0][0]);
+        return {
+          h0_Cr: Math.max(0.005, pts[0][1] * Math.pow(ratio, 0.7)),
+          fRC: Math.max(0.15, pts[0][2] * Math.pow(ratio, 0.55))
+        };
+      }
+      const last = pts[pts.length - 1];
+      if (S >= last[0]) {
+        const h0 = Math.min(0.995, 1 - (1 - last[1]) * (last[0] / S));
+        return {
+          h0_Cr: h0,
+          fRC: 2 * Math.PI * Math.PI * S
+        };
+      }
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        if (S >= p0[0] && S <= p1[0]) {
+          const t = (Math.log(S) - Math.log(p0[0])) / (Math.log(p1[0]) - Math.log(p0[0]));
+          const h0_Cr = p0[1] + t * (p1[1] - p0[1]);
+          const fRC = Math.exp(Math.log(p0[2]) + t * (Math.log(p1[2]) - Math.log(p0[2])));
+          return { h0_Cr, fRC };
+        }
+      }
+      return { h0_Cr: 0.4, fRC: 3.3 };
+    }
+
+    function findSFromH0Cr(ldKey, targetH0Cr) {
+      const pts = RB_TABLES[ldKey] || RB_TABLES['1'];
+      const h = Math.max(0.03, Math.min(0.95, targetH0Cr));
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        if (h >= p0[1] && h <= p1[1]) {
+          const t = (h - p0[1]) / (p1[1] - p0[1]);
+          return Math.exp(Math.log(p0[0]) + t * (Math.log(p1[0]) - Math.log(p0[0])));
+        }
+      }
+      return pts[pts.length - 1][0];
+    }
+
+    /* SVG helper */
+    function svgEl(tag, attrs, text) {
+      const el = document.createElementNS(`http://www.w3.org/2000/svg`, tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(k => el.setAttribute(k, String(attrs[k])));
+      }
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    /* =========================================================================
+       1. WEDGE HYDRODYNAMIC SIMULATOR (Section 2)
+       ========================================================================= */
+    function setWedgeStage(stage) {
+      const rpmSlider = document.getElementById(`slider-wedge-rpm`);
+      const loadSlider = document.getElementById(`slider-wedge-load`);
+      if (!rpmSlider || !loadSlider) return;
+      if (stage === 0) {
+        rpmSlider.value = 0;
+        loadSlider.value = 5.0;
+      } else if (stage === 1) {
+        rpmSlider.value = 125;
+        loadSlider.value = 6.5;
+      } else {
+        rpmSlider.value = 900;
+        loadSlider.value = 4.5;
+      }
+      updateWedgeViz();
+    }
+
+    function onWedgeSliderChange() {
+      updateWedgeViz();
+    }
+
+    function updateWedgeViz() {
+      const rpmSlider = document.getElementById(`slider-wedge-rpm`);
+      const loadSlider = document.getElementById(`slider-wedge-load`);
+      const svg = document.getElementById(`wedge-svg`);
+      if (!rpmSlider || !loadSlider || !svg) return;
+
+      const n = parseFloat(rpmSlider.value);
+      const F_kN = parseFloat(loadSlider.value);
+      const rRead = document.getElementById(`readout-wedge-rpm`);
+      const lRead = document.getElementById(`readout-wedge-load`);
+      if (rRead) rRead.textContent = `${n} rpm`;
+      if (lRead) lRead.textContent = `${F_kN.toFixed(1)} kN`;
+
+      /* Reference bearing: D = 60 mm, L = 45 mm, Cr = 50 um, SAE 30 at 70C (mu=0.0228) */
+      const D = 0.060;
+      const R = D / 2;
+      const L = 0.045;
+      const Cr_um = 50;
+      const Cr = Cr_um * 1e-6;
+      const mu = 0.0228;
+      const p = (F_kN * 1000) / (L * D);
+      const ns = n / 60;
+      const S = (R / Cr) * (R / Cr) * (mu * ns / p);
+
+      let h0_Cr = 0;
+      if (n > 0) {
+        h0_Cr = evalRB('1', S).h0_Cr;
+      }
+      const eps = 1 - h0_Cr;
+      const h0_um = h0_Cr * Cr_um;
+
+      /* Update stage buttons */
+      const b0 = document.getElementById(`btn-stage-0`);
+      const b1 = document.getElementById(`btn-stage-1`);
+      const b2 = document.getElementById(`btn-stage-2`);
+      [b0, b1, b2].forEach(b => { if (b) b.classList.remove(`is-active`); });
+      if (n === 0 || h0_um < 2) {
+        if (b0) b0.classList.add(`is-active`);
+      } else if (h0_um < 8) {
+        if (b1) b1.classList.add(`is-active`);
+      } else {
+        if (b2) b2.classList.add(`is-active`);
+      }
+
+      /* Update stats */
+      const h0El = document.getElementById(`wedge-h0-val`);
+      const epsEl = document.getElementById(`wedge-eps-val`);
+      const regEl = document.getElementById(`wedge-regime-note`);
+      const pmaxEl = document.getElementById(`wedge-pmax-val`);
+
+      const pMaxFactor = 1.6 + 2.4 * Math.pow(eps, 1.8);
+      const pMaxMPa = (p / 1e6) * (n === 0 ? 0 : pMaxFactor);
+
+      if (h0El) h0El.textContent = `${h0_um.toFixed(1)} µm`;
+      if (epsEl) epsEl.textContent = eps.toFixed(2);
+      if (pmaxEl) {
+        pmaxEl.textContent = n === 0
+          ? `Contacto sólido (sin presión fluida)`
+          : `Presión pico p_max ≈ ${pMaxMPa.toFixed(1)} MPa`;
+      }
+      if (regEl) {
+        regEl.className = `stat-delta`;
+        if (n === 0 || h0_um < 2) {
+          regEl.textContent = `Lubricación límite / contacto directo`;
+          regEl.classList.add(`danger`);
+        } else if (h0_um < 8) {
+          regEl.textContent = `Película mixta (contacto parcial de asperezas)`;
+          regEl.classList.add(`warn`);
+        } else {
+          regEl.textContent = `Película hidrodinámica completa`;
+          regEl.classList.add(`ok`);
+        }
+      }
+
+      /* Render SVG schematic */
+      svg.innerHTML = ``;
+      const cx = 190;
+      const cy = 185;
+      const rBore = 112;
+      const visualCr = 26;
+      const rJournal = rBore - visualCr;
+
+      /* Attitude angle phi shifts journal center downstream of load vector */
+      let phiDeg = 0;
+      if (n === 0) {
+        phiDeg = 0;
+      } else if (h0_um < 8) {
+        phiDeg = -18 + 45 * h0_Cr; /* climbing / transitioning */
+      } else {
+        phiDeg = 20 + 58 * h0_Cr;
+      }
+      const phiRad = (phiDeg * Math.PI) / 180;
+      /* Load F points straight down (+Y). Minimum film point is at angle 90 - phi (CW rotation moves oil from left/top down-right) */
+      const disp = eps * visualCr;
+      /* With clockwise rotation, journal center shifts down and slightly left so converging wedge is on the left/bottom and h0 is at bottom-right/bottom */
+      const jx = cx - disp * Math.sin(phiRad);
+      const jy = cy + disp * Math.cos(phiRad);
+
+      /* Bearing housing ring */
+      svg.appendChild(svgEl(`circle`, {
+        cx, cy, r: rBore + 18,
+        fill: `var(--surface-metal)`, stroke: `var(--on-surface)`, 'stroke-width': 1.5
+      }));
+
+      /* Oil annulus */
+      svg.appendChild(svgEl(`circle`, {
+        cx, cy, r: rBore,
+        fill: `var(--surface-oil)`, stroke: `var(--on-surface)`, 'stroke-width': 1.5
+      }));
+
+      /* Pressure distribution lobe around lower half when spinning */
+      if (n > 0) {
+        const lobePts = [];
+        const minAng = Math.PI / 2 - phiRad;
+        for (let deg = -110; deg <= 45; deg += 5) {
+          const theta = minAng + (deg * Math.PI) / 180;
+          /* Smooth asymmetric hydrodynamic pressure profile peaking just upstream of h0 */
+          const norm = (deg + 110) / 155;
+          let pVal = 0;
+          if (deg <= 15) {
+            const u = (deg + 110) / 125;
+            pVal = Math.sin(Math.PI * Math.pow(u, 1.35)) * (0.45 + 0.55 * eps);
+          } else {
+            const u = (deg - 15) / 30;
+            pVal = Math.max(0, (1 - u) * 0.25);
+          }
+          const pr = rBore + pVal * 44;
+          lobePts.push(`${(cx + pr * Math.cos(theta)).toFixed(1)},${(cy + pr * Math.sin(theta)).toFixed(1)}`);
+        }
+        if (lobePts.length > 2) {
+          svg.appendChild(svgEl(`polygon`, {
+            points: lobePts.join(` `),
+            fill: `color-mix(in srgb, var(--data-2) 22%, transparent)`,
+            stroke: `var(--data-2)`,
+            'stroke-width': 2
+          }));
+        }
+      }
+
+      /* Journal (shaft) */
+      svg.appendChild(svgEl(`circle`, {
+        cx: jx, cy: jy, r: rJournal,
+        fill: `var(--surface-shaft)`, stroke: `var(--on-surface)`, 'stroke-width': 2
+      }));
+
+      /* Rotation arrow inside journal */
+      if (n > 0) {
+        svg.appendChild(svgEl(`path`, {
+          d: `M ${jx - 32} ${jy - 24} A 40 40 0 0 1 ${jx + 32} ${jy - 24}`,
+          fill: `none`, stroke: `var(--data-1)`, 'stroke-width': 2.5
+        }));
+        svg.appendChild(svgEl(`polygon`, {
+          points: `${jx + 35},${jy - 20} ${jx + 25},${jy - 28} ${jx + 35},${jy - 31}`,
+          fill: `var(--data-1)`
+        }));
+        svg.appendChild(svgEl(`text`, {
+          x: jx, y: jy - 40, 'text-anchor': `middle`, class: `label-story`
+        }, `ω (${n} rpm)`));
+      } else {
+        svg.appendChild(svgEl(`text`, {
+          x: jx, y: jy - 25, 'text-anchor': `middle`, class: `label-story`
+        }, `Reposo (ω = 0)`));
+      }
+
+      /* Centers and eccentricity */
+      svg.appendChild(svgEl(`circle`, { cx, cy, r: 3, fill: `var(--on-surface)` }));
+      svg.appendChild(svgEl(`circle`, { cx: jx, cy: jy, r: 3.5, fill: `var(--data-1)` }));
+      if (disp > 3) {
+        svg.appendChild(svgEl(`line`, {
+          x1: cx, y1: cy, x2: jx, y2: jy,
+          stroke: `var(--data-1)`, 'stroke-width': 1.5
+        }));
+      }
+
+      /* Load vector F pointing down */
+      svg.appendChild(svgEl(`line`, {
+        x1: jx, y1: jy, x2: jx, y2: jy + 52,
+        stroke: `var(--on-surface)`, 'stroke-width': 2
+      }));
+      svg.appendChild(svgEl(`polygon`, {
+        points: `${jx},${jy + 56} ${jx - 5},${jy + 45} ${jx + 5},${jy + 45}`,
+        fill: `var(--on-surface)`
+      }));
+      svg.appendChild(svgEl(`text`, {
+        x: jx + 9, y: jy + 46, class: `annot-text`
+      }, `Carga F`));
+
+      /* Minimum film h0 marker */
+      const minAng = Math.atan2(jy - cy, jx - cx);
+      const hx1 = jx + rJournal * Math.cos(minAng);
+      const hy1 = jy + rJournal * Math.sin(minAng);
+      const hx2 = cx + rBore * Math.cos(minAng);
+      const hy2 = cy + rBore * Math.sin(minAng);
+      svg.appendChild(svgEl(`line`, {
+        x1: hx1, y1: hy1, x2: hx2, y2: hy2,
+        stroke: `var(--tertiary)`, 'stroke-width': 2.5
+      }));
+
+      /* Labels on schematic */
+      svg.appendChild(svgEl(`text`, { x: cx, y: 24, 'text-anchor': `middle`, class: `annot-text` }, `Cojinete estacionario (holgura exagerada)`));
+      svg.appendChild(svgEl(`text`, { x: cx, y: 342, 'text-anchor': `middle`, class: `label-compare` }, n > 0 ? `Perfil de presión hidrodinámica p(θ)` : `Contacto metálico directo en el fondo`));
+
+      /* Right side panel: Unwrapped pressure curve p(theta) */
+      const px0 = 385;
+      const py0 = 265;
+      const pw = 265;
+      const ph = 185;
+
+      svg.appendChild(svgEl(`text`, { x: px0, y: 54, class: `chart-title`, style: `font-size: 13px;` }, `Distribución de presión en la cuña`));
+      svg.appendChild(svgEl(`text`, { x: px0, y: 70, class: `chart-sub`, style: `font-size: 11px;` }, `Presión p (MPa) vs. posición angular θ`));
+
+      /* Gridlines */
+      [0.25, 0.5, 0.75, 1.0].forEach(frac => {
+        const gy = py0 - frac * ph;
+        svg.appendChild(svgEl(`line`, { x1: px0, y1: gy, x2: px0 + pw, y2: gy, class: `gridline` }));
+      });
+      svg.appendChild(svgEl(`line`, { x1: px0, y1: py0, x2: px0 + pw, y2: py0, class: `baseline` }));
+
+      /* Axis ticks */
+      svg.appendChild(svgEl(`text`, { x: px0, y: py0 + 16, class: `axis-tick` }, `Entrada cuña`));
+      svg.appendChild(svgEl(`text`, { x: px0 + pw * 0.68, y: py0 + 16, 'text-anchor': `middle`, class: `label-story` }, `h0`));
+      svg.appendChild(svgEl(`text`, { x: px0 + pw, y: py0 + 16, 'text-anchor': `end`, class: `axis-tick` }, `Zona divergente`));
+
+      /* Vertical dashed line at h0 */
+      const h0x = px0 + pw * 0.68;
+      svg.appendChild(svgEl(`line`, { x1: h0x, y1: py0 - ph, x2: h0x, y2: py0, class: `gridline` }));
+
+      if (n > 0) {
+        const pathPts = [];
+        let peakX = h0x;
+        let peakY = py0;
+        for (let i = 0; i <= 60; i++) {
+          const u = i / 60;
+          let val = 0;
+          if (u <= 0.76) {
+            const w = u / 0.76;
+            val = Math.sin(Math.PI * Math.pow(w, 1.5)) * (0.25 + 0.75 * Math.min(1, pMaxMPa / 12));
+          } else {
+            val = 0;
+          }
+          const x = px0 + u * pw;
+          const y = py0 - val * ph;
+          if (y < peakY) { peakY = y; peakX = x; }
+          pathPts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+        }
+        svg.appendChild(svgEl(`path`, {
+          d: pathPts.join(` `),
+          class: `series-compare`,
+          'stroke-width': 3
+        }));
+        svg.appendChild(svgEl(`circle`, { cx: peakX, cy: peakY, r: 4, class: `series-compare-end` }));
+        svg.appendChild(svgEl(`text`, {
+          x: Math.min(px0 + pw - 50, peakX + 8), y: Math.max(85, peakY - 8),
+          class: `label-compare`
+        }, `p_max = ${pMaxMPa.toFixed(1)} MPa`));
+      } else {
+        svg.appendChild(svgEl(`text`, {
+          x: px0 + pw / 2, y: py0 - 70, 'text-anchor': `middle`, class: `label-story`
+        }, `Sin cuña fluida activa (n = 0 rpm)`));
+      }
+    }
+
+    /* =========================================================================
+       2. STRIBECK & PETROFF CURVE (Section 3)
+       ========================================================================= */
+    function updateStribeck() {
+      const muEl = document.getElementById(`slider-str-mu`);
+      const rpmEl = document.getElementById(`slider-str-rpm`);
+      const pEl = document.getElementById(`slider-str-p`);
+      const rcEl = document.getElementById(`slider-str-rc`);
+      const svg = document.getElementById(`stribeck-svg`);
+      if (!muEl || !rpmEl || !pEl || !rcEl || !svg) return;
+
+      const mu = parseFloat(muEl.value);
+      const n = parseFloat(rpmEl.value);
+      const p_MPa = parseFloat(pEl.value);
+      const RC = parseFloat(rcEl.value);
+
+      const rMu = document.getElementById(`readout-str-mu`);
+      const rRpm = document.getElementById(`readout-str-rpm`);
+      const rP = document.getElementById(`readout-str-p`);
+      const rRc = document.getElementById(`readout-str-rc`);
+      if (rMu) rMu.textContent = `${mu.toFixed(3)} Pa·s`;
+      if (rRpm) rRpm.textContent = `${n} rpm`;
+      if (rP) rP.textContent = `${p_MPa.toFixed(1)} MPa`;
+      if (rRc) rRc.textContent = `${RC}`;
+
+      const ns = n / 60;
+      const p = p_MPa * 1e6;
+      const param = (mu * ns) / p; /* dimensionless mu*ns/p */
+      const S = RC * RC * param;
+
+      /* Stribeck composite friction model for given R/Cr */
+      function stribeckF(prm) {
+        const sVal = RC * RC * prm;
+        const rb = evalRB('1', sVal);
+        const fHydro = rb.fRC / RC;
+        const hRatio = rb.h0_Cr;
+        /* Mixed/boundary transition when h0/Cr drops below ~0.12 (S < 0.025) */
+        const mixWeight = 1 / (1 + Math.exp((hRatio - 0.095) / 0.022));
+        const fLim = 0.11;
+        return fHydro * (1 - mixWeight) + fLim * mixWeight;
+      }
+
+      const fReal = stribeckF(param);
+      const fPetroff = 2 * Math.PI * Math.PI * param * RC;
+
+      const sValEl = document.getElementById(`str-s-val`);
+      const fRealEl = document.getElementById(`str-f-real`);
+      const fPetEl = document.getElementById(`str-f-petroff`);
+
+      if (sValEl) sValEl.textContent = S < 0.01 ? S.toFixed(4) : S.toFixed(3);
+      if (fPetEl) fPetEl.textContent = `f Petroff = ${fPetroff.toFixed(4)}`;
+      if (fRealEl) {
+        let zone = `Régimen hidrodinámico`;
+        if (S < 0.012) zone = `Lubricación límite`;
+        else if (S < 0.032) zone = `Película mixta (inestable)`;
+        fRealEl.textContent = `f real = ${fReal.toFixed(4)} · ${zone}`;
+      }
+
+      /* Render Stribeck SVG */
+      svg.innerHTML = ``;
+      const ml = 58, mr = 115, mt = 32, mb = 48;
+      const w = 680 - ml - mr;
+      const h = 360 - mt - mb;
+
+      /* x axis: log10(mu*ns/p) from -9 to -5 */
+      const xMin = -9.0;
+      const xMax = -5.0;
+      /* y axis: f from 0 to 0.12 */
+      const yMax = 0.12;
+
+      const mapX = logP => ml + ((Math.max(xMin, Math.min(xMax, logP)) - xMin) / (xMax - xMin)) * w;
+      const mapY = fVal => mt + h - (Math.min(yMax, Math.max(0, fVal)) / yMax) * h;
+
+      /* Shaded mixed zone (approx S between 0.012 and 0.032) */
+      const xMix1 = mapX(Math.log10(0.010 / (RC * RC)));
+      const xMix2 = mapX(Math.log10(0.032 / (RC * RC)));
+      svg.appendChild(svgEl(`rect`, {
+        x: xMix1, y: mt, width: Math.max(4, xMix2 - xMix1), height: h,
+        fill: `var(--surface-mixed)`
+      }));
+      svg.appendChild(svgEl(`text`, {
+        x: (xMix1 + xMix2) / 2, y: mt + 16, 'text-anchor': `middle`, class: `label-story`
+      }, `Mixta`));
+
+      /* Zone labels */
+      svg.appendChild(svgEl(`text`, { x: ml + 8, y: mt + 16, class: `axis-tick` }, `Lubricación límite`));
+      svg.appendChild(svgEl(`text`, { x: ml + w - 8, y: mt + 16, 'text-anchor': `end`, class: `axis-tick` }, `Película completa (hidrodinámica)`));
+
+      /* Gridlines Y */
+      [0.02, 0.04, 0.06, 0.08, 0.10, 0.12].forEach(yv => {
+        const y = mapY(yv);
+        svg.appendChild(svgEl(`line`, { x1: ml, y1: y, x2: ml + w, y2: y, class: `gridline` }));
+        svg.appendChild(svgEl(`text`, { x: ml - 8, y: y + 4, 'text-anchor': `end`, class: `axis-tick` }, yv.toFixed(2)));
+      });
+      svg.appendChild(svgEl(`line`, { x1: ml, y1: mapY(0), x2: ml + w, y2: mapY(0), class: `baseline` }));
+      svg.appendChild(svgEl(`text`, { x: ml - 8, y: mapY(0) + 4, 'text-anchor': `end`, class: `axis-tick` }, `0.00`));
+
+      /* X ticks */
+      [-9, -8, -7, -6, -5].forEach(exp => {
+        const x = mapX(exp);
+        svg.appendChild(svgEl(`line`, { x1: x, y1: mt, x2: x, y2: mt + h, class: `gridline` }));
+        svg.appendChild(svgEl(`text`, { x, y: mt + h + 18, 'text-anchor': `middle`, class: `axis-tick` }, `10^${exp}`));
+      });
+      svg.appendChild(svgEl(`text`, { x: ml + w / 2, y: mt + h + 38, 'text-anchor': `middle`, class: `axis-tick` }, `Parámetro del cojinete μ·ns / p (adimensional)`));
+      svg.appendChild(svgEl(`text`, { x: 14, y: mt + h / 2, transform: `rotate(-90 14 ${mt + h / 2})`, 'text-anchor': `middle`, class: `axis-tick` }, `Coeficiente de fricción f`));
+
+      /* Petroff curve (dashed comparison blue) */
+      const petPts = [];
+      let petEnd = null;
+      for (let i = 0; i <= 100; i++) {
+        const lx = xMin + (i / 100) * (xMax - xMin);
+        const prm = Math.pow(10, lx);
+        const fp = 2 * Math.PI * Math.PI * prm * RC;
+        if (fp <= yMax) {
+          const pt = [mapX(lx), mapY(fp)];
+          petPts.push(`${petPts.length === 0 ? 'M' : 'L'} ${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`);
+          petEnd = pt;
+        }
+      }
+      if (petPts.length > 1) {
+        svg.appendChild(svgEl(`path`, {
+          d: petPts.join(` `),
+          class: `series-compare`,
+          'stroke-dasharray': `5 4`
+        }));
+        if (petEnd) {
+          svg.appendChild(svgEl(`circle`, { cx: petEnd[0], cy: petEnd[1], r: 3.5, class: `series-compare-end` }));
+          svg.appendChild(svgEl(`text`, { x: petEnd[0] + 7, y: petEnd[1] + 4, class: `label-compare` }, `Petroff (e = 0)`));
+        }
+      }
+
+      /* Stribeck curve (story orange) */
+      const strPts = [];
+      let strEnd = null;
+      for (let i = 0; i <= 120; i++) {
+        const lx = xMin + (i / 120) * (xMax - xMin);
+        const prm = Math.pow(10, lx);
+        const fs = stribeckF(prm);
+        const pt = [mapX(lx), mapY(fs)];
+        strPts.push(`${i === 0 ? 'M' : 'L'} ${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`);
+        strEnd = pt;
+      }
+      svg.appendChild(svgEl(`path`, { d: strPts.join(` `), class: `series-story` }));
+      if (strEnd) {
+        svg.appendChild(svgEl(`circle`, { cx: strEnd[0], cy: strEnd[1], r: 4, class: `series-story-end` }));
+        svg.appendChild(svgEl(`text`, { x: strEnd[0] + 7, y: strEnd[1] + 12, class: `label-story` }, `Curva Stribeck`));
+      }
+
+      /* Active Operating Marker */
+      const logOp = Math.log10(param);
+      const ox = mapX(logOp);
+      const oy = mapY(fReal);
+      svg.appendChild(svgEl(`line`, { x1: ox, y1: mt, x2: ox, y2: mt + h, stroke: `var(--on-surface)`, 'stroke-width': 1, 'stroke-dasharray': `3 3` }));
+      svg.appendChild(svgEl(`circle`, { cx: ox, cy: oy, r: 6, fill: `var(--background)`, stroke: `var(--on-surface)`, 'stroke-width': 2.5 }));
+      svg.appendChild(svgEl(`text`, {
+        x: ox + (ox > ml + w * 0.65 ? -10 : 10),
+        y: Math.max(mt + 34, oy - 12),
+        'text-anchor': ox > ml + w * 0.65 ? `end` : `start`,
+        class: `annot-text`
+      }, `Punto operativo (f = ${fReal.toFixed(4)})`));
+    }
+
+    /* =========================================================================
+       3. RAIMONDI & BOYD CHARTS (Section 4)
+       ========================================================================= */
+    let activeRBLD = '1';
+
+    function setRB_LD(ldKey) {
+      activeRBLD = ldKey;
+      const btns = document.querySelectorAll(`#rb-ld-buttons .chip`);
+      btns.forEach(b => {
+        if (b.dataset.ld === ldKey) b.classList.add(`is-active`);
+        else b.classList.remove(`is-active`);
+      });
+      updateRBCharts();
+    }
+
+    function updateRBCharts() {
+      const sSlider = document.getElementById(`slider-rb-s`);
+      const svgH0 = document.getElementById(`rb-h0-svg`);
+      const svgF = document.getElementById(`rb-f-svg`);
+      if (!sSlider || !svgH0 || !svgF) return;
+
+      const logS = parseFloat(sSlider.value);
+      const S = Math.pow(10, logS);
+      const res = evalRB(activeRBLD, S);
+
+      const rS = document.getElementById(`readout-rb-s`);
+      const rMain = document.getElementById(`rb-readout-main`);
+      const rSub = document.getElementById(`rb-readout-sub`);
+      if (rS) rS.textContent = S < 0.1 ? S.toFixed(3) : S.toFixed(2);
+      if (rMain) rMain.textContent = `h0/Cr = ${res.h0_Cr.toFixed(2)}`;
+      if (rSub) rSub.textContent = `f(R/Cr) = ${res.fRC.toFixed(2)}`;
+
+      /* Chart A: h0/Cr vs S (log S from -2.2 to 0.9, y from 0 to 1.0) */
+      drawRBPlot(svgH0, {
+        title: `Variable de espesor de película h0 / Cr`,
+        yLabel: `h0 / Cr`,
+        yLog: false,
+        yMin: 0,
+        yMax: 1.0,
+        yTicks: [0.2, 0.4, 0.6, 0.8, 1.0],
+        getVal: (ld, s) => evalRB(ld, s).h0_Cr,
+        curS: S,
+        curVal: res.h0_Cr,
+        valFmt: v => v.toFixed(2),
+        showPetroff: false
+      });
+
+      /* Chart B: f(R/Cr) vs S (log-log: y from 0.2 to 100) */
+      drawRBPlot(svgF, {
+        title: `Variable de coeficiente de fricción f(R / Cr)`,
+        yLabel: `f(R / Cr)`,
+        yLog: true,
+        yMin: Math.log10(0.2),
+        yMax: Math.log10(100),
+        yTicks: [0.5, 1, 2, 5, 10, 20, 50, 100],
+        getVal: (ld, s) => evalRB(ld, s).fRC,
+        curS: S,
+        curVal: res.fRC,
+        valFmt: v => v.toFixed(2),
+        showPetroff: true
+      });
+    }
+
+    function drawRBPlot(svg, cfg) {
+      svg.innerHTML = ``;
+      const ml = 50, mr = 64, mt = 32, mb = 44;
+      const w = 460 - ml - mr;
+      const h = 320 - mt - mb;
+      const xMin = -2.2;
+      const xMax = 0.9;
+
+      const mapX = s => ml + ((Math.log10(s) - xMin) / (xMax - xMin)) * w;
+      const mapY = v => {
+        const val = cfg.yLog ? Math.log10(Math.max(0.2, v)) : v;
+        return mt + h - ((val - cfg.yMin) / (cfg.yMax - cfg.yMin)) * h;
+      };
+
+      svg.appendChild(svgEl(`text`, { x: ml, y: 18, class: `chart-title`, style: `font-size: 13px;` }, cfg.title));
+
+      /* Y gridlines */
+      cfg.yTicks.forEach(t => {
+        const y = mapY(t);
+        svg.appendChild(svgEl(`line`, { x1: ml, y1: y, x2: ml + w, y2: y, class: `gridline` }));
+        svg.appendChild(svgEl(`text`, { x: ml - 6, y: y + 4, 'text-anchor': `end`, class: `axis-tick` }, String(t)));
+      });
+      svg.appendChild(svgEl(`line`, { x1: ml, y1: mt + h, x2: ml + w, y2: mt + h, class: `baseline` }));
+
+      /* X ticks */
+      [0.01, 0.05, 0.1, 0.5, 1, 5].forEach(sTick => {
+        const x = mapX(sTick);
+        svg.appendChild(svgEl(`line`, { x1: x, y1: mt, x2: x, y2: mt + h, class: `gridline` }));
+        svg.appendChild(svgEl(`text`, { x, y: mt + h + 16, 'text-anchor': `middle`, class: `axis-tick` }, String(sTick)));
+      });
+      svg.appendChild(svgEl(`text`, { x: ml + w / 2, y: mt + h + 35, 'text-anchor': `middle`, class: `axis-tick` }, `Número de Sommerfeld S`));
+
+      /* Context curves first, then active curve on top */
+      const lds = ['0.25', '0.5', '1', 'inf'];
+      lds.filter(k => k !== activeRBLD).forEach(ld => {
+        drawOneRBCurve(svg, ld, cfg, mapX, mapY, false);
+      });
+
+      if (cfg.showPetroff) {
+        const petPts = [];
+        for (let i = 0; i <= 50; i++) {
+          const s = Math.pow(10, xMin + (i / 50) * (xMax - xMin));
+          const val = 2 * Math.PI * Math.PI * s;
+          if (val >= 0.2 && val <= 100) {
+            petPts.push(`${petPts.length === 0 ? 'M' : 'L'} ${mapX(s).toFixed(1)} ${mapY(val).toFixed(1)}`);
+          }
+        }
+        if (petPts.length > 1) {
+          svg.appendChild(svgEl(`path`, { d: petPts.join(` `), class: `series-compare`, 'stroke-dasharray': `4 3` }));
+        }
+      }
+
+      drawOneRBCurve(svg, activeRBLD, cfg, mapX, mapY, true);
+
+      /* Active point marker + crosshairs */
+      const cx = mapX(cfg.curS);
+      const cy = mapY(cfg.curVal);
+      svg.appendChild(svgEl(`line`, { x1: cx, y1: cy, x2: cx, y2: mt + h, stroke: `var(--on-surface)`, 'stroke-width': 1, 'stroke-dasharray': `2 2` }));
+      svg.appendChild(svgEl(`line`, { x1: ml, y1: cy, x2: cx, y2: cy, stroke: `var(--on-surface)`, 'stroke-width': 1, 'stroke-dasharray': `2 2` }));
+      svg.appendChild(svgEl(`circle`, { cx, cy, r: 5.5, fill: `var(--data-1)`, stroke: `var(--background)`, 'stroke-width': 1.5 }));
+      svg.appendChild(svgEl(`text`, {
+        x: cx + (cx > ml + w * 0.65 ? -8 : 8),
+        y: Math.max(mt + 14, cy - 8),
+        'text-anchor': cx > ml + w * 0.65 ? `end` : `start`,
+        class: `annot-text`
+      }, cfg.valFmt(cfg.curVal)));
+    }
+
+    function drawOneRBCurve(svg, ld, cfg, mapX, mapY, isActive) {
+      const pts = [];
+      let endPt = null;
+      const xMin = -2.2;
+      const xMax = 0.9;
+      for (let i = 0; i <= 70; i++) {
+        const s = Math.pow(10, xMin + (i / 70) * (xMax - xMin));
+        const val = cfg.getVal(ld, s);
+        if (cfg.yLog && (val < 0.2 || val > 100)) continue;
+        const x = mapX(s);
+        const y = mapY(val);
+        pts.push(`${pts.length === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+        endPt = [x, y];
+      }
+      if (pts.length > 1) {
+        svg.appendChild(svgEl(`path`, {
+          d: pts.join(` `),
+          class: isActive ? `series-story` : `series-context`
+        }));
+        if (endPt) {
+          if (isActive) {
+            svg.appendChild(svgEl(`circle`, { cx: endPt[0], cy: endPt[1], r: 3.5, class: `series-story-end` }));
+          }
+          const lbl = ld === 'inf' ? `∞` : ld;
+          svg.appendChild(svgEl(`text`, {
+            x: endPt[0] + 5, y: endPt[1] + 4,
+            class: isActive ? `label-story` : `label-context`
+          }, `L/D=${lbl}`));
+        }
+      }
+    }
+
+    /* =========================================================================
+       4. THERMAL EQUILIBRIUM & OPERATING CURVE (Section 5)
+       ========================================================================= */
+    function updateThermalSim() {
+      const oilSel = document.getElementById(`select-therm-oil`);
+      const loadEl = document.getElementById(`slider-therm-load`);
+      const rpmEl = document.getElementById(`slider-therm-rpm`);
+      const coolEl = document.getElementById(`slider-therm-cool`);
+      const tambEl = document.getElementById(`slider-therm-tamb`);
+      const viscSvg = document.getElementById(`visc-svg`);
+      const thermSvg = document.getElementById(`thermal-svg`);
+      if (!oilSel || !loadEl || !rpmEl || !coolEl || !tambEl || !viscSvg || !thermSvg) return;
+
+      const oilKey = oilSel.value;
+      const F_kN = parseFloat(loadEl.value);
+      const n = parseFloat(rpmEl.value);
+      const K = parseFloat(coolEl.value);
+      const Tamb = parseFloat(tambEl.value);
+
+      const rLoad = document.getElementById(`readout-therm-load`);
+      const rRpm = document.getElementById(`readout-therm-rpm`);
+      const rCool = document.getElementById(`readout-therm-cool`);
+      const rTamb = document.getElementById(`readout-therm-tamb`);
+      if (rLoad) rLoad.textContent = `${F_kN.toFixed(1)} kN`;
+      if (rRpm) rRpm.textContent = `${n} rpm`;
+      if (rCool) rCool.textContent = `${K.toFixed(1)} W/°C`;
+      if (rTamb) rTamb.textContent = `${Tamb} °C`;
+
+      /* Bearing geometry for thermal simulator: D=60 mm, L=45 mm (L/D=0.75 ~ interpolate 0.5/1), Cd=0.08 mm */
+      const D = 0.060;
+      const R = D / 2;
+      const L = 0.045;
+      const Cr = 0.040e-3; /* 40 um */
+      const RC = R / Cr; /* 750 */
+      const F = F_kN * 1000;
+      const p = F / (L * D);
+      const ns = n / 60;
+      const U = Math.PI * D * ns;
+
+      function calcPointAtT(T) {
+        const mu = getOilViscosity(oilKey, T);
+        const S = RC * RC * (mu * ns / p);
+        const rb = evalRB('1', S);
+        const h0_um = rb.h0_Cr * 40;
+        /* Mixed lubrication thermal spike when h0 < 4.5 um */
+        const mixW = 1 / (1 + Math.exp((h0_um - 4.0) / 0.8));
+        const fHydro = rb.fRC / RC;
+        const f = fHydro * (1 - mixW) + 0.085 * mixW;
+        const Hg = f * F * U;
+        const Hd = Math.max(0, K * (T - Tamb));
+        return { T, mu, S, h0_um, f, Hg, Hd };
+      }
+
+      /* Sample T from 20 to 115 °C */
+      const samples = [];
+      for (let T = 20; T <= 115; T += 1) {
+        samples.push(calcPointAtT(T));
+      }
+
+      /* Find stable intersection where Hg crosses Hd from above */
+      let opPt = null;
+      for (let i = 0; i < samples.length - 1; i++) {
+        const a = samples[i];
+        const b = samples[i + 1];
+        const diffA = a.Hg - a.Hd;
+        const diffB = b.Hg - b.Hd;
+        if (diffA >= 0 && diffB < 0) {
+          const frac = diffA / (diffA - diffB);
+          const T_int = a.T + frac;
+          opPt = calcPointAtT(T_int);
+          break;
+        }
+      }
+
+      /* Update stat tiles */
+      const topEl = document.getElementById(`therm-top-val`);
+      const stEl = document.getElementById(`therm-status-val`);
+      const muEl = document.getElementById(`therm-mu-val`);
+      const sEl = document.getElementById(`therm-s-val`);
+      const h0El = document.getElementById(`therm-h0-val`);
+      const fEl = document.getElementById(`therm-f-val`);
+      const pfEl = document.getElementById(`therm-pf-val`);
+      const hpEl = document.getElementById(`therm-hp-val`);
+
+      if (opPt && opPt.h0_um >= 4.5) {
+        if (topEl) topEl.textContent = `${opPt.T.toFixed(1)} °C`;
+        if (muEl) muEl.textContent = `${opPt.mu.toFixed(4)} Pa·s`;
+        if (sEl) sEl.textContent = `S = ${opPt.S.toFixed(3)}`;
+        if (h0El) h0El.textContent = `${opPt.h0_um.toFixed(1)} µm`;
+        if (fEl) fEl.textContent = `f = ${opPt.f.toFixed(4)}`;
+        if (pfEl) pfEl.textContent = `${Math.round(opPt.Hg)} W`;
+        if (hpEl) hpEl.textContent = `${(opPt.Hg / 745.7).toFixed(3)} hp`;
+        if (stEl) {
+          stEl.className = `stat-delta`;
+          if (opPt.T <= 70) {
+            stEl.textContent = `Estable bajo límite de 70 °C`;
+            stEl.classList.add(`ok`);
+          } else {
+            stEl.textContent = `Excede 70 °C (oxidación acelerada)`;
+            stEl.classList.add(`warn`);
+          }
+        }
+      } else {
+        if (topEl) topEl.textContent = `Sin equilibrio`;
+        if (stEl) {
+          stEl.className = `stat-delta danger`;
+          stEl.textContent = `Riesgo de colapso térmico / gripaje`;
+        }
+        if (muEl) muEl.textContent = `—`;
+        if (sEl) sEl.textContent = `Suba SAE o enfriamiento K`;
+        if (h0El) h0El.textContent = `< 4.5 µm`;
+        if (fEl) fEl.textContent = `Zona mixta`;
+        if (pfEl) pfEl.textContent = `> ${Math.round(samples[samples.length - 1].Hd)} W`;
+        if (hpEl) hpEl.textContent = `Descontrol térmico`;
+      }
+
+      /* Draw Left Chart: mu(T) */
+      drawViscPlot(viscSvg, oilKey, opPt);
+      /* Draw Right Chart: Hg(T) vs Hd(T) */
+      drawThermalPlot(thermSvg, samples, opPt);
+    }
+
+    function drawViscPlot(svg, activeOilKey, opPt) {
+      svg.innerHTML = ``;
+      const ml = 54, mr = 64, mt = 32, mb = 44;
+      const w = 460 - ml - mr;
+      const h = 320 - mt - mb;
+      const tMin = 20, tMax = 100;
+      const yMin = Math.log10(0.003);
+      const yMax = Math.log10(0.5);
+
+      const mapX = t => ml + ((t - tMin) / (tMax - tMin)) * w;
+      const mapY = mu => mt + h - ((Math.log10(Math.max(0.003, Math.min(0.5, mu))) - yMin) / (yMax - yMin)) * h;
+
+      svg.appendChild(svgEl(`text`, { x: ml, y: 18, class: `chart-title`, style: `font-size: 13px;` }, `Viscosidad dinámica μ(T) de aceites SAE`));
+
+      [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5].forEach(yv => {
+        const y = mapY(yv);
+        svg.appendChild(svgEl(`line`, { x1: ml, y1: y, x2: ml + w, y2: y, class: `gridline` }));
+        svg.appendChild(svgEl(`text`, { x: ml - 6, y: y + 4, 'text-anchor': `end`, class: `axis-tick` }, yv < 0.01 ? yv.toFixed(3) : yv.toFixed(2)));
+      });
+      svg.appendChild(svgEl(`line`, { x1: ml, y1: mt + h, x2: ml + w, y2: mt + h, class: `baseline` }));
+
+      [20, 40, 60, 70, 80, 100].forEach(t => {
+        const x = mapX(t);
+        svg.appendChild(svgEl(`line`, { x1: x, y1: mt, x2: x, y2: mt + h, class: `gridline` }));
+        svg.appendChild(svgEl(`text`, { x, y: mt + h + 16, 'text-anchor': `middle`, class: t === 70 ? `label-story` : `axis-tick` }, `${t}°C`));
+      });
+      svg.appendChild(svgEl(`text`, { x: ml + w / 2, y: mt + h + 35, 'text-anchor': `middle`, class: `axis-tick` }, `Temperatura del aceite T (°C)`));
+
+      /* 70C limit vertical rule */
+      const x70 = mapX(70);
+      svg.appendChild(svgEl(`line`, { x1: x70, y1: mt, x2: x70, y2: mt + h, stroke: `var(--tertiary)`, 'stroke-width': 1.2, 'stroke-dasharray': `4 3` }));
+
+      const oilKeys = Object.keys(SAE_OILS);
+      oilKeys.filter(k => k !== activeOilKey).forEach(k => drawOilCurve(svg, k, false, mapX, mapY));
+      drawOilCurve(svg, activeOilKey, true, mapX, mapY);
+
+      if (opPt && opPt.T >= tMin && opPt.T <= tMax) {
+        const cx = mapX(opPt.T);
+        const cy = mapY(opPt.mu);
+        svg.appendChild(svgEl(`circle`, { cx, cy, r: 5.5, fill: `var(--data-1)`, stroke: `var(--background)`, 'stroke-width': 1.5 }));
+        svg.appendChild(svgEl(`text`, {
+          x: cx + (cx > ml + w * 0.65 ? -8 : 8),
+          y: cy - 8,
+          'text-anchor': cx > ml + w * 0.65 ? `end` : `start`,
+          class: `annot-text`
+        }, `Top = ${opPt.T.toFixed(1)}°C`));
+      }
+    }
+
+    function drawOilCurve(svg, key, isActive, mapX, mapY) {
+      const pts = [];
+      let endPt = null;
+      for (let t = 20; t <= 100; t += 4) {
+        const mu = getOilViscosity(key, t);
+        const x = mapX(t);
+        const y = mapY(mu);
+        pts.push(`${pts.length === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+        endPt = [x, y];
+      }
+      svg.appendChild(svgEl(`path`, { d: pts.join(` `), class: isActive ? `series-story` : `series-context` }));
+      if (endPt) {
+        if (isActive) {
+          svg.appendChild(svgEl(`circle`, { cx: endPt[0], cy: endPt[1], r: 3.5, class: `series-story-end` }));
+        }
+        svg.appendChild(svgEl(`text`, {
+          x: endPt[0] + 5, y: endPt[1] + 4,
+          class: isActive ? `label-story` : `label-context`
+        }, SAE_OILS[key].label));
+      }
+    }
+
+    function drawThermalPlot(svg, samples, opPt) {
+      svg.innerHTML = ``;
+      const ml = 50, mr = 58, mt = 32, mb = 44;
+      const w = 460 - ml - mr;
+      const h = 320 - mt - mb;
+      const tMin = 20, tMax = 115;
+
+      /* Dynamic Y max based on hydrodynamic + dissipation range, capped cleanly so spike doesn't squash curves */
+      const hdMax = samples[samples.length - 1].Hd;
+      const yMax = Math.max(300, Math.min(1200, Math.ceil(Math.max(hdMax * 1.25, samples[0].Hg * 1.3) / 100) * 100));
+
+      const mapX = t => ml + ((t - tMin) / (tMax - tMin)) * w;
+      const mapY = val => mt + h - (Math.min(yMax, Math.max(0, val)) / yMax) * h;
+
+      svg.appendChild(svgEl(`text`, { x: ml, y: 18, class: `chart-title`, style: `font-size: 13px;` }, `Balance térmico: Calor generado vs. disipado`));
+
+      const stepY = yMax <= 400 ? 100 : 200;
+      for (let yv = stepY; yv <= yMax; yv += stepY) {
+        const y = mapY(yv);
+        svg.appendChild(svgEl(`line`, { x1: ml, y1: y, x2: ml + w, y2: y, class: `gridline` }));
+        svg.appendChild(svgEl(`text`, { x: ml - 6, y: y + 4, 'text-anchor': `end`, class: `axis-tick` }, `${yv}W`));
+      }
+      svg.appendChild(svgEl(`line`, { x1: ml, y1: mapY(0), x2: ml + w, y2: mapY(0), class: `baseline` }));
+
+      [20, 40, 60, 70, 80, 100].forEach(t => {
+        const x = mapX(t);
+        svg.appendChild(svgEl(`line`, { x1: x, y1: mt, x2: x, y2: mt + h, class: `gridline` }));
+        svg.appendChild(svgEl(`text`, { x, y: mt + h + 16, 'text-anchor': `middle`, class: t === 70 ? `label-story` : `axis-tick` }, `${t}°C`));
+      });
+      svg.appendChild(svgEl(`text`, { x: ml + w / 2, y: mt + h + 35, 'text-anchor': `middle`, class: `axis-tick` }, `Temperatura de película T (°C)`));
+
+      const x70 = mapX(70);
+      svg.appendChild(svgEl(`line`, { x1: x70, y1: mt, x2: x70, y2: mt + h, stroke: `var(--tertiary)`, 'stroke-width': 1.2, 'stroke-dasharray': `4 3` }));
+
+      /* Hd(T) line (blue comparison) */
+      const hdPts = [];
+      let hdEnd = null;
+      samples.forEach((s, idx) => {
+        if (s.Hd <= yMax) {
+          const pt = [mapX(s.T), mapY(s.Hd)];
+          hdPts.push(`${hdPts.length === 0 ? 'M' : 'L'} ${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`);
+          hdEnd = pt;
+        }
+      });
+      if (hdPts.length > 1) {
+        svg.appendChild(svgEl(`path`, { d: hdPts.join(` `), class: `series-compare` }));
+        if (hdEnd) {
+          svg.appendChild(svgEl(`circle`, { cx: hdEnd[0], cy: hdEnd[1], r: 3.5, class: `series-compare-end` }));
+          svg.appendChild(svgEl(`text`, { x: hdEnd[0] + 5, y: hdEnd[1] + 4, class: `label-compare` }, `Hd(T)`));
+        }
+      }
+
+      /* Hg(T) curve (story orange) */
+      const hgPts = [];
+      let hgEnd = null;
+      samples.forEach(s => {
+        const clampedHg = Math.min(yMax, s.Hg);
+        const pt = [mapX(s.T), mapY(clampedHg)];
+        hgPts.push(`${hgPts.length === 0 ? 'M' : 'L'} ${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`);
+        hgEnd = pt;
+      });
+      if (hgPts.length > 1) {
+        svg.appendChild(svgEl(`path`, { d: hgPts.join(` `), class: `series-story` }));
+        if (hgEnd) {
+          svg.appendChild(svgEl(`circle`, { cx: hgEnd[0], cy: hgEnd[1], r: 3.5, class: `series-story-end` }));
+          svg.appendChild(svgEl(`text`, { x: hgEnd[0] + 5, y: hgEnd[1] + 4, class: `label-story` }, `Hg(T)`));
+        }
+      }
+
+      /* Equilibrium point */
+      if (opPt && opPt.h0_um >= 4.5 && opPt.Hg <= yMax) {
+        const cx = mapX(opPt.T);
+        const cy = mapY(opPt.Hg);
+        svg.appendChild(svgEl(`line`, { x1: cx, y1: cy, x2: cx, y2: mt + h, stroke: `var(--on-surface)`, 'stroke-width': 1, 'stroke-dasharray': `2 2` }));
+        svg.appendChild(svgEl(`circle`, { cx, cy, r: 6, fill: `var(--background)`, stroke: `var(--on-surface)`, 'stroke-width': 2.5 }));
+        svg.appendChild(svgEl(`text`, {
+          x: cx + (cx > ml + w * 0.65 ? -10 : 10),
+          y: Math.max(mt + 16, cy - 10),
+          'text-anchor': cx > ml + w * 0.65 ? `end` : `start`,
+          class: `annot-text`
+        }, `Equilibrio (${opPt.T.toFixed(1)}°C, ${Math.round(opPt.Hg)}W)`));
+      }
+    }
+
+    /* =========================================================================
+       5. 14-STEP HYDRODYNAMIC DESIGN CALCULATOR (Section 6)
+       ========================================================================= */
+    function loadDesignPreset(preset) {
+      const FEl = document.getElementById(`inp-calc-F`);
+      const nEl = document.getElementById(`inp-calc-n`);
+      const DEl = document.getElementById(`inp-calc-D`);
+      const ldEl = document.getElementById(`inp-calc-ld`);
+      const cdEl = document.getElementById(`inp-calc-cd`);
+      const h0El = document.getElementById(`inp-calc-h0`);
+      const tEl = document.getElementById(`inp-calc-tmax`);
+      const oEl = document.getElementById(`inp-calc-oil`);
+      if (!FEl || !nEl || !DEl || !ldEl || !cdEl || !h0El || !tEl || !oEl) return;
+
+      [`preset-mott`, `preset-reductor`, `preset-transportador`].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.classList.remove(`is-active`);
+      });
+
+      if (preset === `mott`) {
+        FEl.value = 6672; nEl.value = 850; DEl.value = 63.5; ldEl.value = `1`;
+        cdEl.value = 0.076; h0El.value = 0.015; tEl.value = 70; oEl.value = `AUTO`;
+        const b = document.getElementById(`preset-mott`); if (b) b.classList.add(`is-active`);
+      } else if (preset === `reductor`) {
+        FEl.value = 4200; nEl.value = 1150; DEl.value = 60.0; ldEl.value = `0.5`;
+        cdEl.value = 0.075; h0El.value = 0.014; tEl.value = 70; oEl.value = `AUTO`;
+        const b = document.getElementById(`preset-reductor`); if (b) b.classList.add(`is-active`);
+      } else {
+        FEl.value = 9500; nEl.value = 600; DEl.value = 80.0; ldEl.value = `1`;
+        cdEl.value = 0.100; h0El.value = 0.018; tEl.value = 70; oEl.value = `AUTO`;
+        const b = document.getElementById(`preset-transportador`); if (b) b.classList.add(`is-active`);
+      }
+      runDesignCalc();
+    }
+
+    function runDesignCalc() {
+      const FEl = document.getElementById(`inp-calc-F`);
+      const nEl = document.getElementById(`inp-calc-n`);
+      const DEl = document.getElementById(`inp-calc-D`);
+      const ldEl = document.getElementById(`inp-calc-ld`);
+      const cdEl = document.getElementById(`inp-calc-cd`);
+      const h0El = document.getElementById(`inp-calc-h0`);
+      const tEl = document.getElementById(`inp-calc-tmax`);
+      const oEl = document.getElementById(`inp-calc-oil`);
+      const tbody = document.getElementById(`calc-steps-body`);
+      const banner = document.getElementById(`calc-status-banner`);
+      if (!FEl || !nEl || !DEl || !ldEl || !cdEl || !h0El || !tEl || !oEl || !tbody || !banner) return;
+
+      const F = Math.max(50, parseFloat(FEl.value) || 6672);
+      const n = Math.max(10, parseFloat(nEl.value) || 850);
+      const D_mm = Math.max(10, parseFloat(DEl.value) || 63.5);
+      const ldStr = ldEl.value;
+      const LD = parseFloat(ldStr);
+      const Cd_mm = Math.max(0.005, parseFloat(cdEl.value) || 0.076);
+      const h0_mm = Math.max(0.002, parseFloat(h0El.value) || 0.015);
+      const Tmax = Math.max(25, Math.min(100, parseFloat(tEl.value) || 70));
+      const oilChoice = oEl.value;
+
+      const D = D_mm / 1000;
+      const R = D / 2;
+      const L = D * LD;
+      const p = F / (L * D);
+      const Cr_mm = Cd_mm / 2;
+      const RC = (D_mm / 2) / Cr_mm;
+      const h0_Cr = Math.min(0.94, h0_mm / Cr_mm);
+      const S_req = findSFromH0Cr(ldStr, h0_Cr);
+      const ns = n / 60;
+      const mu_req = (S_req * p) / (ns * RC * RC);
+
+      /* Select oil */
+      let chosenOil = oilChoice;
+      if (oilChoice === `AUTO`) {
+        const order = [`SAE10W`, `SAE20W`, `SAE30`, `SAE40`, `SAE50`];
+        chosenOil = `SAE50`;
+        for (let i = 0; i < order.length; i++) {
+          if (getOilViscosity(order[i], Tmax) >= mu_req) {
+            chosenOil = order[i];
+            break;
+          }
+        }
+      }
+      const mu_real = getOilViscosity(chosenOil, Tmax);
+      const S_real = (mu_real * ns * RC * RC) / p;
+      const rb_real = evalRB(ldStr, S_real);
+      const h0_real_mm = rb_real.h0_Cr * Cr_mm;
+      const f_real = rb_real.fRC / RC;
+      const Tf_Nm = f_real * F * R;
+      const Pf_W = 2 * Math.PI * ns * Tf_Nm;
+      const Pf_hp = Pf_W / 745.7;
+
+      /* Banner check */
+      banner.className = `status-line`;
+      if (mu_real < mu_req) {
+        banner.classList.add(`err`);
+        banner.textContent = `Atención: ${SAE_OILS[chosenOil].label} a ${Tmax} °C tiene μ = ${mu_real.toFixed(4)} Pa·s, menor que μ_mín = ${mu_req < 0.001 ? mu_req.toExponential(2) : mu_req.toFixed(4)} Pa·s. Seleccione un aceite más viscoso o reduzca la temperatura.`;
+      } else if (p > 3.5e6) {
+        banner.classList.add(`warn`);
+        banner.textContent = `Precaución: presión proyectada p = ${(p / 1e6).toFixed(2)} MPa supera el rango industrial típico (1.4–3.4 MPa). Considere aumentar L/D o D.`;
+      } else {
+        banner.classList.add(`ok`);
+        banner.textContent = `Diseño válido con ${SAE_OILS[chosenOil].label} a ${Tmax} °C: h0 real = ${(h0_real_mm * 1000).toFixed(1)} µm (≥ ${(h0_mm * 1000).toFixed(1)} µm objetivo), fricción f = ${f_real.toFixed(4)}.`;
+      }
+
+      /* Build 14 steps rows */
+      const N_to_lb = 0.224809;
+      const mm_to_in = 1 / 25.4;
+      const Pa_to_psi = 1 / 6894.76;
+      const Pas_to_ureyn = 1e6 / 6894.76;
+      const Nm_to_lbin = 8.85075;
+
+      const rows = [
+        [`1`, `Diámetro y radio del muñón (D, R)`, `R = D / 2`, `${D_mm.toFixed(1)} mm / ${(D_mm / 2).toFixed(2)} mm`, `${(D_mm * mm_to_in).toFixed(2)} / ${(D_mm * mm_to_in / 2).toFixed(2)} pulg`],
+        [`2`, `Longitud L y presión proyectada p`, `p = F / (L · D)`, `L = ${(L * 1000).toFixed(1)} mm · p = ${(p / 1e6).toFixed(2)} MPa`, `L = ${(L * 1000 * mm_to_in).toFixed(2)} pulg · ${(p * Pa_to_psi).toFixed(0)} psi`],
+        [`3–4`, `Holgura diametral Cd, radial Cr y R/Cr`, `Cr = Cd / 2`, `Cd = ${Cd_mm.toFixed(3)} mm · R/Cr = ${Math.round(RC)}`, `Cd = ${(Cd_mm * mm_to_in).toFixed(4)} pulg · ${Math.round(RC)}`],
+        [`5–6`, `Espesor mínimo objetivo y relación h0 / Cr`, `h0 / Cr`, `h0 = ${h0_mm.toFixed(3)} mm · h0/Cr = ${h0_Cr.toFixed(2)}`, `h0 = ${(h0_mm * mm_to_in).toFixed(4)} pulg · ${h0_Cr.toFixed(2)}`],
+        [`7`, `Número de Sommerfeld requerido (S_req)`, `Raimondi-Boyd (L/D=${ldStr})`, `${S_req.toFixed(3)}`, `${S_req.toFixed(3)} (adim.)`],
+        [`8`, `Velocidad de giro en rev/s (ns)`, `ns = n / 60`, `${ns.toFixed(2)} rev/s`, `${ns.toFixed(2)} rev/s`],
+        [`9`, `Viscosidad mínima requerida (μ_mín)`, `μ = S·p / [ns·(R/Cr)²]`, `${mu_req.toFixed(4)} Pa·s`, `${(mu_req * Pas_to_ureyn).toFixed(2)} µreyn`],
+        [`10`, `Lubricante elegido a ${Tmax} °C`, `${SAE_OILS[chosenOil].label}`, `μ_real = ${mu_real.toFixed(4)} Pa·s`, `${(mu_real * Pas_to_ureyn).toFixed(2)} µreyn`],
+        [`11`, `Sommerfeld real y espesor real (S_real, h0)`, `S = μ·ns·(R/Cr)² / p`, `S = ${S_real.toFixed(3)} · h0 = ${(h0_real_mm * 1000).toFixed(1)} µm`, `h0 = ${(h0_real_mm * mm_to_in).toFixed(4)} pulg`],
+        [`12`, `Variable y coeficiente de fricción (f)`, `f = [f(R/Cr)] / (R/Cr)`, `f(R/Cr) = ${rb_real.fRC.toFixed(2)} · f = ${f_real.toFixed(4)}`, `f = ${f_real.toFixed(4)}`],
+        [`13`, `Par torsional de fricción (Tf)`, `Tf = f · F · R`, `${Tf_Nm.toFixed(3)} N·m`, `${(Tf_Nm * Nm_to_lbin).toFixed(2)} lb·pulg`],
+        [`14`, `Potencia disipada por fricción (Pf)`, `Pf = 2π·ns·Tf`, `${Pf_W.toFixed(1)} W`, `${Pf_hp.toFixed(3)} hp`]
+      ];
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="mono-cell">${r[0]}</td>
+          <td><strong>${r[1]}</strong></td>
+          <td class="mono-cell">${r[2]}</td>
+          <td class="num">${r[3]}</td>
+          <td class="num">${r[4]}</td>
+        </tr>
+      `).join(``);
+    }
+
+    /* =========================================================================
+       6. MATERIALS TABLE & FILTER (Section 8)
+       ========================================================================= */
+    const MATERIALS_DATA = [
+      {
+        name: `Bronce al plomo / fosforado (DIN 1850)`,
+        regime: `hidrodinamico`,
+        regimeLabel: `Película completa / Límite`,
+        pv: 2.6,
+        temp: 230,
+        f: `0.08 – 0.14`,
+        notes: `Estándar industrial para casquillos lisos y con valona; alta capacidad de carga y buena conductividad.`
+      },
+      {
+        name: `Bronce sinterizado impregnado en aceite`,
+        regime: `limite`,
+        regimeLabel: `Lubricación límite (autolubricado)`,
+        pv: 1.75,
+        temp: 120,
+        f: `0.08 – 0.12`,
+        notes: `Estructura porosa (15–30% aceite retenido por capilaridad); libera lubricante al calentarse el muñón.`
+      },
+      {
+        name: `Babbitt (metal blanco Sn / Pb sobre acero)`,
+        regime: `hidrodinamico`,
+        regimeLabel: `Película completa`,
+        pv: 1.8,
+        temp: 150,
+        f: `0.002 – 0.005 (HD)`,
+        notes: `Incrustabilidad y conformabilidad insuperables; estándar en chumaceras bipartidas de turbinas y motores.`
+      },
+      {
+        name: `Aleación Aluminio-Estaño (Al-Sn)`,
+        regime: `hidrodinamico`,
+        regimeLabel: `Película completa`,
+        pv: 3.1,
+        temp: 175,
+        f: `0.002 – 0.005 (HD)`,
+        notes: `Mayor resistencia a la fatiga y carga que el Babbitt; requiere muñones endurecidos y buena filtración.`
+      },
+      {
+        name: `Cojinete multicapa KU (Acero + Bronce + PTFE/Pb)`,
+        regime: `seco`,
+        regimeLabel: `Seco / Lubricación límite`,
+        pv: 1.8,
+        temp: 280,
+        f: `0.04 – 0.20`,
+        notes: `Matriz de bronce poroso recubierta de PTFE/plomo; transfiere película sólida al muñón durante el rodaje.`
+      },
+      {
+        name: `PTFE compuesto (Rulon®)`,
+        regime: `seco`,
+        regimeLabel: `Operación en seco`,
+        pv: 0.70,
+        temp: 260,
+        f: `0.10 – 0.20`,
+        notes: `Bajo coeficiente de fricción sin aceite, resistencia química extrema y operación hasta altas temperaturas.`
+      },
+      {
+        name: `Nylon y Acetal (termoplásticos técnicos)`,
+        regime: `seco`,
+        regimeLabel: `Seco / Lubricación ocasional`,
+        pv: 0.14,
+        temp: 95,
+        f: `0.15 – 0.30`,
+        notes: `Silenciosos, resistentes a la corrosión y económicos para cargas ligeras; baja conductividad térmica.`
+      }
+    ];
+
+    function filterMaterials(filterKey) {
+      const btns = document.querySelectorAll(`#mat-filter-row .chip`);
+      btns.forEach(b => {
+        if (b.dataset.filter === filterKey) b.classList.add(`is-active`);
+        else b.classList.remove(`is-active`);
+      });
+
+      const tbody = document.getElementById(`materials-tbody`);
+      if (!tbody) return;
+
+      const list = filterKey === `todos`
+        ? MATERIALS_DATA
+        : MATERIALS_DATA.filter(m => m.regime === filterKey);
+
+      const maxPV = 3.2;
+      const maxT = 280;
+
+      tbody.innerHTML = list.map(m => {
+        const pvPct = Math.min(100, Math.round((m.pv / maxPV) * 100));
+        const tPct = Math.min(100, Math.round((m.temp / maxT) * 100));
+        return `
+          <tr>
+            <td><strong>${m.name}</strong></td>
+            <td class="mono-cell">${m.regimeLabel}</td>
+            <td class="num">${m.pv.toFixed(2)} <span class="mini-track"><span class="mini-fill" style="width:${pvPct}%"></span></span></td>
+            <td class="num">${m.temp} °C <span class="mini-track"><span class="mini-fill blue" style="width:${tPct}%"></span></span></td>
+            <td class="num">${m.f}</td>
+            <td>${m.notes}</td>
+          </tr>
+        `;
+      }).join(``);
+    }
+
+    /* =========================================================================
+       INIT & SCROLL REVEAL
+       ========================================================================= */
+    document.addEventListener(`DOMContentLoaded`, function () {
+      updateWedgeViz();
+      updateStribeck();
+      updateRBCharts();
+      updateThermalSim();
+      runDesignCalc();
+      filterMaterials(`todos`);
+
+      if (typeof renderMathInElement === `function`) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`, right: `$`, display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      const reveals = document.querySelectorAll(`.reveal-item`);
+      if (`IntersectionObserver` in window) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add(`is-visible`);
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+        reveals.forEach(el => io.observe(el));
+      } else {
+        reveals.forEach(el => el.classList.add(`is-visible`));
+      }
+    });
+  </script>
+</body>
+</html>
